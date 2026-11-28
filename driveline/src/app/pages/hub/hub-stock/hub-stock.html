@@ -1,0 +1,212 @@
+@let d = hub.dealer();
+@if (d === undefined) {
+  <p class="text-sm text-stone-500" role="status">Loading…</p>
+} @else if (d === null) {
+  <p class="rounded-2xl bg-white p-6 text-sm text-stone-600 ring-1 ring-stone-200">Stock is not managed in the Hub for this dealer yet. Ask SNA Tech to set it up.</p>
+} @else if (form(); as f) {
+  <!-- Editor -->
+  <form (ngSubmit)="save()" class="mx-auto max-w-3xl space-y-4" data-stock-editor>
+    <div class="flex items-center justify-between gap-3">
+      <h1 class="text-xl font-bold">{{ isNew() ? 'Add a vehicle' : 'Edit vehicle' }}</h1>
+      <button type="button" (click)="cancel()" class="rounded-lg px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-200">Cancel</button>
+    </div>
+
+    <section class="rounded-2xl bg-white p-4 ring-1 ring-stone-200 sm:p-5">
+      <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-stone-500">Registration</h2>
+      <div class="flex gap-2">
+        <input name="registration" [(ngModel)]="f.registration" placeholder="e.g. AB12 CDE" autocapitalize="characters" autocomplete="off" aria-label="Registration"
+          class="hub-input min-w-0 flex-1 font-semibold uppercase tracking-wider" />
+        @if (lookupAvailable) {
+          <button type="button" (click)="lookup()" [disabled]="lookupBusy()" data-reg-lookup
+            class="shrink-0 rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-stone-700 disabled:opacity-60">{{ lookupBusy() ? 'Looking up…' : 'Look up' }}</button>
+        }
+      </div>
+      @if (lookupAvailable) {
+        <p class="mt-2 text-sm text-stone-500">Look up fills in make, model, year, fuel, colour, engine and MOT date from the DVLA and DVSA records.</p>
+      }
+      @if (lookupNote(); as note) {
+        <p class="mt-2 text-sm font-medium text-stone-800" role="status" data-lookup-note>{{ note }}</p>
+      }
+    </section>
+
+    <section class="rounded-2xl bg-white p-4 ring-1 ring-stone-200 sm:p-5">
+      <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-stone-500">Vehicle</h2>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <label class="hub-field"><span>Make</span><input name="make" [(ngModel)]="f.make" required class="hub-input" /></label>
+        <label class="hub-field"><span>Model</span><input name="model" [(ngModel)]="f.model" required class="hub-input" /></label>
+        <label class="hub-field col-span-2 sm:col-span-1"><span>Version / trim</span><input name="derivative" [(ngModel)]="f.derivative" placeholder="e.g. 1.0 EcoBoost Titanium" class="hub-input" /></label>
+        <label class="hub-field"><span>Price (£)</span><input name="price" type="number" inputmode="numeric" min="0" [(ngModel)]="f.price" class="hub-input" /></label>
+        <label class="hub-field"><span>Mileage</span><input name="mileage" type="number" inputmode="numeric" min="0" [(ngModel)]="f.mileage" class="hub-input" /></label>
+        <label class="hub-field"><span>Year</span><input name="year" type="number" inputmode="numeric" min="1900" max="2100" [(ngModel)]="f.year" class="hub-input" /></label>
+        <label class="hub-field"><span>Fuel</span>
+          <select name="fuelType" [(ngModel)]="f.fuelType" class="hub-input">@for (x of fuelTypes; track x) { <option [value]="x">{{ x }}</option> }</select>
+        </label>
+        <label class="hub-field"><span>Gearbox</span>
+          <select name="transmission" [(ngModel)]="f.transmission" class="hub-input"><option value="Manual">Manual</option><option value="Automatic">Automatic</option></select>
+        </label>
+        <label class="hub-field"><span>Body type</span>
+          <select name="bodyType" [(ngModel)]="f.bodyType" class="hub-input">@for (x of bodyTypes; track x) { <option [value]="x">{{ x }}</option> }</select>
+        </label>
+        <label class="hub-field"><span>Engine (litres)</span><input name="engineSize" type="number" inputmode="decimal" step="0.1" min="0" [(ngModel)]="f.engineSize" class="hub-input" /></label>
+        <label class="hub-field"><span>Doors</span><input name="doors" type="number" inputmode="numeric" min="0" max="9" [(ngModel)]="f.doors" class="hub-input" /></label>
+        <label class="hub-field"><span>Colour</span><input name="colour" [(ngModel)]="f.colour" class="hub-input" /></label>
+        <label class="hub-field"><span>Previous owners</span><input name="previousOwners" type="number" inputmode="numeric" min="0" [(ngModel)]="f.previousOwners" class="hub-input" /></label>
+        <label class="hub-field"><span>MOT until</span><input name="motExpiry" type="date" [(ngModel)]="f.motExpiry" class="hub-input" /></label>
+        <label class="hub-field"><span>Service history</span>
+          <select name="serviceHistory" [(ngModel)]="f.serviceHistory" class="hub-input"><option value="Full">Full</option><option value="Part">Part</option><option value="None">None</option></select>
+        </label>
+        <label class="hub-field"><span>Type</span>
+          <select name="category" [(ngModel)]="f.category" class="hub-input"><option value="car">Car</option><option value="van">Van</option><option value="4x4">4x4</option></select>
+        </label>
+      </div>
+    </section>
+
+    <section class="rounded-2xl bg-white p-4 ring-1 ring-stone-200 sm:p-5" data-photos>
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-500">Photos <span class="font-normal normal-case tracking-normal">({{ f.images.length }})</span></h2>
+        <!-- The upload status lives in the button so nothing below it moves while photos arrive. -->
+        <label class="cursor-pointer rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-stone-700 focus-within:ring-2 focus-within:ring-rose-400" [class.opacity-70]="uploading()" data-add-photos>
+          <span role="status">{{ uploading() ? 'Uploading ' + uploading() + '…' : 'Add photos' }}</span>
+          <input #photoInput type="file" accept="image/*" multiple class="sr-only" (change)="addPhotos(photoInput)" data-photo-input />
+        </label>
+      </div>
+      @if (f.images.length) {
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          @for (url of f.images; track url; let i = $index) {
+            <li class="overflow-hidden rounded-xl ring-1" [class]="i === 0 ? 'ring-2 ring-rose-500' : 'ring-stone-200'" data-photo>
+              <div class="relative">
+                <img [src]="url" [alt]="'Photo ' + (i + 1)" class="aspect-[4/3] w-full bg-stone-100 object-cover" loading="lazy" />
+                @if (i === 0) { <span class="absolute left-2 top-2 rounded-full bg-rose-600 px-2 py-0.5 text-xs font-semibold text-white">Main photo</span> }
+              </div>
+              <div class="grid grid-cols-4 divide-x divide-stone-200 border-t border-stone-200 text-sm font-semibold text-stone-700">
+                <button type="button" class="py-2.5 hover:bg-stone-100 disabled:opacity-30" (click)="movePhoto(i, -1)" [disabled]="i === 0" [attr.aria-label]="'Move photo ' + (i + 1) + ' earlier'">←</button>
+                <button type="button" class="py-2.5 hover:bg-stone-100 disabled:opacity-30" (click)="movePhoto(i, 1)" [disabled]="i === f.images.length - 1" [attr.aria-label]="'Move photo ' + (i + 1) + ' later'">→</button>
+                <button type="button" class="py-2.5 hover:bg-stone-100 disabled:opacity-30" (click)="makeMain(i)" [disabled]="i === 0" [attr.aria-label]="'Make photo ' + (i + 1) + ' the main photo'">Main</button>
+                <button type="button" class="py-2.5 text-rose-700 hover:bg-rose-50" (click)="removePhoto(i)" [attr.aria-label]="'Remove photo ' + (i + 1)">✕</button>
+              </div>
+            </li>
+          }
+        </ul>
+        <p class="mt-3 text-sm text-stone-500">The first photo is the main one shown in the stock list. Use the arrows to change the order.</p>
+      } @else {
+        <p class="rounded-xl border-2 border-dashed border-stone-300 p-6 text-center text-sm text-stone-500">No photos yet. You can pick several at once, straight from your phone.</p>
+      }
+    </section>
+
+    <section class="rounded-2xl bg-white p-4 ring-1 ring-stone-200 sm:p-5">
+      <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-stone-500">Description and features</h2>
+      <label class="hub-field"><span>Description</span>
+        <textarea name="description" rows="5" [(ngModel)]="f.description" class="hub-input"></textarea>
+      </label>
+      <label class="hub-field mt-3"><span>Features, one per line</span>
+        <textarea name="features" rows="5" [(ngModel)]="featuresText" placeholder="Heated seats&#10;Parking sensors&#10;Apple CarPlay" class="hub-input"></textarea>
+      </label>
+    </section>
+
+    <section class="rounded-2xl bg-white p-4 ring-1 ring-stone-200 sm:p-5">
+      <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-stone-500">Status</h2>
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Status">
+        @for (s of statusOrder; track s) {
+          <button type="button" role="radio" [attr.aria-checked]="f.status === s" (click)="f.status = s"
+            class="rounded-xl px-3 py-3 text-sm font-semibold transition-colors"
+            [class]="f.status === s ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'">{{ statusLabels[s] }}</button>
+        }
+      </div>
+      <p class="mt-2 text-sm text-stone-500">Drafts are hidden from the website. Sold vehicles show as sold.</p>
+    </section>
+
+    @if (formError(); as e) {
+      <p class="rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-800 ring-1 ring-rose-200" role="alert" data-form-error>{{ e }}</p>
+    }
+
+    <div class="sticky bottom-0 -mx-4 flex items-center gap-2 border-t border-stone-200 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-5">
+      <button type="submit" [disabled]="saving()" class="flex-1 rounded-xl bg-rose-600 py-3 text-base font-semibold text-white hover:bg-rose-700 disabled:opacity-60 sm:flex-none sm:px-8" data-save>{{ saving() ? 'Saving…' : 'Save' }}</button>
+      <button type="button" (click)="cancel()" class="rounded-xl px-4 py-3 text-sm font-semibold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50">Cancel</button>
+      @if (!isNew()) {
+        <button type="button" (click)="remove()" class="ml-auto rounded-xl px-3 py-3 text-sm font-semibold text-rose-700 hover:bg-rose-50">Delete</button>
+      }
+    </div>
+  </form>
+} @else {
+  <!-- List -->
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="min-w-0">
+      <h1 class="text-xl font-bold">Stock</h1>
+      <p class="text-sm text-stone-600" data-stock-count>
+        @if (hub.vehicleLimit(); as limit) {
+          {{ hub.onSale() }} of {{ limit }} on sale · {{ planLabel() }} plan
+        } @else {
+          {{ hub.onSale() }} on sale · {{ planLabel() }} plan
+        }
+      </p>
+    </div>
+    <button type="button" (click)="startNew()" class="rounded-xl bg-rose-600 px-5 py-3 text-sm font-semibold text-white hover:bg-rose-700" data-add-vehicle>Add a vehicle</button>
+  </div>
+
+  @if (hub.atLimit()) {
+    <p class="mb-4 rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-900 ring-1 ring-amber-200" role="status" data-limit-warning>
+      You have reached the {{ hub.vehicleLimit() }} vehicles your {{ planLabel() }} plan allows on sale. New vehicles are saved as drafts until you mark one as sold. To list more, ask SNA Tech about the next plan.
+    </p>
+  } @else if (placesLeft() !== null && placesLeft()! <= 2) {
+    <p class="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200" role="status" data-limit-warning>
+      {{ placesLeft() }} place{{ placesLeft() === 1 ? '' : 's' }} left on your {{ planLabel() }} plan ({{ hub.vehicleLimit() }} vehicles on sale).
+    </p>
+  }
+
+  @if (notice(); as n) {
+    <p class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-900 ring-1 ring-emerald-200" role="status" data-notice>
+      <span>{{ n }}</span>
+      @if (undo()) { <button type="button" (click)="undoSold()" class="rounded-lg bg-white px-3 py-1.5 font-semibold ring-1 ring-emerald-300 hover:bg-emerald-100">Undo</button> }
+    </p>
+  }
+  @if (error() || hub.loadError(); as e) {
+    <p class="mb-4 rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-800 ring-1 ring-rose-200" role="alert" data-error>{{ e }}</p>
+  }
+
+  <div class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div class="-mx-4 flex min-w-0 gap-1.5 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0">
+      @for (x of filters; track x.key) {
+        <button type="button" (click)="filter.set(x.key)" [attr.aria-pressed]="filter() === x.key"
+          class="shrink-0 rounded-full px-3.5 py-2 text-sm font-semibold" [class]="filter() === x.key ? 'bg-stone-900 text-white' : 'bg-white text-stone-600 ring-1 ring-stone-200 hover:bg-stone-50'">
+          {{ x.label }} <span class="tabular-nums opacity-60">{{ counts()[x.key] }}</span>
+        </button>
+      }
+    </div>
+    <div class="shrink-0 lg:w-72">
+      <input type="search" placeholder="Search make, model, reg…" aria-label="Search stock" [ngModel]="search()" (ngModelChange)="search.set($event)" class="hub-input" />
+    </div>
+  </div>
+
+  <ul class="grid grid-cols-1 gap-3 lg:grid-cols-2" aria-label="Vehicles">
+    @for (v of visible(); track v.id) {
+      <li class="min-w-0 rounded-2xl bg-white p-3 ring-1 ring-stone-200" data-vehicle>
+        <div class="flex gap-3">
+          @if (v.thumbnailImage) {
+            <img [src]="v.thumbnailImage" alt="" class="h-16 w-20 shrink-0 rounded-xl bg-stone-100 object-cover sm:h-20 sm:w-28" loading="lazy" />
+          } @else {
+            <div class="flex h-16 w-20 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-center text-xs text-stone-500 sm:h-20 sm:w-28">No photo</div>
+          }
+          <div class="min-w-0 flex-1">
+            <div class="flex items-start justify-between gap-2">
+              <p class="min-w-0 font-semibold leading-snug">{{ v.year }} {{ v.make }} {{ v.model }}</p>
+              <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold" [class]="statusClass(v.status)">{{ statusLabels[v.status] }}</span>
+            </div>
+            <p class="mt-0.5 text-sm text-stone-600"><span class="font-semibold text-stone-900">£{{ v.price | number }}</span> · {{ v.mileage | number }} miles@if (v.registration) { · {{ v.registration }} }</p>
+          </div>
+        </div>
+        <div class="mt-3 flex gap-2">
+          <button type="button" (click)="edit(v)" class="flex-1 rounded-lg bg-stone-100 px-3.5 py-2.5 text-sm font-semibold text-stone-800 hover:bg-stone-200 sm:flex-none" data-edit>Edit</button>
+          @if (v.status === 'live' || v.status === 'reserved') {
+            <button type="button" (click)="markSold(v)" class="flex-1 rounded-lg bg-emerald-700 px-3.5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 sm:flex-none" data-mark-sold>Mark as sold</button>
+          } @else {
+            <button type="button" (click)="putOnSale(v)" class="flex-1 rounded-lg px-3.5 py-2.5 text-sm font-semibold text-stone-800 ring-1 ring-stone-300 hover:bg-stone-50 sm:flex-none" data-put-on-sale>Put on sale</button>
+          }
+        </div>
+      </li>
+    } @empty {
+      <li class="rounded-2xl bg-white p-8 text-center text-sm text-stone-500 ring-1 ring-stone-200 lg:col-span-2">
+        @if (!hub.vehiclesLoaded()) { Loading… } @else if (hub.vehicles().length) { No vehicles match. } @else { No vehicles yet. Tap “Add a vehicle” to list your first one. }
+      </li>
+    }
+  </ul>
+}

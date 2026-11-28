@@ -1,9 +1,27 @@
 rules_version = '2';
+
+// Photos and logos for each dealer: dealers/{dealerId}/...
+// Anyone may view them (the website shows them). Only that dealer's staff, or SNA Tech,
+// may add or remove them, and only images up to 8 MB. Who is staff comes from the
+// Firestore staff/{uid} list, the same list firestore.rules uses.
 service firebase.storage {
   match /b/{bucket}/o {
+    function staffEntry() {
+      return firestore.get(/databases/(default)/documents/staff/$(request.auth.uid)).data;
+    }
+
+    function canManage(dealerId) {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/staff/$(request.auth.uid))
+        && (staffEntry().get('role', '') == 'super' || staffEntry().get('dealerId', 'driveline') == dealerId);
+    }
+
     match /dealers/{dealerId}/{allPaths=**} {
       allow read: if true;
-      allow write: if false;
+      allow create, update: if canManage(dealerId)
+        && request.resource.size < 8 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if canManage(dealerId);
     }
   }
 }

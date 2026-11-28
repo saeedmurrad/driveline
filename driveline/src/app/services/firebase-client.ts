@@ -1,6 +1,7 @@
 import type { FirebaseApp } from 'firebase/app';
 import type { Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
+import type { FirebaseStorage } from 'firebase/storage';
 import { environment } from '../../environments/environment';
 
 /**
@@ -13,6 +14,7 @@ import { environment } from '../../environments/environment';
 let appPromise: Promise<FirebaseApp> | null = null;
 let dbPromise: Promise<Firestore> | null = null;
 let authPromise: Promise<Auth> | null = null;
+let storagePromise: Promise<FirebaseStorage> | null = null;
 
 export function firebaseConfigured(): boolean {
   return !!environment.firebase;
@@ -56,4 +58,14 @@ export function firebaseAuth(): Promise<Auth> {
     return auth;
   });
   return authPromise;
+}
+
+/** Photo and logo files (used by the Hub only). */
+export function firebaseStorage(): Promise<FirebaseStorage> {
+  storagePromise ??= Promise.all([app(), import('firebase/storage')]).then(([a, st]) => {
+    const storage = st.getStorage(a);
+    if (useEmulators()) st.connectStorageEmulator(storage, '127.0.0.1', 9199);
+    return storage;
+  });
+  return storagePromise;
 }

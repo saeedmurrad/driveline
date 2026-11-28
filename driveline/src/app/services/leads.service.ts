@@ -4,6 +4,7 @@ import type { Unsubscribe } from 'firebase/firestore';
 import type { Lead, LeadNote, LeadStatus, NewLead } from '../models/lead.model';
 import { firebaseAuth, firestore } from './firebase-client';
 import { STAFF_BROWSER_KEY } from './visit-stats.service';
+import { LEGACY_DEALER_ID } from '../models/hub.model';
 
 /** One London day of visit counts (Firestore stats/{day}). */
 export interface DayStats {
@@ -19,6 +20,15 @@ export interface DayStats {
 export interface StaffUser {
   uid: string;
   email: string;
+  /** Dealer this login belongs to (entries from before multi-dealer are DriveLine). */
+  dealerId: string;
+  /** 'super' = SNA Tech, may open any dealer. */
+  role: 'super' | 'dealer';
+}
+
+/** Where a dealer's enquiries are kept. DriveLine keeps its original collection. */
+export function leadsPath(dealerId: string): string {
+  return dealerId === LEGACY_DEALER_ID ? 'leads' : `dealers/${dealerId}/leads`;
 }
 
 /**
@@ -38,6 +48,11 @@ export class LeadsService {
   readonly leadsLoaded = signal(false);
   readonly leadsError = signal<string | null>(null);
 
+  /** Dealer whose enquiries the Hub is showing. */
+  readonly hubDealerId = signal(LEGACY_DEALER_ID);
+  /** Dealer the public website belongs to (set by tenant builds). */
+  readonly siteDealerId = signal(LEGACY_DEALER_ID);
+
   private unsubscribeLeads: Unsubscribe | null = null;
   private authWatching = false;
 
@@ -47,7 +62,7 @@ export class LeadsService {
   async save(lead: NewLead): Promise<string> {
     const db = await firestore();
     const { addDoc, collection, serverTimestamp } = await import('firebase/firestore');
-    const write = addDoc(collection(db, 'leads'), {
+    const write = addDoc(collection(db, leadsPath(this.siteDealerId())), {
       ...lead,
       status: 'new',
       notes: [],
@@ -86,7 +101,15 @@ export class LeadsService {
     try {
       const snap = await getDoc(doc(db, 'staff', user.uid));
       if (!snap.exists()) throw new Error('not staff');
-      this.staff.set({ uid: user.uid, email: user.email ?? '' });
+      const data = snap.data();
+      const dealerId = typeof data['dealerId'] === 'string' && data['dealerId'] ? data['dealerId'] : LEGACY_DEALER_ID;
+      this.hubDealerId.set(dealerId);
+      this.staff.set({
+        uid: user.uid,
+        email: user.email ?? '',
+        dealerId,
+        role: data['role'] === 'super' ? 'super' : 'dealer',
+      });
       // Do not count staff's own browsing in the visitor numbers.
       try {
         localStorage.setItem(STAFF_BROWSER_KEY, '1');
@@ -125,7 +148,7 @@ export class LeadsService {
     const db = await firestore();
     const { collection, limit, onSnapshot, orderBy, query } = await import('firebase/firestore');
     this.unsubscribeLeads = onSnapshot(
-      query(collection(db, 'leads'), orderBy('createdAt', 'desc'), limit(500)),
+      query(collection(db, leadsPath(this.hubDealerId())), orderBy('createdAt', 'desc'), limit(500)),
       (snap) => {
         this.leadsError.set(null);
         this.leadsLoaded.set(true);
@@ -154,6 +177,15 @@ export class LeadsService {
       },
       () => this.leadsError.set('Could not load enquiries. Check you are signed in as staff.'),
     );
+  }
+
+  /** Switches the Hub to another dealer's enquiries (SNA Tech only; rules enforce it). */
+  showDealer(dealerId: string): void {
+    if (dealerId === this.hubDealerId()) return;
+    const wasListening = !!this.unsubscribeLeads;
+    this.stopLeads();
+    this.hubDealerId.set(dealerId);
+    if (wasListening) void this.startLeads();
   }
 
   stopLeads(): void {
@@ -185,7 +217,7 @@ export class LeadsService {
   async setStatus(id: string, status: LeadStatus): Promise<void> {
     const db = await firestore();
     const { doc, serverTimestamp, updateDoc } = await import('firebase/firestore');
-    await updateDoc(doc(db, 'leads', id), {
+    await updateDoc(doc(db, leadsPath(this.hubDealerId()), id), {
       status,
       updatedAt: serverTimestamp(),
       updatedBy: this.staff()?.email ?? '',
@@ -198,7 +230,7 @@ export class LeadsService {
     const db = await firestore();
     const { arrayUnion, doc, serverTimestamp, updateDoc } = await import('firebase/firestore');
     const note: LeadNote = { at: new Date().toISOString(), by: this.staff()?.email ?? '', text: clean };
-    await updateDoc(doc(db, 'leads', id), {
+    await updateDoc(doc(db, leadsPath(this.hubDealerId()), id), {
       notes: arrayUnion(note),
       updatedAt: serverTimestamp(),
       updatedBy: note.by,

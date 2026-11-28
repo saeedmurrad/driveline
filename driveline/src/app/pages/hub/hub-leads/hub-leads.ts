@@ -3,6 +3,10 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HubVisitorsComponent } from './hub-visitors';
+import { HubNavComponent } from '../hub-frame/hub-nav';
+import { HubAdminService } from '../../../services/hub-admin.service';
+import { LEGACY_DEALER_ID } from '../../../models/hub.model';
+import { DealerContextService } from '../../../services/dealer-context.service';
 import { Meta, Title } from '@angular/platform-browser';
 import { LeadsService } from '../../../services/leads.service';
 import { AlertsService } from '../../../services/alerts.service';
@@ -20,12 +24,21 @@ import {
  */
 @Component({
   selector: 'app-hub-leads',
-  imports: [FormsModule, DatePipe, RouterLink, HubVisitorsComponent],
+  imports: [FormsModule, DatePipe, RouterLink, HubVisitorsComponent, HubNavComponent],
   templateUrl: './hub-leads.html',
 })
 export class HubLeadsComponent implements OnInit, OnDestroy {
   protected readonly leadsService = inject(LeadsService);
   protected readonly alerts = inject(AlertsService);
+  protected readonly hub = inject(HubAdminService);
+  /** Name shown at the top of the Hub: the dealer being managed. */
+  readonly hubName = this.hub.displayName;
+  private readonly dealerContext = inject(DealerContextService);
+  /** Before sign-in: the name and logo of the website this Hub belongs to. */
+  readonly signInName = computed(() => (this.dealerContext.isTenant ? (this.dealerContext.site()?.name ?? '') : 'DriveLine'));
+  readonly signInLogo = computed(() => (this.dealerContext.isTenant ? this.dealerContext.logoUrl() : 'brand/driveline-mark.svg'));
+  /** Visitor counts and enquiry alerts exist for DriveLine's own site only. */
+  readonly isDriveLine = computed(() => this.hub.dealerId() === LEGACY_DEALER_ID);
   private readonly installHint = signal(false);
   /** Result of pressing the alerts button, or how to get alerts on an iPhone. */
   readonly alertHint = computed(() =>
@@ -90,6 +103,12 @@ export class HubLeadsComponent implements OnInit, OnDestroy {
     // Load leads once a staff member is signed in.
     effect(() => {
       if (this.staff()) void this.leadsService.startLeads();
+    });
+    // SNA Tech switched dealer: go back to that dealer's enquiry list.
+    effect(() => {
+      if (!this.isDriveLine()) this.view.set('leads');
+      this.hub.dealerId();
+      this.selectedId.set(null);
     });
   }
 
@@ -244,7 +263,7 @@ export class HubLeadsComponent implements OnInit, OnDestroy {
     });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `driveline-enquiries-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${(this.hub.dealerId() ?? 'driveline')}-enquiries-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }

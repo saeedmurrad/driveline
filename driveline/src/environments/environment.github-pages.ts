@@ -3,6 +3,8 @@ import type { FirebaseWebConfig } from './firebase-config';
 export const environment = {
   production: true,
   useStaticData: true,
+  /** Tenant builds read the dealer and stock from Firestore (see environment.tenant.ts). */
+  firestoreTenant: false,
   platformApiUrl: '',
   defaultDealerSlug: 'driveline',
   dvlaLookupUrl: '',

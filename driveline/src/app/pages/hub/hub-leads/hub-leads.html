@@ -6,16 +6,18 @@
     <div class="flex min-h-screen items-center justify-center p-4">
       <div class="w-full max-w-sm rounded-2xl bg-white p-7 shadow-xl ring-1 ring-stone-200">
         <div class="mb-6 flex items-center gap-3">
-          <img src="brand/driveline-mark.svg" alt="" width="44" height="44" class="h-11 w-11 rounded-xl shadow-md" />
+          @if (signInLogo(); as logo) {
+            <img [src]="logo" alt="" width="44" height="44" class="h-11 w-11 rounded-xl object-contain shadow-md" />
+          }
           <div>
-            <p class="text-xs font-semibold uppercase tracking-widest text-rose-700">DriveLine Hub</p>
+            <p class="text-xs font-semibold uppercase tracking-widest text-rose-700">{{ signInName() }} Hub</p>
             <h1 class="text-xl font-bold">Enquiries</h1>
           </div>
         </div>
 
         @if (leadsService.notStaff()) {
           <p class="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
-            You are signed in, but this account is not on the DriveLine staff list. Ask SNA Tech to add it.
+            You are signed in, but this account is not on the {{ signInName() }} staff list. Ask SNA Tech to add it.
             <button type="button" class="ml-1 font-semibold underline" (click)="signOut()">Sign out</button>
           </p>
         }
@@ -51,11 +53,11 @@
     <header class="sticky top-0 z-20 border-b border-stone-200 bg-white">
       <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
         <div class="min-w-0">
-          <p class="text-xs font-semibold uppercase tracking-widest text-rose-700">DriveLine Hub</p>
+          <p class="truncate text-xs font-semibold uppercase tracking-widest text-rose-700" data-hub-dealer-name>{{ hubName() }} Hub</p>
           <p class="truncate text-sm text-stone-500">{{ staff()!.email }}</p>
         </div>
-        <div class="flex items-center gap-2">
-          @if (alerts.offered()) {
+        <div class="flex shrink-0 items-center gap-2">
+          @if (alerts.offered() && isDriveLine()) {
             <button type="button" data-staff-alerts (click)="toggleAlerts()" [disabled]="alerts.busy()" [attr.aria-pressed]="alerts.staffOn()"
               class="rounded-lg border px-3 py-2 text-sm font-semibold transition-colors"
               [class]="alerts.staffOn() ? 'border-emerald-700 bg-emerald-50 text-emerald-800' : 'border-stone-300 text-stone-700 hover:bg-stone-100'">
@@ -73,7 +75,8 @@
     </header>
 
     <main class="mx-auto max-w-7xl px-4 py-5">
-      <nav class="mb-5 inline-flex rounded-xl bg-stone-200/70 p-1" aria-label="Hub sections">
+      <app-hub-nav />
+      <nav class="mb-5 inline-flex rounded-xl bg-stone-200/70 p-1" [class.hidden]="!isDriveLine()" aria-label="Hub sections">
         <button type="button" (click)="view.set('leads')" [attr.aria-current]="view() === 'leads' ? 'page' : null"
           class="rounded-lg px-4 py-2 text-sm font-semibold transition-colors" [class]="view() === 'leads' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600 hover:text-stone-900'">
           Enquiries @if (counts()['new']) { <span class="ml-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[11px] text-white">{{ counts()['new'] }}</span> }

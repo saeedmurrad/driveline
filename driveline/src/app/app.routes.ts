@@ -1,73 +1,54 @@
 import { Routes } from '@angular/router';
-import { hubAuthGuard, hubGuestGuard } from './guards/hub-auth.guard';
 import { environment } from '../environments/environment';
 
-/** Static (GitHub Pages) site: /hub is the DriveLine enquiries inbox on Firebase. */
-const leadsHub: Routes[number] = {
+/**
+ * Firebase builds: /hub is the dealer's admin panel. Enquiries (with sign-in) is the
+ * first screen; Stock, Website, Dealers and Help sit beside it.
+ */
+const firebaseHub: Routes[number] = {
   path: 'hub',
   children: [
     {
       path: '',
+      pathMatch: 'full',
       loadComponent: () =>
         import('./pages/hub/hub-leads/hub-leads').then((m) => m.HubLeadsComponent),
       data: { seo: { title: 'Hub | DriveLine', description: 'DriveLine staff area.' } },
+    },
+    {
+      path: '',
+      loadComponent: () =>
+        import('./pages/hub/hub-frame/hub-frame').then((m) => m.HubFrameComponent),
+      children: [
+        {
+          path: 'stock',
+          loadComponent: () =>
+            import('./pages/hub/hub-stock/hub-stock').then((m) => m.HubStockComponent),
+        },
+        {
+          path: 'site',
+          loadComponent: () =>
+            import('./pages/hub/hub-site/hub-site').then((m) => m.HubSiteComponent),
+        },
+        {
+          path: 'dealers',
+          loadComponent: () =>
+            import('./pages/hub/hub-dealers/hub-dealers').then((m) => m.HubDealersComponent),
+        },
+        {
+          path: 'help',
+          loadComponent: () =>
+            import('./pages/hub/hub-help/hub-help').then((m) => m.HubHelpComponent),
+        },
+      ],
     },
     { path: '**', redirectTo: '' },
   ],
 };
 
 export const routes: Routes = [
-  environment.firebase ? leadsHub : {
-    path: 'hub',
-    children: [
-      {
-        path: 'login',
-        loadComponent: () =>
-          import('./pages/hub/hub-login/hub-login').then((m) => m.HubLoginComponent),
-        canActivate: [hubGuestGuard],
-      },
-      {
-        path: '',
-        loadComponent: () =>
-          import('./pages/hub/hub-shell/hub-shell').then((m) => m.HubShellComponent),
-        canActivate: [hubAuthGuard],
-        children: [
-          { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-          {
-            path: 'dashboard',
-            loadComponent: () =>
-              import('./pages/hub/hub-dashboard/hub-dashboard').then(
-                (m) => m.HubDashboardComponent,
-              ),
-          },
-          {
-            path: 'site',
-            loadComponent: () =>
-              import('./pages/hub/hub-site/hub-site').then((m) => m.HubSiteComponent),
-          },
-          {
-            path: 'stock',
-            loadComponent: () =>
-              import('./pages/hub/hub-stock/hub-stock').then((m) => m.HubStockComponent),
-          },
-          {
-            path: 'enquiries',
-            loadComponent: () =>
-              import('./pages/hub/hub-enquiries/hub-enquiries').then(
-                (m) => m.HubEnquiriesComponent,
-              ),
-          },
-          {
-            path: 'dealers',
-            loadComponent: () =>
-              import('./pages/hub/hub-dealers/hub-dealers').then(
-                (m) => m.HubDealersComponent,
-              ),
-          },
-        ],
-      },
-    ],
-  },
+  // Builds without Firebase (the old platform mode) have no Hub.
+  ...(environment.firebase ? [firebaseHub] : [{ path: 'hub', children: [{ path: '**', redirectTo: '/' }] }]),
   {
     path: '',
     loadComponent: () =>

@@ -26,6 +26,9 @@
     "firestore": {
       "port": 8380
     },
+    "storage": {
+      "port": 9599
+    },
     "ui": {
       "enabled": false
     },

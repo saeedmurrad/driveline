@@ -5,6 +5,7 @@ import { PlatformApiService } from './platform-api.service';
 import { DealerContextService } from './dealer-context.service';
 import { environment } from '../../environments/environment';
 import { VEHICLES } from '../data/vehicles.data';
+import { firestore } from './firebase-client';
 import { monthlyPaymentForVehicle } from '../utils/finance-display';
 
 @Injectable({
@@ -169,8 +170,33 @@ export class VehicleService {
 
     effect(() => {
       const dealer = this.dealerContext.dealer();
-      if (dealer) void this.reloadFromPlatform();
+      if (!dealer) return;
+      if (environment.firestoreTenant) void this.loadFromHub(dealer.id);
+      else void this.reloadFromPlatform();
     });
+  }
+
+  /** Tenant builds: the dealer's stock from the Hub. Drafts are never sent to the public. */
+  async loadFromHub(dealerId: string): Promise<void> {
+    this.stockLoading.set(true);
+    try {
+      const db = await firestore();
+      const { collection, getDocs, query, where } = await import('firebase/firestore');
+      const snap = await getDocs(
+        query(collection(db, 'dealers', dealerId, 'vehicles'), where('status', 'in', ['live', 'reserved', 'sold'])),
+      );
+      // Sold vehicles stay on show for a week, then drop off the website.
+      const cutoff = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10);
+      this.allVehicles.set(
+        snap.docs
+          .map((d) => ({ ...(d.data() as Vehicle), id: d.id }))
+          .filter((v) => v.status !== 'sold' || (v.soldAt ?? '') >= cutoff),
+      );
+    } catch {
+      this.allVehicles.set([]);
+    } finally {
+      this.stockLoading.set(false);
+    }
   }
 
   async reloadFromPlatform(): Promise<void> {

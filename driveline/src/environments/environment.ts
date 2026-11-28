@@ -5,6 +5,8 @@ import type { FirebaseWebConfig } from './firebase-config';
 export const environment = {
   production: false,
   useStaticData: false,
+  /** Tenant builds read the dealer and stock from Firestore (see environment.tenant.ts). */
+  firestoreTenant: false,
   /** Proxied to platform API (see proxy.conf.cjs) */
   platformApiUrl: '/api',
   /** Default tenant when host is localhost */

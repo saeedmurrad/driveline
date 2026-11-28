@@ -76,6 +76,14 @@
                 }
               ]
             },
+            "tenant": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.tenant.ts"
+                }
+              ]
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,
@@ -95,6 +103,9 @@
             },
             "development": {
               "buildTarget": "driveline:build:development"
+            },
+            "tenant": {
+              "buildTarget": "driveline:build:development,tenant"
             }
           },
           "defaultConfiguration": "development"

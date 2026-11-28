@@ -1,87 +1,130 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { firstValueFrom } from 'rxjs';
-import { HubAuthService } from '../../../services/hub-auth.service';
-import { PlatformApiService } from '../../../services/platform-api.service';
-import type { DealerRecord } from '../../../models/dealer.model';
+import { HubAdminService } from '../../../services/hub-admin.service';
+import { PLAN_LABELS, type DealerReview, type DealerSite } from '../../../models/hub.model';
 
+/** Hub: everything a dealer can change about their website without a developer. */
 @Component({
   selector: 'app-hub-site',
   imports: [FormsModule],
-  template: `
-    <h1 class="text-2xl font-bold mb-6">Site settings</h1>
-    @if (saved()) {
-      <p class="mb-4 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">Saved.</p>
-    }
-    @if (dealer(); as d) {
-      <form class="max-w-xl space-y-4 bg-white rounded-xl border p-6 shadow-sm" (ngSubmit)="save()">
-        <div>
-          <label class="block text-sm font-medium mb-1">Dealer name</label>
-          <input class="w-full border rounded-lg px-3 py-2" [(ngModel)]="d.name" name="name" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium mb-1">Tagline</label>
-          <input class="w-full border rounded-lg px-3 py-2" [(ngModel)]="d.tagline" name="tagline" />
-        </div>
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-medium mb-1">Primary colour</label>
-            <input type="color" class="w-full h-10" [(ngModel)]="d.colors.primary" name="primary" />
-          </div>
-          <div>
-            <label class="block text-sm font-medium mb-1">Accent colour</label>
-            <input type="color" class="w-full h-10" [(ngModel)]="d.colors.accent" name="accent" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-sm font-medium mb-1">Sales email</label>
-          <input class="w-full border rounded-lg px-3 py-2" [(ngModel)]="d.business.email" name="email" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium mb-1">Phone</label>
-          <input class="w-full border rounded-lg px-3 py-2" [(ngModel)]="d.business.phone" name="phone" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium mb-1">Town</label>
-          <input class="w-full border rounded-lg px-3 py-2" [(ngModel)]="d.business.address.town" name="town" />
-        </div>
-        <button type="submit" class="rounded-lg bg-sky-600 text-white px-4 py-2 font-semibold" [disabled]="saving()">
-          {{ saving() ? 'Saving…' : 'Save changes' }}
-        </button>
-      </form>
-    }
-  `,
+  templateUrl: './hub-site.html',
+  styleUrl: '../hub-frame/hub-forms.css',
 })
-export class HubSiteComponent implements OnInit {
-  private readonly auth = inject(HubAuthService);
-  private readonly api = inject(PlatformApiService);
+export class HubSiteComponent {
+  protected readonly hub = inject(HubAdminService);
 
-  dealer = signal<DealerRecord | null>(null);
-  saving = signal(false);
-  saved = signal(false);
+  readonly planLabels = PLAN_LABELS;
+  readonly themes: { key: DealerSite['theme']; label: string; note: string }[] = [
+    { key: 'default', label: 'Classic', note: 'Clean and friendly' },
+    { key: 'prestige', label: 'Prestige', note: 'Editorial, dark and premium' },
+    { key: 'forecourt', label: 'Forecourt', note: 'Bold, motorsport feel' },
+  ];
 
-  ngOnInit(): void {
-    void this.load();
+  /** Working copy of the settings; saved only when "Save changes" is pressed. */
+  readonly form = signal<DealerSite | null>(null);
+  readonly saving = signal(false);
+  readonly saved = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly logoBusy = signal(false);
+  private loadedFor: string | null = null;
+
+  constructor() {
+    // Take a copy when the dealer first loads, or when SNA Tech switches dealer.
+    effect(() => {
+      const d = this.hub.dealer();
+      if (!d) {
+        this.loadedFor = null;
+        this.form.set(null);
+        return;
+      }
+      if (this.loadedFor === d.id) return;
+      this.loadedFor = d.id;
+      this.form.set(structuredClone(d));
+      this.saved.set(false);
+      this.error.set(null);
+    });
   }
 
-  async load(): Promise<void> {
-    const token = this.auth.token();
-    if (!token) return;
-    const { dealers } = await firstValueFrom(this.api.hubListDealers(token));
-    const d =
-      dealers.find((x) => x.id === this.auth.activeDealerId()) ?? dealers[0] ?? null;
-    this.dealer.set(d ? structuredClone(d) : null);
+  touch(): void {
+    this.saved.set(false);
+  }
+
+  async pickLogo(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    input.value = '';
+    const f = this.form();
+    if (!file || !f) return;
+    this.logoBusy.set(true);
+    this.error.set(null);
+    try {
+      const url = await this.hub.uploadLogo(file);
+      this.form.set({ ...f, logoUrl: url });
+      this.touch();
+    } catch {
+      this.error.set('Could not add that logo. Use a PNG or JPG image and check your connection.');
+    } finally {
+      this.logoBusy.set(false);
+    }
+  }
+
+  removeLogo(): void {
+    const f = this.form();
+    if (f) this.form.set({ ...f, logoUrl: '' });
+    this.touch();
+  }
+
+  addReview(): void {
+    const f = this.form();
+    if (!f) return;
+    const review: DealerReview = {
+      id: `r${Date.now()}`,
+      author: '',
+      date: new Date().toISOString().slice(0, 10),
+      rating: 5,
+      title: '',
+      body: '',
+      source: 'Google',
+    };
+    this.form.set({ ...f, reviews: [review, ...f.reviews] });
+    this.touch();
+  }
+
+  removeReview(id: string): void {
+    const f = this.form();
+    if (!f) return;
+    this.form.set({ ...f, reviews: f.reviews.filter((r) => r.id !== id) });
+    this.touch();
   }
 
   async save(): Promise<void> {
-    const token = this.auth.token();
-    const d = this.dealer();
-    if (!token || !d) return;
+    const f = this.form();
+    if (!f || this.saving()) return;
+    if (!f.name.trim()) {
+      this.error.set('The dealer name is needed.');
+      return;
+    }
     this.saving.set(true);
     this.saved.set(false);
+    this.error.set(null);
     try {
-      await firstValueFrom(this.api.hubPatchDealer(token, d.id, d));
+      const previousLogo = this.hub.dealer()?.logoUrl ?? '';
+      const reviews = f.reviews
+        .filter((r) => r.author.trim() || r.body.trim())
+        .map((r) => ({ ...r, rating: Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5))) }));
+      // The plan and web addresses are SNA Tech's to set; keep whatever is stored.
+      const stored = this.hub.dealer();
+      await this.hub.saveDealer({
+        ...f,
+        name: f.name.trim(),
+        reviews,
+        plan: stored?.plan ?? f.plan,
+        domains: stored?.domains ?? f.domains,
+      });
+      this.form.set({ ...f, reviews });
       this.saved.set(true);
+      if (previousLogo && previousLogo !== f.logoUrl) void this.hub.deleteFile(previousLogo);
+    } catch {
+      this.error.set('Could not save. Check the details and your connection, then try again.');
     } finally {
       this.saving.set(false);
     }

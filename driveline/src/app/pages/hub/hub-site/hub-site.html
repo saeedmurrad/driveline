@@ -1,0 +1,139 @@
+@let d = hub.dealer();
+@if (d === undefined) {
+  <p class="text-sm text-stone-500" role="status">Loading…</p>
+} @else if (d === null) {
+  <p class="rounded-2xl bg-white p-6 text-sm text-stone-600 ring-1 ring-stone-200">The website is not managed in the Hub for this dealer yet. Ask SNA Tech to set it up.</p>
+} @else if (form(); as f) {
+  <form (ngSubmit)="save()" (input)="touch()" class="mx-auto max-w-3xl space-y-4" data-site-form>
+    <div>
+      <h1 class="text-xl font-bold">Website</h1>
+      <p class="text-sm text-stone-600">{{ planLabels[d.plan] }} plan. Changes show on your website as soon as you save.</p>
+    </div>
+
+    <section class="rounded-2xl bg-white p-4 ring-1 ring-stone-200 sm:p-5">
+      <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-stone-500">Your business</h2>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="hub-field"><span>Dealer name</span><input name="name" [(ngModel)]="f.name" required class="hub-input" /></label>
+        <label class="hub-field"><span>Strapline (optional)</span><input name="tagline" [(ngModel)]="f.tagline" placeholder="e.g. Quality used cars in Leeds" class="hub-input" /></label>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-4">
+        @if (f.logoUrl) {
+          <img [src]="f.logoUrl" alt="Your logo" class="h-16 max-w-[10rem] rounded-xl bg-stone-100 object-contain p-1 ring-1 ring-stone-200" data-logo />
+        } @else {
+          <div class="flex h-16 w-28 items-center justify-center rounded-xl bg-stone-100 text-xs text-stone-500 ring-1 ring-stone-200">No logo</div>
+        }
+        <label class="cursor-pointer rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-stone-700 focus-within:ring-2 focus-within:ring-rose-400">
+          {{ logoBusy() ? 'Uploading…' : f.logoUrl ? 'Change logo' : 'Add logo' }}
+          <input #logoInput type="file" accept="image/*" class="sr-only" (change)="pickLogo(logoInput)" data-logo-input />
+        </label>
+        @if (f.logoUrl) { <button type="button" (click)="removeLogo()" class="text-sm font-semibold text-rose-700 hover:underline">Remove</button> }
+      </div>
+    </section>
+
+    <section class="rounded-2xl bg-white p-4 ring-1 ring-stone-200 sm:p-5">
+      <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-stone-500">Look</h2>
+      <div class="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Design">
+        @for (t of themes; track t.key) {
+          <button type="button" role="radio" [attr.aria-checked]="f.theme === t.key" (click)="f.theme = t.key; touch()"
+            class="rounded-xl p-3 text-left transition-colors" [class]="f.theme === t.key ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-800 hover:bg-stone-200'">
+            <span class="block text-sm font-semibold">{{ t.label }}</span>
+            <span class="block text-xs opacity-75">{{ t.note }}</span>
+          </button>
+        }
+      </div>
+      <label class="mt-4 flex items-center gap-3">
+        <input type="color" name="brandColour" [(ngModel)]="f.brandColour" class="h-11 w-14 shrink-0 cursor-pointer rounded-lg border border-stone-300 bg-white p-1" aria-label="Brand colour" />
+        <span class="text-sm"><span class="block font-medium text-stone-800">Brand colour</span><span class="text-stone-500">Used for buttons and highlights. {{ f.brandColour }}</span></span>
+      </label>
+    </section>
+
+    <section class="rounded-2xl bg-white p-4 ring-1 ring-stone-200 sm:p-5">
+      <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-stone-500">Contact details</h2>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="hub-field"><span>Phone</span><input name="phone" type="tel" [(ngModel)]="f.phone" class="hub-input" /></label>
+        <label class="hub-field"><span>WhatsApp number</span><input name="whatsapp" type="tel" [(ngModel)]="f.whatsapp" placeholder="e.g. 07123 456789" class="hub-input" /></label>
+        <label class="hub-field sm:col-span-2"><span>Email</span><input name="email" type="email" [(ngModel)]="f.email" class="hub-input" /></label>
+        <label class="hub-field"><span>Address line 1</span><input name="line1" [(ngModel)]="f.address.line1" class="hub-input" /></label>
+        <label class="hub-field"><span>Address line 2</span><input name="line2" [(ngModel)]="f.address.line2" class="hub-input" /></label>
+        <label class="hub-field"><span>Town</span><input name="town" [(ngModel)]="f.address.town" class="hub-input" /></label>
+        <label class="hub-field"><span>County</span><input name="county" [(ngModel)]="f.address.county" class="hub-input" /></label>
+        <label class="hub-field"><span>Postcode</span><input name="postcode" [(ngModel)]="f.address.postcode" autocapitalize="characters" class="hub-input" /></label>
+      </div>
+    </section>
+
+    <section class="rounded-2xl bg-white p-4 ring-1 ring-stone-200 sm:p-5">
+      <h2 class="mb-1 text-sm font-semibold uppercase tracking-wider text-stone-500">Opening hours</h2>
+      <p class="mb-3 text-sm text-stone-500">Leave both times empty on days you are closed.</p>
+      <div class="space-y-2">
+        @for (h of f.openingHours; track h.day; let i = $index) {
+          <div class="grid grid-cols-[5.5rem_1fr_1fr] items-center gap-2">
+            <span class="text-sm font-medium text-stone-800">{{ h.day }}</span>
+            <input type="time" [name]="'open' + i" [(ngModel)]="h.open" class="hub-input !px-2" [attr.aria-label]="h.day + ' opens'" />
+            <input type="time" [name]="'close' + i" [(ngModel)]="h.close" class="hub-input !px-2" [attr.aria-label]="h.day + ' closes'" />
+          </div>
+        }
+      </div>
+      <label class="hub-field mt-3"><span>Bank holidays (optional)</span><input name="bankHolidayNote" [(ngModel)]="f.bankHolidayNote" placeholder="e.g. Bank holidays 10am to 4pm" class="hub-input" /></label>
+    </section>
+
+    <section class="rounded-2xl bg-white p-4 ring-1 ring-stone-200 sm:p-5">
+      <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-stone-500">Social links</h2>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="hub-field"><span>Facebook</span><input name="facebook" type="url" [(ngModel)]="f.social.facebook" placeholder="https://facebook.com/…" class="hub-input" /></label>
+        <label class="hub-field"><span>Instagram</span><input name="instagram" type="url" [(ngModel)]="f.social.instagram" placeholder="https://instagram.com/…" class="hub-input" /></label>
+        <label class="hub-field"><span>X (Twitter)</span><input name="x" type="url" [(ngModel)]="f.social.x" placeholder="https://x.com/…" class="hub-input" /></label>
+        <label class="hub-field"><span>TikTok</span><input name="tiktok" type="url" [(ngModel)]="f.social.tiktok" placeholder="https://tiktok.com/@…" class="hub-input" /></label>
+        <label class="hub-field"><span>YouTube</span><input name="youtube" type="url" [(ngModel)]="f.social.youtube" placeholder="https://youtube.com/@…" class="hub-input" /></label>
+      </div>
+    </section>
+
+    <section class="rounded-2xl bg-white p-4 ring-1 ring-stone-200 sm:p-5">
+      <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-stone-500">Home page text</h2>
+      <label class="hub-field"><span>Headline</span><input name="homeHeadline" [(ngModel)]="f.homeHeadline" maxlength="200" placeholder="e.g. Hand-picked used cars, prepared properly" class="hub-input" /></label>
+      <label class="hub-field mt-3"><span>Introduction</span><textarea name="homeIntro" rows="4" maxlength="2000" [(ngModel)]="f.homeIntro" class="hub-input"></textarea></label>
+    </section>
+
+    <section class="rounded-2xl bg-white p-4 ring-1 ring-stone-200 sm:p-5">
+      <h2 class="mb-1 text-sm font-semibold uppercase tracking-wider text-stone-500">Finance and warranty wording</h2>
+      <p class="mb-3 text-sm text-stone-500">Shown on your Finance and Warranty pages. Finance wording is regulated: use the wording your finance provider has approved, including your FCA details.</p>
+      <label class="hub-field"><span>Finance</span><textarea name="financeText" rows="5" maxlength="5000" [(ngModel)]="f.financeText" class="hub-input"></textarea></label>
+      <label class="hub-field mt-3"><span>Warranty</span><textarea name="warrantyText" rows="5" maxlength="5000" [(ngModel)]="f.warrantyText" class="hub-input"></textarea></label>
+    </section>
+
+    <section class="rounded-2xl bg-white p-4 ring-1 ring-stone-200 sm:p-5" data-reviews>
+      <div class="mb-1 flex items-center justify-between gap-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-500">Reviews <span class="font-normal normal-case tracking-normal">({{ f.reviews.length }})</span></h2>
+        <button type="button" (click)="addReview()" class="rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-stone-700" data-add-review>Add a review</button>
+      </div>
+      <p class="mb-3 text-sm text-stone-500">Only add real reviews from your customers, word for word.</p>
+      <div class="space-y-3">
+        @for (r of f.reviews; track r.id; let i = $index) {
+          <div class="rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200" data-review>
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <label class="hub-field col-span-2 sm:col-span-1"><span>Customer name</span><input [name]="'rAuthor' + r.id" [(ngModel)]="r.author" class="hub-input" /></label>
+              <label class="hub-field"><span>Date</span><input type="date" [name]="'rDate' + r.id" [(ngModel)]="r.date" class="hub-input !px-2" /></label>
+              <label class="hub-field"><span>Stars</span>
+                <select [name]="'rRating' + r.id" [(ngModel)]="r.rating" class="hub-input">@for (n of [5, 4, 3, 2, 1]; track n) { <option [ngValue]="n">{{ n }}</option> }</select>
+              </label>
+              <label class="hub-field col-span-2 sm:col-span-1"><span>Left on</span><input [name]="'rSource' + r.id" [(ngModel)]="r.source" placeholder="Google" class="hub-input" /></label>
+            </div>
+            <label class="hub-field mt-2"><span>Title (optional)</span><input [name]="'rTitle' + r.id" [(ngModel)]="r.title" class="hub-input" /></label>
+            <label class="hub-field mt-2"><span>Review</span><textarea [name]="'rBody' + r.id" rows="3" [(ngModel)]="r.body" class="hub-input"></textarea></label>
+            <button type="button" (click)="removeReview(r.id)" class="mt-2 text-sm font-semibold text-rose-700 hover:underline">Remove this review</button>
+          </div>
+        } @empty {
+          <p class="rounded-xl border-2 border-dashed border-stone-300 p-5 text-center text-sm text-stone-500">No reviews yet. The Reviews page stays hidden until you add one.</p>
+        }
+      </div>
+    </section>
+
+    @if (error(); as e) {
+      <p class="rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-800 ring-1 ring-rose-200" role="alert" data-site-error>{{ e }}</p>
+    }
+
+    <div class="sticky bottom-0 -mx-4 flex items-center gap-3 border-t border-stone-200 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-5">
+      <button type="submit" [disabled]="saving()" class="flex-1 rounded-xl bg-rose-600 py-3 text-base font-semibold text-white hover:bg-rose-700 disabled:opacity-60 sm:flex-none sm:px-8" data-site-save>{{ saving() ? 'Saving…' : 'Save changes' }}</button>
+      @if (saved()) { <p class="text-sm font-semibold text-emerald-700" role="status" data-site-saved>Saved. Your website is updated.</p> }
+    </div>
+  </form>
+}
