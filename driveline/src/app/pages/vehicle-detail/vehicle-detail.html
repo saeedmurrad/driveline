@@ -398,6 +398,8 @@
             </div>
           </div>
 
+          <app-boot-fit [vehicles]="[vehicle()!]" [allowViewing]="!sold()" (viewing)="openVisit('test-drive', $event)" />
+
           <!-- Confidence + enquiry -->
           <div class="mt-8 grid gap-6 xl:grid-cols-2">
           <!-- Buy with confidence -->
@@ -741,7 +743,7 @@
               <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           </div>
-          <app-visit-request [vehicle]="vehicle()!" [kind]="kind" (dismiss)="closeVisit()" />
+          <app-visit-request [vehicle]="vehicle()!" [kind]="kind" [initialNote]="visitNote()" (dismiss)="closeVisit()" />
         </div>
       </div>
     }

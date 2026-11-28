@@ -1,3 +1,4 @@
+import { BootFitComponent } from '../../components/shared/boot-fit/boot-fit';
 import { ThumbPipe } from '../../pipes/thumb.pipe';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -22,7 +23,7 @@ const num = (n: number | undefined, suffix = '') =>
 
 @Component({
   selector: 'app-compare',
-  imports: [ThumbPipe, RouterLink, PhotoPendingComponent],
+  imports: [BootFitComponent, ThumbPipe, RouterLink, PhotoPendingComponent],
   templateUrl: './compare.html',
 })
 export class CompareComponent {

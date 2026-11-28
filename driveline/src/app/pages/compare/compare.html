@@ -19,6 +19,7 @@
       </div>
     </div>
   } @else {
+    <app-boot-fit [vehicles]="vehicles()" [comparing]="true" />
     <div class="-mx-4 overflow-x-auto px-4 pb-4">
       <!-- Phones: two cars fit side by side (a third scrolls); empty "add" slots only from tablets up -->
       <table class="w-full min-w-[calc(5.5rem+var(--cars)*8.75rem)] border-separate border-spacing-0 text-sm sm:min-w-[640px]" [style.--cars]="vehicles().length">

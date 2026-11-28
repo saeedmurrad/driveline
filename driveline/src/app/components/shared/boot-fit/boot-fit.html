@@ -1,0 +1,39 @@
+<section id="boot-fit" class="tool-card my-6 scroll-mt-24">
+  <h2 class="font-display text-2xl font-bold text-ink">Will it fit?</h2>
+  <p class="mt-2 text-sm text-ink-muted">Measure your item as you’ll load it, with a pushchair folded. Depth runs from the boot opening towards the rear seats.</p>
+  <fieldset class="mt-4 grid grid-cols-3 gap-2">
+    <legend class="mb-2 text-sm font-semibold text-ink">Item dimensions in centimetres</legend>
+    @for (axis of axes; track axis) {
+      <label class="block min-w-0 text-sm font-medium capitalize">{{ axis }}
+        <input type="number" min="0" step="any" inputmode="decimal" class="form-input mt-1 w-full min-w-0"
+          [ngModel]="item.dimensions()[axis]" (ngModelChange)="setDimension(axis, $event)" />
+      </label>
+    }
+  </fieldset>
+  @if (item.dimensions().width !== null || item.dimensions().height !== null || item.dimensions().depth !== null) {
+    @if (!item.note()) { <p class="mt-2 text-sm">Enter a value above zero for each dimension.</p> }
+  }
+  <div class="mt-5 grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
+    @for (row of results(); track row.vehicle.id) {
+      <div class="rounded-lg border border-current/20 p-3">
+        <h3 class="font-semibold">{{ row.vehicle.year }} {{ row.vehicle.make }} {{ row.vehicle.model }}</h3>
+        <p aria-live="polite" class="mt-1 text-sm">{{ row.result }}</p>
+        @if (row.boot; as boot) {
+          <dl class="mt-3 space-y-1 text-sm">
+            <div><dt class="inline">Opening (W × H)</dt> <dd class="inline">{{ boot.openingWidth }} × {{ boot.openingHeight }} cm</dd></div>
+            <div><dt class="inline">Narrowest width</dt> <dd class="inline">{{ boot.narrowestWidth }} cm</dd></div>
+            <div><dt class="inline">Depth, seats up</dt> <dd class="inline">{{ boot.usableDepth }} cm</dd></div>
+          </dl>
+          @if (boot.photoUrl) { <a class="mt-2 inline-block underline" [href]="boot.photoUrl">View measurement photo</a> }
+          <p class="mt-2 text-xs">Allow room for the boot’s shape, roof slope and closing tailgate. Confirm the fit in person.</p>
+        }
+        @if (comparing() && item.note()) {
+          <a class="mt-2 inline-block underline" [routerLink]="['/vehicle', row.vehicle.id]" fragment="boot-fit">Check on vehicle page</a>
+        }
+      </div>
+    }
+  </div>
+  @if (allowViewing() && item.note()) {
+    <button type="button" class="btn-primary mt-4" (click)="viewing.emit(item.note())">Bring this item to my viewing</button>
+  }
+</section>

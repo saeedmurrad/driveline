@@ -38,6 +38,7 @@ const COPY: Record<VisitRequestKind, { title: string; lead: string; button: stri
 export class VisitRequestComponent implements OnInit {
   @Input({ required: true }) vehicle!: Vehicle;
   @Input() kind: VisitRequestKind = 'test-drive';
+  @Input() initialNote = '';
   @Output() dismiss = new EventEmitter<void>();
 
   private readonly enquirySubmit = inject(EnquirySubmitService);
@@ -70,6 +71,7 @@ export class VisitRequestComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.form.message = this.initialNote;
     const today = new Date();
     this.minDate = today.toISOString().slice(0, 10);
     const tomorrow = new Date(today.getTime() + 86_400_000);

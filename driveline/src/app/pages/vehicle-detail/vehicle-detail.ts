@@ -1,3 +1,4 @@
+import { BootFitComponent } from '../../components/shared/boot-fit/boot-fit';
 import { ThumbPipe } from '../../pipes/thumb.pipe';
 import { webpAt } from '../../utils/stock-image';
 import {
@@ -53,7 +54,7 @@ import { AlertButtonComponent } from '../../components/shared/alert-button/alert
 
 @Component({
   selector: 'app-vehicle-detail',
-  imports: [AlertButtonComponent, ThumbPipe, 
+  imports: [BootFitComponent, AlertButtonComponent, ThumbPipe,
     RouterLink,
     FormsModule,
     CommonModule,
@@ -272,13 +273,16 @@ export class VehicleDetailComponent implements OnDestroy {
         this.clearVehicleSchema();
       }
       // Same component can be reused when switching vehicles — ensure we’re at the top
-      if (isPlatformBrowser(this.platformId)) {
+      if (isPlatformBrowser(this.platformId) && !this.route.snapshot.fragment) {
         requestAnimationFrame(() => this.viewportScroller.scrollToPosition([0, 0]));
       }
     });
   }
 
-  openVisit(kind: VisitRequestKind): void {
+  readonly visitNote = signal('');
+
+  openVisit(kind: VisitRequestKind, note = ''): void {
+    this.visitNote.set(note);
     this.visitKind.set(kind);
   }
 
