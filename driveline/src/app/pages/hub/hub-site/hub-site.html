@@ -66,10 +66,10 @@
       <p class="mb-3 text-sm text-stone-500">Leave both times empty on days you are closed.</p>
       <div class="space-y-2">
         @for (h of f.openingHours; track h.day; let i = $index) {
-          <div class="grid grid-cols-[5.5rem_1fr_1fr] items-center gap-2">
+          <div class="grid grid-cols-[5.25rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2">
             <span class="text-sm font-medium text-stone-800">{{ h.day }}</span>
-            <input type="time" [name]="'open' + i" [(ngModel)]="h.open" class="hub-input !px-2" [attr.aria-label]="h.day + ' opens'" />
-            <input type="time" [name]="'close' + i" [(ngModel)]="h.close" class="hub-input !px-2" [attr.aria-label]="h.day + ' closes'" />
+            <input type="time" [name]="'open' + i" [(ngModel)]="h.open" class="hub-input min-w-0 !px-1.5" [attr.aria-label]="h.day + ' opens'" />
+            <input type="time" [name]="'close' + i" [(ngModel)]="h.close" class="hub-input min-w-0 !px-1.5" [attr.aria-label]="h.day + ' closes'" />
           </div>
         }
       </div>

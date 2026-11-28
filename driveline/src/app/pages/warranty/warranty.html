@@ -7,7 +7,11 @@
       <span class="text-white">Warranty</span>
     </div>
     <h1 class="page-title mb-3">Our Warranty</h1>
+    @if (dealerSite.isTenant) {
+      <p class="whitespace-pre-line text-rose-100/90 text-lg max-w-2xl" data-warranty-text>{{ dealerSite.warrantyText() }}</p>
+    } @else {
     <p class="text-rose-100/90 text-lg max-w-2xl">Every vehicle comes with our own in-house warranty. No third parties, no hassle — just peace of mind.</p>
+    }
   </div>
 </div>
 
@@ -60,7 +64,7 @@
         <div class="space-y-4">
           @for (step of [
             {num: '1', text: 'Something goes wrong with your vehicle'},
-            {num: '2', text: 'Call us directly on 01733 563559'},
+            {num: '2', text: 'Call us directly on ' + dealerSite.phone()},
             {num: '3', text: 'We arrange repair at a convenient location'},
             {num: '4', text: 'We handle all the paperwork and costs'}
           ]; track step.num) {

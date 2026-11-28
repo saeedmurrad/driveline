@@ -1,3 +1,4 @@
+import { DealerContextService } from '../../services/dealer-context.service';
 import { FindMeACarComponent } from '../../components/shared/find-me-a-car/find-me-a-car';
 import { PhotoPendingComponent } from '../../components/shared/photo-pending/photo-pending';
 import { FINANCE_DISCLAIMER_SHORT } from '../../utils/finance-display';
@@ -20,6 +21,8 @@ import type { SavedSearch } from '../../services/alerts.service';
   styleUrl: './vehicles.css',
 })
 export class VehiclesComponent implements OnInit {
+  /** Phone and WhatsApp details of the dealer this website belongs to. */
+  protected readonly dealerSite = inject(DealerContextService);
   private route = inject(ActivatedRoute);
   private platformId = inject(PLATFORM_ID);
   vehicleService = inject(VehicleService);

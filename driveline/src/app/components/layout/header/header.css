@@ -233,3 +233,10 @@ html.dark .nav-pill-link.active {
     animation: none;
   }
 }
+
+/* A dealer with their own logo: on phones the logo stands alone so the menu button stays on screen. */
+@media (max-width: 639px) {
+  .logo-wordmark.logo-wordmark-with-logo {
+    display: none !important;
+  }
+}

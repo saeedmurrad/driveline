@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { DealerContextService } from '../../services/dealer-context.service';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PageHeaderComponent } from '../../components/layout/page-header/page-header';
 import { DeliveryCheckComponent } from '../../components/shared/ownership-tools/delivery-check';
@@ -43,14 +44,16 @@ import { DeliveryCheckComponent } from '../../components/shared/ownership-tools/
       <div class="mt-10 text-center">
         <p class="text-sm text-ink-muted">Questions about delivery?</p>
         <div class="mt-3 flex flex-wrap justify-center gap-3">
-          <a href="https://wa.me/447423374244" target="_blank" rel="noopener" class="inline-flex h-11 items-center rounded-xl bg-emerald-700 px-5 text-sm font-semibold text-white hover:bg-emerald-800">WhatsApp us</a>
-          <a href="tel:01733563559" class="inline-flex h-11 items-center rounded-xl border border-line px-5 text-sm font-semibold text-ink hover:bg-surface-sunken">Call 01733 563559</a>
+          <a [href]="dealerSite.whatsAppUrl()" target="_blank" rel="noopener" class="inline-flex h-11 items-center rounded-xl bg-emerald-700 px-5 text-sm font-semibold text-white hover:bg-emerald-800">WhatsApp us</a>
+          <a [href]="dealerSite.telHref()" class="inline-flex h-11 items-center rounded-xl border border-line px-5 text-sm font-semibold text-ink hover:bg-surface-sunken">Call {{ dealerSite.phone() }}</a>
         </div>
       </div>
     </div>
   `,
 })
 export class DeliveryComponent {
+  /** Phone and WhatsApp details of the dealer this website belongs to. */
+  protected readonly dealerSite = inject(DealerContextService);
   readonly steps = [
     {
       title: 'See it on a video call',

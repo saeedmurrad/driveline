@@ -21,6 +21,7 @@ import { ThemeService } from './theme.service';
 
 /** DriveLine's WhatsApp number (international format, digits only). */
 const DRIVELINE_WHATSAPP = '447423374244';
+const DRIVELINE_PHONE = '01733 563559';
 const TENANT_KEY = 'dl.tenant';
 
 /** UK number as WhatsApp wants it: digits only, 07… becomes 447… */
@@ -149,11 +150,21 @@ export class DealerContextService {
     return s ? whatsAppDigits(s.whatsapp) : '';
   });
 
+  /** Main phone number as shown to customers. */
+  readonly phone = computed(() => (this.isTenant ? (this.site()?.phone ?? '') : DRIVELINE_PHONE));
+  readonly telHref = computed(() => 'tel:' + this.phone().replace(/[^\d+]/g, ''));
+  readonly callLabel = computed(() =>
+    this.isTenant ? `Call ${this.dealerName()} on ${this.phone()}` : `Call DriveLine on ${DRIVELINE_PHONE}`,
+  );
+  /** WhatsApp number as shown to customers. */
+  readonly whatsAppDisplay = computed(() => (this.isTenant ? (this.site()?.whatsapp ?? '') : '07423 374244'));
+
   /** Link that opens a WhatsApp chat with the dealer, optionally with a message typed in. */
   whatsAppUrl(text?: string): string {
     const n = this.whatsAppNumber();
-    if (!n) return '';
-    return `https://wa.me/${n}` + (text ? `?text=${encodeURIComponent(text)}` : '');
+    // A dealer with no WhatsApp number: the button rings them instead.
+    if (!n) return this.telHref();
+    return `https://wa.me/${n}` + (text ? `?text=${encodeURIComponent(text).replace(/'/g, '%27')}` : '');
   }
 
   readonly businessInfo = computed<BusinessInfo | null>(() => {

@@ -1,7 +1,7 @@
 # DriveLine Car Sales: project context for coding agents
 
 Read this before changing anything. It records how the site works, how it is tested and
-deployed, and the rules the owner (Saeed) expects. Last updated 2026-11-25.
+deployed, and the rules the owner (Saeed) expects. Last updated 2026-11-28.
 
 ## 1. What this is
 
@@ -75,6 +75,55 @@ How themes are switched:
 
 **Stock sync:** `npm run sync:stock` runs fetch, then price history (genuine "Reduced" labels), DVLA/DVSA verification, photo filtering, tagging and optimising, share images and the sitemap. It is manual. Then commit and push.
 - 29 adverts show a mileage lower than the last MOT reading. The owner is fixing them at source; the site shows the official reading as information.
+
+## 3a. Hub admin panel and multi-dealer (branch `hub-admin`, not yet live)
+
+The Hub at `/hub` is being turned into the admin panel SNA Tech sells with the site
+(plans: Showroom up to 15 vehicles on sale, Forecourt up to 40, Group no limit; see
+`PLAN_VEHICLE_LIMITS` in `src/app/models/hub.model.ts`). It runs on Firebase directly
+(sign-in, Firestore, Storage); there is no server.
+
+- **Screens** (`src/app/pages/hub/`): Enquiries (`hub-leads`, also the sign-in), Stock
+  (`hub-stock`), Website (`hub-site`), Dealers (`hub-dealers`, SNA Tech only), Help
+  (`hub-help`). `hub-frame` holds the shared header and section links. All data goes
+  through `HubAdminService`.
+- **Data, per dealer:**
+  - `dealers/{id}`: website settings and plan (public to read).
+  - `dealers/{id}/vehicles/{id}`: stock. The public never sees `status: 'draft'`.
+  - `dealers/{id}/leads/{id}`: enquiries.
+  - Storage `dealers/{id}/...`: photos and logo.
+  - **DriveLine's own enquiries stay in the original top-level `leads/`**; nothing was moved.
+- **Who sees what:** `staff/{uid}` gains optional `dealerId` (missing = DriveLine) and
+  `role: 'super'` (SNA Tech, every dealer). `firestore.rules` and `storage.rules` enforce
+  it. Staff entries are still created by hand in the Firebase console, never from the website.
+- **DriveLine live build is unchanged:** DriveLine has no `dealers/driveline` document, so
+  its staff see the Hub exactly as before, and the public pages still use the baked-in
+  stock. Its phone, WhatsApp and wording now come from `DealerContextService`, with the
+  same values.
+- **Tenant build** (`environment.tenant.ts`, `firestoreTenant: true`): a dealer website that
+  reads its details and stock from the Hub. The dealer is chosen by the web address
+  (`dealers.domains`), or `?dealer=ID` on localhost.
+- **Not done yet:** hosting and a deploy pipeline for tenant sites; the public pages' body
+  text and hero photos are still DriveLine's (only name, logo, colour, design, contact
+  details, hours, social links, home headline and introduction, finance and warranty
+  wording and reviews are per dealer); the vehicle check worker only accepts the DriveLine
+  site's address; Storage and the new rules are not deployed; dealer logins are made by hand.
+- **The old platform Hub** (`hub-shell`, `hub-login`, `hub-dashboard`, `hub-enquiries`,
+  `platform/`) is no longer routed. Builds without Firebase have no Hub.
+
+**Testing the Hub** (emulators only, made-up dealers):
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21 PATH="/opt/homebrew/opt/openjdk@21/bin:$PATH"
+npx firebase emulators:start --only auth,firestore,storage --project driveline-car-sales   # terminal 1
+node scripts/mock-vehicle-apis.mjs                                                          # terminal 2
+npx ng serve --configuration tenant --port 4210                                             # terminal 3
+export FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+node scripts/hub-seed-emulator.mjs && node scripts/hub-admin-check.mjs                      # 100 checks; ENGINE=webkit too
+npm run test:rules                                                                          # rules, incl. multi-dealer and photos
+```
+Reseed before each run of `hub-admin-check.mjs`. To look around by hand, open
+`http://localhost:4210/hub?emulators=1`; the logins are listed at the top of
+`scripts/hub-seed-emulator.mjs`.
 
 ## 4. Commands (run in `driveline/`)
 

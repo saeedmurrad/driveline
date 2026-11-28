@@ -66,8 +66,8 @@ interface Faq {
           <p class="text-sm text-white/75">We're happy to help by phone, WhatsApp or email.</p>
         </div>
         <div class="mt-4 flex flex-wrap gap-2 sm:mt-0">
-          <a href="https://wa.me/447423374244" target="_blank" rel="noopener" class="inline-flex h-11 items-center rounded-xl bg-emerald-700 px-4 text-sm font-semibold hover:bg-emerald-800">WhatsApp us</a>
-          <a href="tel:01733563559" class="inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-stone-900 hover:bg-stone-100">01733 563559</a>
+          <a [href]="dealerSite.whatsAppUrl()" target="_blank" rel="noopener" class="inline-flex h-11 items-center rounded-xl bg-emerald-700 px-4 text-sm font-semibold hover:bg-emerald-800">WhatsApp us</a>
+          <a [href]="dealerSite.telHref()" class="inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-stone-900 hover:bg-stone-100">{{ dealerSite.phone() }}</a>
         </div>
       </div>
     </div>
@@ -75,6 +75,8 @@ interface Faq {
   styles: [`.faq-item summary::-webkit-details-marker { display: none; }`],
 })
 export class FaqComponent implements OnInit, OnDestroy {
+  /** Phone and WhatsApp details of the dealer this website belongs to. */
+  protected readonly dealerSite = inject(DealerContextService);
   private readonly document = inject(DOCUMENT);
   readonly business = inject(DealerContextService).businessInfo;
 

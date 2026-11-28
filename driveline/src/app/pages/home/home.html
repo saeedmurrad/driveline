@@ -67,15 +67,17 @@
   >
     <div class="pointer-events-auto relative flex flex-1 flex-col justify-between">
       <div class="w-full max-w-2xl">
+        @if (!site.isTenant) {
         <p class="home-hero-eyebrow mb-4 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-rose-100 backdrop-blur-sm">
           <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
           Family-run since 2006 · Fengate, Peterborough
         </p>
+        }
         <h1 class="home-hero-title text-[2rem] leading-[1.1] sm:text-5xl lg:text-[3.6rem] font-bold font-display text-white tracking-tight drop-shadow-lg">
-          Quality used cars in Peterborough, <span class="gradient-text">honestly priced.</span>
+          @if (site.isTenant) { <span data-home-headline>{{ site.homeHeadline() || 'Used cars from ' + dealerName() }}</span> } @else { Quality used cars in Peterborough, <span class="gradient-text">honestly priced.</span> }
         </h1>
         <p class="home-hero-lead mt-4 max-w-xl text-base sm:text-lg text-rose-50/95 leading-relaxed drop-shadow-md">
-          {{ stockCounts().car }} cars and {{ stockCounts().van }} vans in stock at {{ dealerName() }}. Every one inspected, with warranty and finance available.
+          @if (site.isTenant) { <span data-home-intro>{{ site.homeIntro() || stockCounts().car + stockCounts().van + ' vehicles in stock at ' + dealerName() + '.' }}</span> } @else { {{ stockCounts().car }} cars and {{ stockCounts().van }} vans in stock at {{ dealerName() }}. Every one inspected, with warranty and finance available. }
         </p>
         <div class="home-hero-stats mt-6 flex flex-wrap items-center gap-3">
           <a routerLink="/cars" class="btn-primary !px-5 !py-3.5 text-[15px]">

@@ -75,6 +75,8 @@ import { AlertButtonComponent } from '../../components/shared/alert-button/alert
   host: { ngSkipHydration: 'true' },
 })
 export class VehicleDetailComponent implements OnDestroy {
+  /** Phone and WhatsApp details of the dealer this website belongs to. */
+  protected readonly dealerSite = inject(DealerContextService);
   private route = inject(ActivatedRoute);
   private vehicleService = inject(VehicleService);
   private platformId = inject(PLATFORM_ID);
@@ -552,10 +554,10 @@ export class VehicleDetailComponent implements OnDestroy {
 
   getWhatsAppUrl(): string {
     const v = this.vehicle();
-    if (!v) return 'https://wa.me/447423374244';
+    if (!v) return this.dealerContext.whatsAppUrl();
 
     const message = `Hello, I'm interested in the ${v.year} ${v.make} ${v.model} ${v.derivative} (${this.formatPrice(v.price)}, stock ref ${v.id}). Is it still available?`;
-    return `https://wa.me/447423374244?text=${encodeURIComponent(message)}`;
+    return this.dealerContext.whatsAppUrl(message);
   }
 
   async printVehicleDetails(): Promise<void> {

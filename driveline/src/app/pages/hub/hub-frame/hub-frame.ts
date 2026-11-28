@@ -26,10 +26,10 @@ import { HubNavComponent } from './hub-nav';
             </div>
           </div>
         </header>
-        <main class="mx-auto max-w-7xl px-4 py-5">
+        <div class="mx-auto max-w-7xl px-4 py-5">
           <app-hub-nav />
           <router-outlet />
-        </main>
+        </div>
       }
     </div>
   `,

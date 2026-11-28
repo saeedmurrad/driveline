@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { DealerContextService } from '../../services/dealer-context.service';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PageHeaderComponent } from '../../components/layout/page-header/page-header';
 
@@ -46,13 +47,16 @@ import { PageHeaderComponent } from '../../components/layout/page-header/page-he
         </div>
         <div class="mt-4 flex flex-wrap gap-2 sm:mt-0">
           <a routerLink="/sell-your-car" class="inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-stone-900 hover:bg-stone-100">Value my car</a>
-          <a href="https://wa.me/447423374244?text=Hello%2C%20I%27d%20like%20a%20part%20exchange%20valuation." target="_blank" rel="noopener" class="inline-flex h-11 items-center rounded-xl bg-emerald-700 px-4 text-sm font-semibold hover:bg-emerald-800">Send photos on WhatsApp</a>
+          <a [href]="dealerSite.whatsAppUrl(valuationMessage)" target="_blank" rel="noopener" class="inline-flex h-11 items-center rounded-xl bg-emerald-700 px-4 text-sm font-semibold hover:bg-emerald-800">Send photos on WhatsApp</a>
         </div>
       </div>
     </div>
   `,
 })
 export class PartExchangeInfoComponent {
+  /** Phone and WhatsApp details of the dealer this website belongs to. */
+  protected readonly dealerSite = inject(DealerContextService);
+  protected readonly valuationMessage = "Hello, I'd like a part exchange valuation.";
   readonly steps = [
     { title: 'Tell us about your car', text: 'Send the registration, mileage and condition through Sell Your Car, or WhatsApp us a few photos.' },
     { title: 'Get your valuation', text: 'We look at your car’s details and history and come back with a fair figure.' },

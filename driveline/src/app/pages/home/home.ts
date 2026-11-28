@@ -48,6 +48,8 @@ export class HomeComponent {
   private platformId = inject(PLATFORM_ID);
 
   private dealerContext = inject(DealerContextService);
+  /** Dealer's own home page text, on websites run from the Hub. */
+  protected readonly site = this.dealerContext;
   protected readonly themeService = inject(ThemeService);
 
   featuredVehicles = this.vehicleService.featuredVehicles;

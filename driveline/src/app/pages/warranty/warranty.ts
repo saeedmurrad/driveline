@@ -13,6 +13,8 @@ import { scrollFormAlertIntoView } from '../../utils/scroll-form-alert';
   styleUrl: './warranty.css',
 })
 export class WarrantyComponent {
+  /** Phone and WhatsApp details of the dealer this website belongs to. */
+  protected readonly dealerSite = inject(DealerContextService);
   private platformId = inject(PLATFORM_ID);
   private enquirySubmit = inject(EnquirySubmitService);
   private dealerContext = inject(DealerContextService);

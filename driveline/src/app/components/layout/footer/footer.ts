@@ -10,6 +10,7 @@ import { InstallAppComponent } from '../../shared/install-app/install-app';
   styleUrl: './footer.css',
 })
 export class FooterComponent {
+  protected readonly dealerSite = inject(DealerContextService);
   private readonly dealerContext = inject(DealerContextService);
 
   business = computed(() => this.dealerContext.businessInfo());

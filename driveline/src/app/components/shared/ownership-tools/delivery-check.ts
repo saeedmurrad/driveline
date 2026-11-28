@@ -1,3 +1,4 @@
+import { DealerContextService } from '../../../services/dealer-context.service';
 import { Component, Input, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -37,7 +38,7 @@ export class DeliveryCheckComponent {
   /** Optional: the car the visitor is looking at (used in the WhatsApp quote message). */
   @Input() vehicle?: Vehicle;
   @Input() dealerPostcode = 'PE1 5BH';
-  @Input() whatsAppNumber = '447423374244';
+  private readonly dealerSite = inject(DealerContextService);
 
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   postcode = '';
@@ -80,6 +81,6 @@ export class DeliveryCheckComponent {
     const text = v
       ? `Hello, could I have a delivery quote to ${this.postcode.toUpperCase()} for the ${v.year} ${v.make} ${v.model} (stock ref ${v.id})?`
       : `Hello, could I have a delivery quote to ${this.postcode.toUpperCase()}?`;
-    return `https://wa.me/${this.whatsAppNumber}?text=${encodeURIComponent(text)}`;
+    return this.dealerSite.whatsAppUrl(text);
   }
 }

@@ -11,6 +11,19 @@
   </div>
 </div>
 
+<!-- Finance wording: the dealer's own on Hub-run websites (nothing is claimed for them), DriveLine's otherwise. -->
+@if (site.isTenant) {
+  @if (site.financeText()) {
+<div class="bg-rose-50 border-b border-rose-100 dark:bg-rose-950/40 dark:border-rose-900/50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-start gap-3 sm:items-center">
+    <svg class="mt-0.5 h-5 w-5 shrink-0 text-rose-700 dark:text-rose-300 sm:mt-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+    </svg>
+    <p class="whitespace-pre-line text-sm text-rose-900 dark:text-rose-100" data-finance-text>{{ site.financeText() }}</p>
+  </div>
+</div>
+  }
+} @else {
 <!-- FCA Badge -->
 <div class="bg-rose-50 border-b border-rose-100 dark:bg-rose-950/40 dark:border-rose-900/50">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-start gap-3 sm:items-center">
@@ -20,6 +33,7 @@
     <p class="text-sm text-rose-900 dark:text-rose-100"><span class="font-semibold">FCA Registered Dealership.</span> Finance subject to status. Written quotation available on request. We are authorised and regulated by the Financial Conduct Authority.</p>
   </div>
 </div>
+}
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
   <!-- Intro -->

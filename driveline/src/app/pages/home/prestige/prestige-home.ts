@@ -43,7 +43,7 @@ type Chip = { id: string; label: string; test: (v: Vehicle) => boolean };
 })
 export class PrestigeHomeComponent {
   private readonly vehicles = inject(VehicleService);
-  private readonly dealer = inject(DealerContextService);
+  protected readonly dealer = inject(DealerContextService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 

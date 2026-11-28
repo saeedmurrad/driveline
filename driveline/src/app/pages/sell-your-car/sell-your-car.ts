@@ -10,6 +10,8 @@ import { DealerContextService } from '../../services/dealer-context.service';
   styleUrl: './sell-your-car.css',
 })
 export class SellYourCarComponent {
+  /** Phone and WhatsApp details of the dealer this website belongs to. */
+  protected readonly dealerSite = inject(DealerContextService);
   private dealerContext = inject(DealerContextService);
   dealerName = this.dealerContext.dealerName;
 }

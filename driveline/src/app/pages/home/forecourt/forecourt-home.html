@@ -1,10 +1,14 @@
 <!-- ================= 1. HERO: kinetic headline + car showcase slider ================= -->
-<section class="fc-hero" aria-label="DriveLine Car Sales">
+<section class="fc-hero" [attr.aria-label]="dealer.isTenant ? dealer.dealerName() : 'DriveLine Car Sales'">
   <div class="fc-hero-stripes" aria-hidden="true"></div>
-  <div class="fc-hero-mark" aria-hidden="true">DRIVELINE</div>
+  <div class="fc-hero-mark" aria-hidden="true">{{ dealer.isTenant ? dealer.dealerName() : 'DRIVELINE' }}</div>
 
   <div class="fc-wrap fc-hero-grid">
     <div class="fc-hero-copy">
+      @if (dealer.isTenant) {
+        <h1 class="fc-kinetic"><span class="fc-line"><span data-home-headline>{{ dealer.homeHeadline() || 'Used cars from ' + dealer.dealerName() }}</span></span></h1>
+        <p class="fc-hero-lead" data-home-intro>{{ dealer.homeIntro() || counts().car + counts().van + ' vehicles on the forecourt today.' }}</p>
+      } @else {
       <p class="fc-tag-red">Est. {{ since }} · Fengate, Peterborough</p>
       <h1 class="fc-kinetic">
         <span class="fc-line"><span>Quality</span></span>
@@ -12,6 +16,7 @@
         <span class="fc-line"><span class="fc-red">sorted.</span></span>
       </h1>
       <p class="fc-hero-lead">{{ counts().car }} cars and {{ counts().van }} vans on the forecourt today. Every one inspected, HPI checked and sold with our own warranty.</p>
+      }
       <div class="fc-hero-actions">
         <a routerLink="/cars" class="fc-btn fc-btn-red">Browse the stock <span class="fc-arrow" aria-hidden="true">→</span></a>
         @if (business(); as b) {

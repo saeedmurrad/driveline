@@ -21,6 +21,7 @@ export class FinanceComponent {
   private platformId = inject(PLATFORM_ID);
   private enquirySubmit = inject(EnquirySubmitService);
   private dealerContext = inject(DealerContextService);
+  protected readonly site = this.dealerContext;
   dealerName = this.dealerContext.dealerName;
   enquirySent = signal(false);
   enquirySubmitting = signal(false);

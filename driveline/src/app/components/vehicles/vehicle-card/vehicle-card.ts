@@ -1,3 +1,4 @@
+import { DealerContextService } from '../../../services/dealer-context.service';
 import {
   Component,
   Input,
@@ -27,6 +28,8 @@ import { advertAgreesWithRecords } from '../../../utils/official-check';
   styleUrl: './vehicle-card.css',
 })
 export class VehicleCardComponent implements OnChanges {
+  /** Phone and WhatsApp details of the dealer this website belongs to. */
+  protected readonly dealerSite = inject(DealerContextService);
   @Input({ required: true }) vehicle!: Vehicle;
 
   readonly financeDisclaimerShort = FINANCE_DISCLAIMER_SHORT;

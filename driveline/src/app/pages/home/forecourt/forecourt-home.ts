@@ -42,7 +42,7 @@ const SLIDE_MS = 6500;
 })
 export class ForecourtHomeComponent {
   private readonly vehicles = inject(VehicleService);
-  private readonly dealer = inject(DealerContextService);
+  protected readonly dealer = inject(DealerContextService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;

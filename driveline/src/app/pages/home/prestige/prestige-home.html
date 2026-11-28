@@ -17,9 +17,14 @@
       <div class="pf-copy">
         <!-- 01 Stock -->
         <div class="pf-ch" [class.on]="chapter() === 0" [attr.aria-hidden]="chapter() !== 0">
+          @if (dealer.isTenant) {
+            <h1 class="pf-title"><span class="pf-w" data-home-headline>{{ dealer.homeHeadline() || 'Used cars from ' + dealer.dealerName() }}</span></h1>
+            <p class="pf-lead" data-home-intro>{{ dealer.homeIntro() || counts().car + counts().van + ' vehicles in stock.' }}</p>
+          } @else {
           <p class="pf-pill">Used cars · Fengate, Peterborough <i></i></p>
           <h1 class="pf-title"><span class="pf-w">Quality cars,</span> <span class="pf-w pf-gold">honestly priced.</span></h1>
           <p class="pf-lead">{{ counts().car }} cars and {{ counts().van }} vans in stock. Every one inspected, with our own warranty and finance available.</p>
+          }
           <div class="pf-actions">
             <a routerLink="/cars" class="pf-btn pf-btn-gold" prestigeMagnetic>Browse {{ counts().car }} cars</a>
             <a routerLink="/sell-your-car" class="pf-btn pf-btn-ghost" prestigeMagnetic>Value my car</a>

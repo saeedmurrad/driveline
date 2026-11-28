@@ -22,6 +22,8 @@ import { InstallAppComponent } from '../../shared/install-app/install-app';
   styleUrl: './header.css',
 })
 export class HeaderComponent implements OnInit, OnDestroy {
+  /** Phone and WhatsApp details of the dealer this website belongs to. */
+  protected readonly dealerSite = inject(DealerContextService);
   private platformId = inject(PLATFORM_ID);
   private dealerContext = inject(DealerContextService);
   protected readonly garage = inject(GarageService);
@@ -37,7 +39,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   /** Stronger shadow + border after scroll (desktop + mobile) */
   headerScrolled = signal(false);
 
-  navItems = [
+  private readonly allNavItems = [
     { label: 'Cars', route: '/cars' },
     { label: 'Vans', route: '/vans' },
     { label: 'Finance', route: '/finance' },
@@ -47,6 +49,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
     { label: 'Reviews', route: '/reviews' },
     { label: 'Contact', route: '/contact' },
   ];
+  /** Hub-run websites hide the Reviews page until the dealer has added a review. */
+  get navItems() {
+    return this.dealerSite.isTenant && !this.dealerSite.reviews().length
+      ? this.allNavItems.filter((i) => i.route !== '/reviews')
+      : this.allNavItems;
+  }
 
   private scrollCleanup: (() => void) | null = null;
 
