@@ -701,6 +701,15 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   .tool-card {
     @apply rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800;
   }
+  /* "Will it fit?" answer: the colour carries the verdict, the words carry it too. */
+  .boot-fit-verdict { border-color: rgb(120 113 108); background: rgb(245 245 244); color: rgb(28 25 23); }
+  .boot-fit-verdict[data-tone='yes'] { border-color: rgb(4 120 87); background: rgb(236 253 245); color: rgb(6 78 59); }
+  .boot-fit-verdict[data-tone='maybe'] { border-color: rgb(180 83 9); background: rgb(255 251 235); color: rgb(120 53 15); }
+  .boot-fit-verdict[data-tone='no'] { border-color: rgb(185 28 28); background: rgb(254 242 242); color: rgb(127 29 29); }
+  .dark .boot-fit-verdict { border-color: rgb(148 163 184); background: rgb(15 23 42); color: rgb(241 245 249); }
+  .dark .boot-fit-verdict[data-tone='yes'] { border-color: rgb(52 211 153); background: rgb(6 78 59 / 0.45); color: rgb(209 250 229); }
+  .dark .boot-fit-verdict[data-tone='maybe'] { border-color: rgb(251 191 36); background: rgb(120 53 15 / 0.45); color: rgb(254 243 199); }
+  .dark .boot-fit-verdict[data-tone='no'] { border-color: rgb(248 113 113); background: rgb(127 29 29 / 0.45); color: rgb(254 226 226); }
   /* Car page: secondary actions and the small save/compare/share/print row */
   .action-tile {
     @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-stone-200 bg-white px-2 text-center text-[13px] font-semibold leading-tight text-gray-800 transition-colors hover:border-rose-300 hover:text-rose-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-rose-400 dark:hover:text-rose-300;

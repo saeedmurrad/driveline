@@ -5,19 +5,19 @@
     <legend class="mb-2 text-sm font-semibold text-ink">Item dimensions in centimetres</legend>
     @for (axis of axes; track axis) {
       <label class="block min-w-0 text-sm font-medium capitalize">{{ axis }}
-        <input type="number" min="0" step="any" inputmode="decimal" class="form-input mt-1 w-full min-w-0"
+        <input type="number" min="0" max="1000" step="any" inputmode="decimal" class="form-input mt-1 w-full min-w-0"
           [ngModel]="item.dimensions()[axis]" (ngModelChange)="setDimension(axis, $event)" />
       </label>
     }
   </fieldset>
-  @if (item.dimensions().width !== null || item.dimensions().height !== null || item.dimensions().depth !== null) {
-    @if (!item.note()) { <p class="mt-2 text-sm">Enter a value above zero for each dimension.</p> }
-  }
   <div class="mt-5 grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
     @for (row of results(); track row.vehicle.id) {
       <div class="rounded-lg border border-current/20 p-3">
         <h3 class="font-semibold">{{ row.vehicle.year }} {{ row.vehicle.make }} {{ row.vehicle.model }}</h3>
-        <p aria-live="polite" class="mt-1 text-sm">{{ row.result }}</p>
+        <div aria-live="polite" class="boot-fit-verdict mt-2 rounded-lg border-l-4 px-3 py-2" [attr.data-tone]="row.verdict.tone">
+          <p class="text-base font-bold">{{ row.verdict.title }}</p>
+          <p class="mt-1 text-sm">{{ row.verdict.detail }}</p>
+        </div>
         @if (row.boot; as boot) {
           <dl class="mt-3 space-y-1 text-sm">
             <div><dt class="inline">Opening (W × H)</dt> <dd class="inline">{{ boot.openingWidth }} × {{ boot.openingHeight }} cm</dd></div>
@@ -34,6 +34,6 @@
     }
   </div>
   @if (allowViewing() && item.note()) {
-    <button type="button" class="btn-primary mt-4" (click)="viewing.emit(item.note())">Bring this item to my viewing</button>
+    <button type="button" class="btn-primary mt-4" (click)="viewing.emit(item.note())">Ask us to check this item at a viewing</button>
   }
 </section>
