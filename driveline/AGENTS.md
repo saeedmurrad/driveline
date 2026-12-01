@@ -9,7 +9,7 @@ deployed, and the rules the owner (Saeed) expects. Last updated 2026-11-28.
 - **Repository:** GitHub `saeedmurrad/driveline`, branch `main`.
   - The git root is `/Users/saeedmurrad/StudioProjects/cursor`.
   - The app lives in **`driveline/`**. Run every npm command from there.
-- **Deploys:** every push to `main` deploys to GitHub Pages through `.github/workflows/deploy-github-pages.yml` (at the git root). There is no staging site, so whatever you push is live within about 2 minutes.
+- **Deploys:** every push to `main` builds the site and deploys it to Firebase Hosting (site `driveline-car-sales`, project `driveline-car-sales`) through `.github/workflows/deploy-website.yml` (at the git root). There is no staging site, so whatever you push is live within about 2 minutes. Hosting settings (cache headers, ignored files) are in `firebase.json` under `hosting`. The site moved from GitHub Pages to Firebase Hosting in December 2026 so the repository could be made private.
 - **Stock:** the cars come from the dealer's adverts on fengatecarsales.co.uk (stock API). They are fetched by script and baked into `src/app/data/vehicles.data.ts`.
 - **Folders that are not the app** (ignore them):
   - `../divinebytes/` (another project)
@@ -133,7 +133,7 @@ npx ng serve                                  # dev server
 npx ng test --watch=false                     # unit tests (47)
 npm run test:worker                           # Cloudflare worker tests (21)
 npm run build:gh-pages && cp dist/driveline/browser/index.csr.html dist/driveline/browser/404.html
-node scripts/serve-dist.mjs                   # serve the build like GitHub Pages on :4310
+node scripts/serve-dist.mjs                   # serve the build like the live host on :4310
 ```
 
 ## 5. Testing before EVERY deploy (the owner insists on this)

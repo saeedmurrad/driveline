@@ -1,7 +1,8 @@
-# Deploy static Angular build to GitHub Pages.
-# Custom domain (CNAME) is served at the site root — base href must be "/" (not "/driveline/").
-# For username.github.io/repo/ without a custom domain, use build:gh-pages-github-io locally.
-name: Deploy to GitHub Pages
+name: Deploy website
+
+# Builds the site and deploys it to Firebase Hosting (site driveline-car-sales), which serves
+# drivelinecarsales.co.uk. Needs the repository secret FIREBASE_SERVICE_ACCOUNT_DRIVELINE_CAR_SALES
+# (a service account key allowed to deploy Firebase Hosting in project driveline-car-sales).
 
 on:
   push:
@@ -10,15 +11,13 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: deploy-website
   cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -60,7 +59,7 @@ jobs:
               f.write(text)
           PY
 
-      - name: Inject DVLA lookup URL (CORS proxy for static Pages)
+      - name: Inject DVLA lookup URL (vehicle lookup worker)
         env:
           DVLA_LOOKUP_URL: ${{ secrets.DVLA_LOOKUP_URL }}
         run: |
@@ -120,31 +119,13 @@ jobs:
           print("Patched dvlaLookupUrl into environment.github-pages.ts.")
           PY
 
-      - name: Build (production, GitHub Pages base href)
+      - name: Build (production)
         run: npm run build:gh-pages
         working-directory: driveline
 
-      - name: SPA fallback + disable Jekyll
-        run: |
-          # Unknown URLs must boot the app with an empty shell (index.csr.html), not the
-          # prerendered home page, or the router shows home markup on other routes.
-          cp driveline/dist/driveline/browser/index.csr.html driveline/dist/driveline/browser/404.html
-          touch driveline/dist/driveline/browser/.nojekyll
+      - name: Not-found page (the app handles routes such as /hub)
+        run: cp driveline/dist/driveline/browser/index.csr.html driveline/dist/driveline/browser/404.html
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: driveline/dist/driveline/browser
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      # A run held up in GitHub's queue (e.g. during an Actions outage) must never put older
-      # code back on the live site after a newer commit has already been deployed.
       - name: Only deploy the newest commit on main
         id: fresh
         env:
@@ -159,7 +140,11 @@ jobs:
             echo "::warning::Skipped: this run is for ${GITHUB_SHA::7} but main is now at ${latest::7}, which its own run deploys."
           fi
 
-      - name: Deploy
-        id: deployment
+      - name: Deploy to Firebase Hosting
         if: steps.fresh.outputs.ok == 'true'
-        uses: actions/deploy-pages@v4
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DRIVELINE_CAR_SALES }}
+          projectId: driveline-car-sales
+          channelId: live
+          entryPoint: driveline
