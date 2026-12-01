@@ -2,7 +2,7 @@
 @if (d === undefined) {
   <p class="text-sm text-stone-500" role="status">Loading…</p>
 } @else if (d === null) {
-  <p class="rounded-2xl bg-white p-6 text-sm text-stone-600 ring-1 ring-stone-200">The website is not managed in the Hub for this dealer yet. Ask SNA Tech to set it up.</p>
+  <app-hub-setup section="Website" />
 } @else if (form(); as f) {
   <form (ngSubmit)="save()" (input)="touch()" class="mx-auto max-w-3xl space-y-4" data-site-form>
     <div>

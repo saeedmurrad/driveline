@@ -20,18 +20,29 @@ export function firebaseConfigured(): boolean {
   return !!environment.firebase;
 }
 
-export function useEmulators(): boolean {
-  if (typeof window === 'undefined') return false;
+/**
+ * Emulator ports, or null for the real project. Localhost only: `?emulators=1` uses the
+ * standard ports, `?emulators=alt` the ones in firebase.alt-ports.json (for when another
+ * project's emulators hold the standard ones). Remembered for the browser session.
+ */
+function emulatorPorts(): { firestore: number; auth: number; storage: number } | null {
+  if (typeof window === 'undefined') return null;
   const local = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-  if (!local) return false;
+  if (!local) return null;
   try {
-    if (new URLSearchParams(window.location.search).get('emulators') === '1') {
-      sessionStorage.setItem('dl.emulators', '1');
-    }
-    return sessionStorage.getItem('dl.emulators') === '1';
+    const asked = new URLSearchParams(window.location.search).get('emulators');
+    if (asked === '1' || asked === 'alt') sessionStorage.setItem('dl.emulators', asked);
+    const mode = sessionStorage.getItem('dl.emulators');
+    if (mode === 'alt') return { firestore: 8380, auth: 9399, storage: 9599 };
+    if (mode === '1') return { firestore: 8080, auth: 9099, storage: 9199 };
+    return null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export function useEmulators(): boolean {
+  return emulatorPorts() !== null;
 }
 
 function app(): Promise<FirebaseApp> {
@@ -45,7 +56,8 @@ function app(): Promise<FirebaseApp> {
 export function firestore(): Promise<Firestore> {
   dbPromise ??= Promise.all([app(), import('firebase/firestore')]).then(([a, fs]) => {
     const db = fs.getFirestore(a);
-    if (useEmulators()) fs.connectFirestoreEmulator(db, '127.0.0.1', 8080);
+    const ports = emulatorPorts();
+    if (ports) fs.connectFirestoreEmulator(db, '127.0.0.1', ports.firestore);
     return db;
   });
   return dbPromise;
@@ -54,7 +66,8 @@ export function firestore(): Promise<Firestore> {
 export function firebaseAuth(): Promise<Auth> {
   authPromise ??= Promise.all([app(), import('firebase/auth')]).then(([a, au]) => {
     const auth = au.getAuth(a);
-    if (useEmulators()) au.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+    const ports = emulatorPorts();
+    if (ports) au.connectAuthEmulator(auth, `http://127.0.0.1:${ports.auth}`, { disableWarnings: true });
     return auth;
   });
   return authPromise;
@@ -64,7 +77,8 @@ export function firebaseAuth(): Promise<Auth> {
 export function firebaseStorage(): Promise<FirebaseStorage> {
   storagePromise ??= Promise.all([app(), import('firebase/storage')]).then(([a, st]) => {
     const storage = st.getStorage(a);
-    if (useEmulators()) st.connectStorageEmulator(storage, '127.0.0.1', 9199);
+    const ports = emulatorPorts();
+    if (ports) st.connectStorageEmulator(storage, '127.0.0.1', ports.storage);
     return storage;
   });
   return storagePromise;

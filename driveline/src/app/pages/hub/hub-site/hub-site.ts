@@ -1,12 +1,13 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { HubSetupComponent } from '../hub-frame/hub-setup';
 import { HubAdminService } from '../../../services/hub-admin.service';
 import { PLAN_LABELS, type DealerReview, type DealerSite } from '../../../models/hub.model';
 
 /** Hub: everything a dealer can change about their website without a developer. */
 @Component({
   selector: 'app-hub-site',
-  imports: [FormsModule],
+  imports: [HubSetupComponent, FormsModule],
   templateUrl: './hub-site.html',
   styleUrl: '../hub-frame/hub-forms.css',
 })

@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { DvlaVehicleService } from '../../../services/dvla-vehicle.service';
+import { HubSetupComponent } from '../hub-frame/hub-setup';
 import { HubAdminService } from '../../../services/hub-admin.service';
 import {
   BODY_TYPES,
@@ -27,7 +28,7 @@ const STATUS_LABELS: Record<StockStatus, string> = {
 /** Hub: add, edit and remove vehicles, with photos and a registration lookup. */
 @Component({
   selector: 'app-hub-stock',
-  imports: [FormsModule, DecimalPipe],
+  imports: [HubSetupComponent, FormsModule, DecimalPipe],
   templateUrl: './hub-stock.html',
   styleUrl: '../hub-frame/hub-forms.css',
 })

@@ -5,7 +5,8 @@ import { LEGACY_DEALER_ID } from '../../../models/hub.model';
 
 /**
  * Hub section links (Enquiries, Stock, Website, Help) and, for SNA Tech, the dealer
- * being managed. Stock and Website appear once the dealer has been set up in the Hub.
+ * being managed. Stock and Website appear once the dealer is set up; SNA Tech always sees them
+ * (they offer to set the dealer up).
  */
 @Component({
   selector: 'app-hub-nav',
@@ -42,7 +43,7 @@ export class HubNavComponent {
 
   readonly links = computed(() => {
     const links = [{ path: '/hub', label: 'Enquiries' }];
-    if (this.hub.dealer()) {
+    if (this.hub.dealer() || this.hub.isSuper()) {
       links.push({ path: '/hub/stock', label: 'Stock' }, { path: '/hub/site', label: 'Website' });
     }
     if (this.hub.isSuper()) links.push({ path: '/hub/dealers', label: 'Dealers' });
