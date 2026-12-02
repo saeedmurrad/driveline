@@ -1152,14 +1152,16 @@ html[data-theme='prestige'] .form-label {
 html[data-theme='prestige'] .vd-crumbs { background: #16161a; border-color: transparent; }
 html[data-theme='prestige'] .vd-crumbs :is(a, svg) { color: rgb(246 243 238 / 0.66); }
 html[data-theme='prestige'] .vd-crumbs span { color: #f6f3ee; }
+/* The band runs edge to edge: border-image paints past the sides and clips nothing inside.
+   No clip-path here: it also cut the full-screen photo viewer (position: fixed, inside the
+   gallery) down to the band, hiding its close button and thumbnails. */
 html[data-theme='prestige'] app-vehicle-gallery {
   display: block;
   position: relative;
   margin-top: -1.5rem;
   padding: 0.25rem 0 1.75rem;
   background: #16161a;
-  box-shadow: 0 0 0 100vmax #16161a;
-  clip-path: inset(0 -100vmax);
+  border-image: linear-gradient(#16161a, #16161a) fill 0 / 0 / 0 100vw;
 }
 @media (min-width: 1024px) { html[data-theme='prestige'] app-vehicle-gallery { margin-top: -2rem; } }
 html[data-theme='prestige'] app-vehicle-gallery .photo-tab {

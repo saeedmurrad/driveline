@@ -251,6 +251,39 @@ await step('vehicle page: gallery, tabs, viewer', async () => {
   await page.waitForTimeout(300);
   check('vehicle: Escape closes viewer', !(await viewer.isVisible().catch(() => false)));
 });
+// "Visible" is not enough: on 2 Dec 2026 a clip-path on Prestige's dark gallery band cut the viewer
+// down to the band (close button and thumbnails gone) and the check above still passed. This one
+// tests what a person sees: the viewer covers the whole screen and its close button is on top,
+// in every theme, on a phone and on a computer.
+await step('vehicle page: photo viewer covers the screen (every theme, phone and computer)', async () => {
+  for (const [label, stored] of [['Prestige', 'prestige'], ['Classic', 'default'], ['Forecourt', 'forecourt']]) {
+    for (const [size, vp] of [['phone', { width: 393, height: 852 }], ['computer', { width: 1366, height: 860 }]]) {
+      await page.setViewportSize(vp);
+      await page.evaluate((t) => localStorage.setItem('dlTheme', t), stored);
+      await go(VEHICLE);
+      await page.locator(size === 'phone' ? '.gallery-strip .strip-item' : '.gallery-mosaic .tile-main').first().click();
+      await page.waitForTimeout(700);
+      const seen = await page.evaluate(() => {
+        const v = document.querySelector('.viewer');
+        if (!v) return 'viewer did not open';
+        // The page area, without a classic scrollbar strip (desktop WebKit draws one; phones do not)
+        const W = document.documentElement.clientWidth;
+        const H = document.documentElement.clientHeight;
+        const pts = [[4, 4], [W - 4, 4], [W / 2, H / 2], [4, H - 4], [W - 4, H - 4]];
+        const miss = pts.filter(([x, y]) => !v.contains(document.elementFromPoint(x, y)));
+        if (miss.length) return `page shows through at ${miss.map((p) => p.map(Math.round).join(',')).join(' · ')}`;
+        const close = v.querySelector('[aria-label="Close photos"]');
+        const b = close?.getBoundingClientRect();
+        return b && close.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)) ? 'ok' : 'close button hidden';
+      });
+      check(`vehicle: photo viewer covers the screen (${label}, ${size})`, seen === 'ok', seen);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+    }
+  }
+  await page.setViewportSize({ width: 1366, height: 860 });
+  await page.evaluate(() => localStorage.setItem('dlTheme', 'default'));
+});
 await step('vehicle page: price, finance, running costs', async () => {
   await go(VEHICLE);
   const t = await text();
