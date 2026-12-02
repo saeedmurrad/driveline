@@ -89,6 +89,9 @@ function checks(scopeSel) {
     const s = getComputedStyle(e);
     if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0) return false;
     if (e.closest('.sr-only, [aria-hidden=true], [data-overlay]')) return false;
+    // Sections that slide in on scroll (appReveal) wait invisible, shifted sideways, until they come
+    // into view; the page clips them (overflow-x: clip), so they are not off screen for anyone.
+    if (e.closest('.reveal-init:not(.reveal-visible)')) return false;
     // Answers inside a closed <details> are hidden but still report a box
     if (e.closest('details:not([open])') && !e.closest('summary')) return false;
     const r = e.getBoundingClientRect();
