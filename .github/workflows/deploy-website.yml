@@ -1,8 +1,14 @@
 name: Deploy website
 
-# Builds the site and deploys it to Firebase Hosting (site driveline-car-sales), which serves
-# drivelinecarsales.co.uk. Needs the repository secret FIREBASE_SERVICE_ACCOUNT_DRIVELINE_CAR_SALES
-# (a service account key allowed to deploy Firebase Hosting in project driveline-car-sales).
+# Builds the site once and deploys it to Firebase Hosting (site driveline-car-sales,
+# https://driveline-car-sales.web.app) and to GitHub Pages. Needs the repository secret
+# FIREBASE_SERVICE_ACCOUNT_DRIVELINE_CAR_SALES (a service account key allowed to deploy Firebase
+# Hosting in project driveline-car-sales).
+#
+# drivelinecarsales.co.uk still points to GitHub Pages (its DNS is in the dealer's Squarespace
+# account). Until the domain is switched to Firebase Hosting, the GitHub Pages deploy is what
+# visitors see. After the switch, remove the GitHub Pages steps, the job's environment and the
+# pages/id-token permissions, then the repository can be made private.
 
 on:
   push:
@@ -11,6 +17,8 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: deploy-website
@@ -19,6 +27,9 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -148,3 +159,19 @@ jobs:
           projectId: driveline-car-sales
           channelId: live
           entryPoint: driveline
+
+      # GitHub Pages serves drivelinecarsales.co.uk until the domain moves to Firebase Hosting.
+      - name: GitHub Pages copy (disable Jekyll)
+        if: steps.fresh.outputs.ok == 'true'
+        run: touch driveline/dist/driveline/browser/.nojekyll
+
+      - name: Upload GitHub Pages artifact
+        if: steps.fresh.outputs.ok == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: driveline/dist/driveline/browser
+
+      - name: Deploy to GitHub Pages
+        id: pages
+        if: steps.fresh.outputs.ok == 'true'
+        uses: actions/deploy-pages@v4
