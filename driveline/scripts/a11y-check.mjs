@@ -19,7 +19,7 @@ const all = [];
 const byRule = new Map();
 for (const dark of [false, true]) {
   const context = await browser.newContext({ viewport: { width: 1366, height: 860 }, colorScheme: dark ? 'dark' : 'light', serviceWorkers: 'block' });
-  // THEME=prestige checks the Prestige theme
+  // No THEME = the default theme (Prestige); THEME=default = Classic, THEME=forecourt = Forecourt
   await context.addInitScript(([d, t]) => { try { localStorage.setItem('darkMode', String(d)); localStorage.setItem('cookieConsent', 'declined'); if (t) localStorage.setItem('dlTheme', t); } catch {} }, [dark, process.env.THEME || '']);
   const page = await context.newPage();
   for (const path of PAGES) {

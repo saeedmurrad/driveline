@@ -39,15 +39,16 @@ deployed, and the rules the owner (Saeed) expects. Last updated 2026-11-28.
 **Pages** (`src/app/pages/`): home, cars and vans list, car page (`vehicle/:id`), finance, warranty, sell your car, part exchange, MOT check (`mot-check`), reviews, contact, FAQ, delivery, saved, compare, make pages (`used-cars/:make`), legal pages, and the staff hub (`/hub`).
 
 **Themes** (`ThemeService`, `src/styles.css`). These are three different designs, not just colour sets:
-- **Default:** rose/stone.
-- **Prestige:** editorial look. It has its own home page in `pages/home/prestige/` with a WebGL hero film, and its own fonts (Archivo, Inter, JetBrains Mono).
+- **Prestige (the default since 2 Dec 2026):** editorial look, cream, charcoal and gold. It has its own home page in `pages/home/prestige/` whose hero is Forecourt's car slider in Prestige's look (cars slide in from the right going forward, from the left going back; the owner asked for this instead of the old scroll film on 2 Dec 2026), then an animated DriveLine car that drives across a night road as you scroll (an inline SVG; `driveCar()` sets CSS variables), sections that slide in (`appReveal` with `data-reveal="left|right|up|zoom"` and a `--d` stagger), and its own fonts (Archivo, Inter, JetBrains Mono). The owner likes lots of animation on Prestige; keep it, but always honour reduced motion. `film-renderer.ts` (the old WebGL film) is no longer used.
+- **Classic:** the original rose/stone look, called "Default" until 2 Dec 2026. Its id is still `default` (saved choices, dealers' Hub settings), and it is the only theme without `html[data-theme]`.
 - **Forecourt:** motorsport look, charcoal and signal red. It has its own home page in `pages/home/forecourt/` with a showcase slider, ticker, finder, timeline and finance tabs, and its own fonts (Barlow Condensed and Barlow).
 
 How themes are switched:
 - `html[data-theme]` holds the theme, and the choice is saved under the `dlTheme` localStorage key.
-- An inline script in `index.html` applies it before the first paint.
+- An inline script in `index.html` applies it before the first paint: Prestige when nothing is saved.
+- The prerendered HTML is the Classic markup (it is what search engines read); Prestige and Forecourt visitors see a dark placeholder on the home page until their own home page loads.
 - `data-theme-only="…"` and `data-theme-hide="…"` take space-separated theme lists.
-- **Default must not change** unless the task is explicitly about Default.
+- **Classic must not change** unless the task is explicitly about Classic.
 
 **Car page features:**
 - Gallery
@@ -143,10 +144,10 @@ node scripts/serve-dist.mjs                   # serve the build like the live ho
 Build, serve on port 4310, then run all of these. Use Chrome **and** WebKit (Safari's engine); desktop Chrome's phone mode misses iPhone problems.
 
 - **Unit tests:** `npx ng test --watch=false`, and `npm run test:worker` if the worker changed.
-- **Layout:** `node scripts/layout-audit.mjs` with `ENGINE=webkit`, run for each `THEME=` (empty, `prestige`, `forecourt`). Covers 22 pages and 9 widths from 360 to 2560.
-- **Accessibility:** `node scripts/a11y-check.mjs` for each `THEME=`. It must report 0 issues.
-- **Pop-ups and forms:** `node scripts/interaction-audit.mjs` for each `SITE_THEME=`. Include short screens with `WIDTHS=360x560,844x390`, because the phone menu must scroll inside itself. **Any global CSS change needs this audit too.**
-- **End to end:** `scripts/e2e-site-check.mjs` (129 checks), run against the Firebase emulators so no test enquiry reaches the live database:
+- **Layout:** `node scripts/layout-audit.mjs` in Chrome and with `ENGINE=webkit`, run for each `THEME=` (empty = Prestige, the default; `default` = Classic; `forecourt`). Covers 22 pages and 9 widths from 360 to 2560.
+- **Accessibility:** `node scripts/a11y-check.mjs` for each `THEME=` (empty, `default`, `forecourt`). It must report 0 issues.
+- **Pop-ups and forms:** `node scripts/interaction-audit.mjs` for each `SITE_THEME=` (empty, `default`, `forecourt`). Include short screens with `WIDTHS=360x560,844x390`, because the phone menu must scroll inside itself. **Any global CSS change needs this audit too.**
+- **End to end:** `scripts/e2e-site-check.mjs` (about 140 checks), run against the Firebase emulators so no test enquiry reaches the live database. Most checks run in Classic (stored before each page loads); the home page, the theme switch and the Prestige home page with its slider are checked as a first visit (Prestige):
   ```bash
   export JAVA_HOME=/opt/homebrew/opt/openjdk@21 PATH="/opt/homebrew/opt/openjdk@21/bin:$PATH"
   npx firebase emulators:exec --config firebase.alt-ports.json --only auth,firestore --project driveline-car-sales \
@@ -154,7 +155,7 @@ Build, serve on port 4310, then run all of these. Use Chrome **and** WebKit (Saf
   ```
   Use `firebase.alt-ports.json` when ports 8080 or 9099 are taken by another project's emulators. Never stop those emulators.
 - **Installable app:** `npm run test:pwa` (42 checks: install, offline, update). Every other script blocks the service worker on purpose.
-- **Default theme unchanged:** `scripts/style-snapshot.mjs --diff` proves Default looks the same.
+- **Classic unchanged:** take `THEME=default OUT=before.json node scripts/style-snapshot.mjs` on a build of the commit before your change, then the same on your build, and `node scripts/style-snapshot.mjs --diff before.json after.json` proves Classic looks the same. Compare two local builds (or the live site with itself): the live build has the MOT lookup parts that a local build lacks, so live-vs-local reports false differences.
 - **Alerts:** `scripts/alerts-check.mjs` sends real notifications in a visible Chrome window against a local copy of the worker (`scripts/local-push-worker.mjs`, which reads `workers/dvla-ves-proxy/.dev.vars`). After a deploy, `scripts/alerts-live-check.mjs` checks the live site and removes its own test sign-up.
 - **MOT band, MOT check page and "Look up" button:** these only render in a build where `dvlaLookupUrl` is set.
   1. Temporarily point `src/environments/environment.github-pages.ts` at `http://127.0.0.1:4320`.

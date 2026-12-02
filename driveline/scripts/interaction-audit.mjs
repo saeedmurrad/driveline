@@ -188,7 +188,7 @@ for (const engine of ENGINES) {
           deviceScaleFactor: 2,
           serviceWorkers: 'block', // the saved copy (PWA) has its own test: scripts/pwa-check.mjs
         });
-        // SITE_THEME=prestige checks the Prestige site theme (THEMES is light/dark)
+        // No SITE_THEME = the default site theme (Prestige); SITE_THEME=default = Classic (THEMES is light/dark)
         await context.addInitScript(([fresh, dark, site]) => {
           try {
             if (!fresh) localStorage.setItem('cookieConsent', 'accepted');

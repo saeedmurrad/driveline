@@ -8,7 +8,7 @@
  *   OUT=/tmp/after.json node scripts/style-snapshot.mjs
  *   node scripts/style-snapshot.mjs --diff /tmp/before.json /tmp/after.json
  *
- * THEME=prestige snapshots a theme other than Default.
+ * Without THEME it snapshots the default theme (Prestige); THEME=default snapshots Classic.
  */
 import { chromium } from 'playwright-core';
 import { readFileSync, writeFileSync } from 'node:fs';

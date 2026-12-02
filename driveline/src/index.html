@@ -3,23 +3,26 @@
 <head>
   <meta charset="utf-8">
   <script>
+    // Site theme (ThemeService): apply before first paint so the page never flashes the other look.
+    // Prestige is the default. "default" is the stored id of Classic, the original rose look.
+    var dlTheme = 'prestige';
     try {
       if (localStorage.getItem('darkMode') === 'true') {
         document.documentElement.classList.add('dark');
       }
-      // Site theme (ThemeService): apply before first paint so the page never flashes the other look
-      var dlTheme = localStorage.getItem('dlTheme');
-      if (dlTheme === 'prestige' || dlTheme === 'forecourt') {
-        document.documentElement.setAttribute('data-theme', dlTheme);
-        var f = document.createElement('link');
-        f.id = 'dl-' + dlTheme + '-fonts';
-        f.rel = 'stylesheet';
-        f.href = dlTheme === 'forecourt'
-          ? 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap'
-          : 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap';
-        document.head.appendChild(f);
-      }
+      var dlStored = localStorage.getItem('dlTheme');
+      if (dlStored === 'default' || dlStored === 'forecourt') dlTheme = dlStored;
     } catch (_) {}
+    if (dlTheme !== 'default') {
+      document.documentElement.setAttribute('data-theme', dlTheme);
+      var f = document.createElement('link');
+      f.id = 'dl-' + dlTheme + '-fonts';
+      f.rel = 'stylesheet';
+      f.href = dlTheme === 'forecourt'
+        ? 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap'
+        : 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap';
+      document.head.appendChild(f);
+    }
     // Installable app: keep the browser's install offer for our own "Install the app" button
     // (PwaService), and keep its pop-up bar from covering the bars at the bottom of the page.
     addEventListener('beforeinstallprompt', function (e) {

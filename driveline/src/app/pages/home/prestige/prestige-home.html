@@ -1,75 +1,66 @@
-<!-- ================= 1. HERO FILM: pinned stage, 4 chapters driven by scroll ================= -->
-<section #film class="pf-film" aria-label="DriveLine at a glance">
-  <div class="pf-stage">
-    <canvas #canvas class="pf-canvas" [class.pf-hidden]="!gl()" aria-hidden="true"></canvas>
-    @if (!gl()) {
-      <!-- No WebGL / reduced motion: photos cross-fade -->
-      @for (url of shotUrls; track url; let i = $index) {
-        <img class="pf-fallback" [class.on]="chapter() === i" [src]="url" alt="" [attr.fetchpriority]="i === 0 ? 'high' : null" decoding="async" />
+<!-- ================= 1. HERO: headline + car slider (Forecourt's showcase slider, in Prestige's look) ================= -->
+<section #hero class="pf-hero" [attr.aria-label]="dealer.isTenant ? dealer.dealerName() : 'DriveLine Car Sales'">
+  <div class="pf-hero-glow" aria-hidden="true"></div>
+  <div class="pf-ghost" aria-hidden="true">{{ dealer.isTenant ? dealer.dealerName() : 'DRIVELINE' }}</div>
+
+  <div class="pf-wrap pf-hero-grid">
+    <div class="pf-hero-copy">
+      @if (dealer.isTenant) {
+        <h1 class="pf-title"><span class="pf-w" data-home-headline>{{ dealer.homeHeadline() || 'Used cars from ' + dealer.dealerName() }}</span></h1>
+        <p class="pf-lead" data-home-intro>{{ dealer.homeIntro() || counts().car + counts().van + ' vehicles in stock.' }}</p>
+      } @else {
+        <p class="pf-pill">Used cars · Fengate, Peterborough <i></i></p>
+        <h1 class="pf-title"><span class="pf-w">Quality cars,</span> <span class="pf-w pf-gold">honestly priced.</span></h1>
+        <p class="pf-lead">{{ counts().car }} cars and {{ counts().van }} vans in stock. Every one inspected, with our own warranty and finance available.</p>
       }
-    }
-    <div class="pf-shade" aria-hidden="true"></div>
-    <div #ghost class="pf-ghost" aria-hidden="true">DRIVELINE</div>
-
-    <div class="pf-inner">
-      <div class="pf-rail" aria-hidden="true"><span #rail></span></div>
-
-      <div class="pf-copy">
-        <!-- 01 Stock -->
-        <div class="pf-ch" [class.on]="chapter() === 0" [attr.aria-hidden]="chapter() !== 0">
-          @if (dealer.isTenant) {
-            <h1 class="pf-title"><span class="pf-w" data-home-headline>{{ dealer.homeHeadline() || 'Used cars from ' + dealer.dealerName() }}</span></h1>
-            <p class="pf-lead" data-home-intro>{{ dealer.homeIntro() || counts().car + counts().van + ' vehicles in stock.' }}</p>
-          } @else {
-          <p class="pf-pill">Used cars · Fengate, Peterborough <i></i></p>
-          <h1 class="pf-title"><span class="pf-w">Quality cars,</span> <span class="pf-w pf-gold">honestly priced.</span></h1>
-          <p class="pf-lead">{{ counts().car }} cars and {{ counts().van }} vans in stock. Every one inspected, with our own warranty and finance available.</p>
-          }
-          <div class="pf-actions">
-            <a routerLink="/cars" class="pf-btn pf-btn-gold" prestigeMagnetic>Browse {{ counts().car }} cars</a>
-            <a routerLink="/sell-your-car" class="pf-btn pf-btn-ghost" prestigeMagnetic>Value my car</a>
-          </div>
-        </div>
-        <!-- 02 Finance -->
-        <div class="pf-ch" [class.on]="chapter() === 1" [attr.aria-hidden]="chapter() !== 1">
-          <p class="pf-pill">Finance · FCA registered <i></i></p>
-          <h2 class="pf-title"><span class="pf-w">Drive now.</span> <span class="pf-w pf-gold">Pay monthly.</span></h2>
-          <p class="pf-lead">Hire purchase on every car in stock over 36 to 60 months@if (lowestMonthly(); as m) {, from {{ formatPrice(m) }} a month}. {{ apr }}% APR representative, subject to status.</p>
-          <div class="pf-actions"><a routerLink="/finance" class="pf-btn pf-btn-gold" prestigeMagnetic>Explore finance</a></div>
-        </div>
-        <!-- 03 Part exchange -->
-        <div class="pf-ch" [class.on]="chapter() === 2" [attr.aria-hidden]="chapter() !== 2">
-          <p class="pf-pill">Part exchange · Sell your car <i></i></p>
-          <h2 class="pf-title"><span class="pf-w">Your old car,</span> <span class="pf-w pf-gold">our best price.</span></h2>
-          <p class="pf-lead">Part exchange it against your next car or sell it outright. Send the details and a few photos on WhatsApp for an accurate figure.</p>
-          <div class="pf-actions"><a routerLink="/part-exchange" class="pf-btn pf-btn-gold" prestigeMagnetic>Get a valuation</a></div>
-        </div>
-        <!-- 04 Delivery -->
-        <div class="pf-ch" [class.on]="chapter() === 3" [attr.aria-hidden]="chapter() !== 3">
-          <p class="pf-pill">Delivery · Warranty <i></i></p>
-          <h2 class="pf-title"><span class="pf-w">Delivered.</span> <span class="pf-w pf-gold">Warranted.</span></h2>
-          <p class="pf-lead">Our own in-house warranty on every car, and delivery across the UK on a day that suits you.</p>
-          <div class="pf-actions"><a routerLink="/delivery" class="pf-btn pf-btn-gold" prestigeMagnetic>Delivery &amp; collection</a></div>
-        </div>
+      <div class="pf-actions">
+        <a routerLink="/cars" class="pf-btn pf-btn-gold" prestigeMagnetic>Browse {{ counts().car }} cars</a>
+        <a routerLink="/sell-your-car" class="pf-btn pf-btn-ghost" prestigeMagnetic>Value my car</a>
       </div>
-
       <dl class="pf-stats">
-        <div><dt>Years trading</dt><dd>{{ yearsTrading }}</dd></div>
-        <div><dt>In stock now</dt><dd>{{ counts().car + counts().van }}</dd></div>
+        <div><dt>Years trading</dt><dd>{{ countUp(yearsTrading) }}</dd></div>
+        <div><dt>In stock now</dt><dd>{{ countUp(counts().car + counts().van) }}</dd></div>
         @if (rating(); as r) {
           <div><dt>{{ r.count }} reviews</dt><dd>{{ r.avg }}</dd></div>
         }
       </dl>
-
-      <div class="pf-progress" aria-hidden="true">
-        <div class="pf-bar"><span #bar></span></div>
-        <ol>
-          @for (c of chapters; track c; let i = $index) {
-            <li [class.on]="chapter() === i">0{{ i + 1 }} {{ c }}</li>
-          }
-        </ol>
-      </div>
     </div>
+
+    @if (showcase().length) {
+      <div #show class="pf-show" [attr.data-dir]="slideDir()" (mouseenter)="pauseShow(true)" (mouseleave)="pauseShow(false)" (focusin)="pauseShow(true)" (focusout)="pauseShow(false)" aria-roledescription="carousel" aria-label="Featured cars">
+        <div class="pf-show-stage">
+          @for (v of showcase(); track v.id; let i = $index) {
+            <!-- No aria-label: the link is named by its photo and caption, so its visible text is part of its name (as on Forecourt) -->
+            <a [routerLink]="['/vehicle', v.id]" class="pf-slide" [class.on]="slide() === i" [class.out]="lastSlide() === i && slide() !== i" [attr.aria-hidden]="slide() !== i" [attr.tabindex]="slide() === i ? null : -1" aria-roledescription="slide">
+              <picture>
+                @if (slideSrcset(v); as ss) { <source type="image/webp" [attr.srcset]="ss" [attr.sizes]="showSizes" /> }
+                <img [src]="v.images[0]" [alt]="v.year + ' ' + v.make + ' ' + v.model" [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="i === 0 ? 'high' : null" decoding="async" width="800" height="600" />
+              </picture>
+              <span class="pf-slide-cap">
+                <span class="pf-slide-kicker">{{ v.year }} · {{ v.category === 'van' ? 'Van' : v.bodyType }} · {{ v.mileage.toLocaleString('en-GB') }} miles</span>
+                <span class="pf-slide-title">{{ v.make }} {{ v.model }}</span>
+                <span class="pf-slide-price">{{ formatPrice(v.price) }}@if (slideMonthly(v); as m) {<small>or {{ formatPrice(m) }}/mo*</small>}</span>
+              </span>
+            </a>
+          }
+          <span class="pf-show-count" aria-hidden="true">{{ slide() + 1 < 10 ? '0' : '' }}{{ slide() + 1 }} / {{ showcase().length < 10 ? '0' : '' }}{{ showcase().length }}</span>
+        </div>
+        <div class="pf-show-bar">
+          <div class="pf-show-dots">
+            @for (v of showcase(); track v.id; let i = $index) {
+              <button type="button" [class.on]="slide() === i" (click)="goSlide(i)" [attr.aria-label]="'Show ' + v.make + ' ' + v.model" [attr.aria-current]="slide() === i ? 'true' : null">
+                @if (slide() === i) { <span class="pf-fill" [class.run]="showRunning()"></span> }
+              </button>
+            }
+          </div>
+          <div class="pf-show-nav">
+            <button type="button" (click)="goSlide(slide() - 1)" aria-label="Previous car">←</button>
+            <button type="button" (click)="goSlide(slide() + 1)" aria-label="Next car">→</button>
+          </div>
+        </div>
+        <p class="pf-show-fine">*{{ financeNote }}</p>
+      </div>
+    }
   </div>
 </section>
 
@@ -89,14 +80,102 @@
   </form>
 </div>
 
+<!-- ================= 2b. THE DRIVELINE CAR: drives in, parks, drives off as you scroll ================= -->
+<section #road class="pf-road" aria-labelledby="pf-road-title">
+  <div class="pf-wrap pf-road-head">
+    <p class="pf-kicker pf-kicker-dark" appReveal>Delivered · Warranted</p>
+    <h2 id="pf-road-title" class="pf-h2 pf-h2-dark" appReveal>Your next car, <span class="pf-gold">on its way.</span></h2>
+    <p class="pf-dark-lead" appReveal>Our own in-house warranty on every car, and delivery across the UK on a day that suits you.</p>
+    <div appReveal><a routerLink="/delivery" class="pf-btn pf-btn-gold" prestigeMagnetic>Delivery &amp; collection</a></div>
+  </div>
+
+  <div class="pf-road-scene" aria-hidden="true">
+    <svg class="pf-skyline" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" focusable="false">
+      <g fill="#1d1d23">
+        <rect x="0" y="120" width="70" height="100" /><rect x="74" y="80" width="54" height="140" /><rect x="132" y="138" width="80" height="82" />
+        <rect x="216" y="60" width="44" height="160" /><rect x="264" y="104" width="90" height="116" /><rect x="358" y="40" width="58" height="180" />
+        <rect x="420" y="128" width="70" height="92" /><rect x="494" y="90" width="48" height="130" /><rect x="546" y="150" width="96" height="70" />
+        <rect x="646" y="70" width="62" height="150" /><rect x="712" y="118" width="84" height="102" /><rect x="800" y="30" width="50" height="190" />
+        <rect x="854" y="100" width="76" height="120" /><rect x="934" y="140" width="60" height="80" /><rect x="998" y="76" width="56" height="144" />
+        <rect x="1058" y="122" width="88" height="98" /><rect x="1150" y="96" width="50" height="124" />
+      </g>
+      <g fill="#b8925a" opacity="0.5">
+        <rect x="84" y="96" width="6" height="8" /><rect x="104" y="120" width="6" height="8" /><rect x="226" y="78" width="6" height="8" /><rect x="372" y="62" width="6" height="8" />
+        <rect x="392" y="104" width="6" height="8" /><rect x="506" y="110" width="6" height="8" /><rect x="660" y="92" width="6" height="8" /><rect x="814" y="52" width="6" height="8" />
+        <rect x="830" y="110" width="6" height="8" /><rect x="1010" y="96" width="6" height="8" /><rect x="1072" y="140" width="6" height="8" /><rect x="1162" y="116" width="6" height="8" />
+      </g>
+    </svg>
+    <div class="pf-road-surface"><span class="pf-road-line"></span></div>
+
+    <div class="pf-car">
+      <span class="pf-car-speed"></span>
+      <svg class="pf-car-svg" viewBox="0 0 640 210" focusable="false">
+        <defs>
+          <linearGradient id="pfCarPaint" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f7f3ea" /><stop offset="0.55" stop-color="#ddd5c6" /><stop offset="1" stop-color="#9e9586" />
+          </linearGradient>
+          <linearGradient id="pfCarGlass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#30343b" /><stop offset="0.5" stop-color="#101216" /><stop offset="1" stop-color="#3b4048" />
+          </linearGradient>
+          <linearGradient id="pfCarBeam" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#fff2cc" stop-opacity="0.5" /><stop offset="1" stop-color="#fff2cc" stop-opacity="0" />
+          </linearGradient>
+          <radialGradient id="pfCarRim" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#e2ddd3" /><stop offset="0.72" stop-color="#9a948a" /><stop offset="1" stop-color="#4c4840" />
+          </radialGradient>
+          <clipPath id="pfCarBodyClip">
+            <path d="M44 150 C42 132 46 120 60 114 L128 104 C168 98 204 74 244 62 C270 55 308 52 348 52 C390 52 420 58 448 76 L482 94 C518 98 556 104 574 114 C588 122 592 134 590 146 L586 158 C584 166 576 170 564 170 L58 170 C48 170 44 162 44 150 Z" />
+          </clipPath>
+          <filter id="pfCarSoft" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="6" /></filter>
+          <filter id="pfCarGlow" x="-60%" y="-300%" width="220%" height="700%"><feGaussianBlur stdDeviation="3" /></filter>
+        </defs>
+        <path class="pf-car-beam" d="M588 128 L800 100 L800 184 Z" fill="url(#pfCarBeam)" />
+        <ellipse cx="318" cy="198" rx="272" ry="11" fill="#000" opacity="0.6" filter="url(#pfCarSoft)" />
+        <g class="pf-car-body">
+          <path d="M44 150 C42 132 46 120 60 114 L128 104 C168 98 204 74 244 62 C270 55 308 52 348 52 C390 52 420 58 448 76 L482 94 C518 98 556 104 574 114 C588 122 592 134 590 146 L586 158 C584 166 576 170 564 170 L58 170 C48 170 44 162 44 150 Z" fill="url(#pfCarPaint)" />
+          <path d="M206 96 C234 78 264 66 306 64 L350 64 C384 64 408 70 432 86 L446 96 Z" fill="url(#pfCarGlass)" />
+          <path d="M226 92 C250 80 270 74 296 72" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round" />
+          <path d="M336 64 L330 96" stroke="#e7e0d3" stroke-width="6" />
+          <path d="M206 96 L446 96" stroke="#b8925a" stroke-width="2" />
+          <path d="M64 118 C200 108 420 106 572 118" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="2" />
+          <path d="M232 98 L226 158 M336 98 L334 158" stroke="#8f877a" stroke-width="1.2" opacity="0.6" />
+          <path d="M296 114 L314 114 M404 114 L422 114" stroke="#5c5854" stroke-width="3" stroke-linecap="round" />
+          <path d="M440 92 C446 84 458 84 462 92 L456 99 L442 99 Z" fill="#1b1c20" />
+          <path d="M70 160 L562 160 L558 170 L66 170 Z" fill="#26262b" />
+          <path d="M120 151 L522 151" stroke="#b8925a" stroke-width="2.5" stroke-linecap="round" />
+          <text class="pf-car-name" x="282" y="141" text-anchor="middle">@if (dealer.isTenant) { {{ dealer.dealerName() }} } @else { <tspan>Drive</tspan><tspan class="pf-car-name-gold">Line</tspan> }</text>
+          <path class="pf-car-head-glow" d="M556 108 L587 121" stroke="#ffe7a3" stroke-width="12" stroke-linecap="round" filter="url(#pfCarGlow)" />
+          <path d="M556 108 L587 121" stroke="#fff8e6" stroke-width="4" stroke-linecap="round" />
+          <path class="pf-car-tail-glow" d="M46 123 L67 116" stroke="#ff3a3a" stroke-width="12" stroke-linecap="round" filter="url(#pfCarGlow)" />
+          <path d="M46 123 L67 116" stroke="#ff5a4f" stroke-width="4" stroke-linecap="round" />
+          <g clip-path="url(#pfCarBodyClip)" fill="#0c0c0f"><circle cx="150" cy="160" r="46" /><circle cx="482" cy="160" r="46" /></g>
+        </g>
+        @for (wx of [150, 482]; track wx) {
+          <g [attr.transform]="'translate(' + wx + ' 160)'">
+            <g class="pf-wheel">
+              <circle r="38" fill="#111114" />
+              <circle r="36" fill="none" stroke="#2c2c31" stroke-width="3" />
+              <circle r="27" fill="url(#pfCarRim)" />
+              <g fill="#2f2d29">
+                <path d="M-3.5 -25 L3.5 -25 L5.5 -7 L-5.5 -7 Z" /><path d="M-3.5 -25 L3.5 -25 L5.5 -7 L-5.5 -7 Z" transform="rotate(72)" /><path d="M-3.5 -25 L3.5 -25 L5.5 -7 L-5.5 -7 Z" transform="rotate(144)" /><path d="M-3.5 -25 L3.5 -25 L5.5 -7 L-5.5 -7 Z" transform="rotate(216)" /><path d="M-3.5 -25 L3.5 -25 L5.5 -7 L-5.5 -7 Z" transform="rotate(288)" />
+              </g>
+              <circle r="7.5" fill="#1a1a1d" /><circle r="3" fill="#b8925a" />
+            </g>
+          </g>
+        }
+      </svg>
+    </div>
+  </div>
+</section>
+
 <!-- ================= 3. STOCK GRID + STICKY FINANCE PANEL ================= -->
 <section class="pf-wrap pf-sec" id="stock" aria-labelledby="pf-stock-title">
   <div class="pf-head">
-    <div>
+    <div appReveal data-reveal="left">
       <p class="pf-kicker">The forecourt · {{ counts().car + counts().van }} in stock</p>
       <h2 id="pf-stock-title" class="pf-h2">Pick your <span class="pf-gold">car.</span></h2>
     </div>
-    <div class="pf-chips" role="group" aria-label="Filter stock">
+    <div class="pf-chips" role="group" aria-label="Filter stock" appReveal data-reveal="right">
       @for (c of chips; track c.id) {
         @if (chipCounts()[c.id]) {
           <button type="button" class="pf-chip" [class.on]="chip() === c.id" [attr.aria-pressed]="chip() === c.id" (click)="setChip(c.id)">{{ c.label }}</button>
@@ -108,7 +187,7 @@
   <div class="pf-stock">
     <div class="pf-grid">
       @for (v of grid(); track v.id) {
-        <article class="pf-card" prestigeTilt [class.sel]="selected()?.id === v.id" (mouseenter)="selectedId.set(v.id)" (focusin)="selectedId.set(v.id)">
+        <article class="pf-card" prestigeTilt appReveal data-reveal="up" [style.--d]="($index % 3) * 110 + 'ms'" [class.sel]="selected()?.id === v.id" (mouseenter)="selectedId.set(v.id)" (focusin)="selectedId.set(v.id)">
           <a [routerLink]="['/vehicle', v.id]" class="pf-card-link">
             <div class="pf-card-img">
               <picture>
@@ -130,7 +209,7 @@
     </div>
 
     @if (selected(); as s) {
-      <aside class="pf-quote" aria-label="Finance estimate">
+      <aside class="pf-quote" aria-label="Finance estimate" appReveal data-reveal="right">
         <div class="pf-quote-img">
           <img [src]="(s.thumbnailImage || s.images[0]) | thumb" [alt]="s.year + ' ' + s.make + ' ' + s.model" loading="lazy" decoding="async" />
         </div>
@@ -171,7 +250,7 @@
 
 <!-- ================= 5. FEATURES: photo + four rows ================= -->
 <section class="pf-wrap pf-sec pf-features" aria-label="Why buy from DriveLine">
-  <div class="pf-feature-img" appReveal>
+  <div class="pf-feature-img" appReveal data-reveal="left">
     <img src="hero/hero-02-960.webp" alt="BMW X7 in the DriveLine showroom" loading="lazy" decoding="async" />
   </div>
   <div class="pf-rows">
@@ -181,7 +260,7 @@
       { t: 'Finance for all credit', d: 'FCA-registered dealer with packages for all credit histories.', l: '/finance', i: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1' },
       { t: 'Delivery & video viewings', d: 'UK-wide delivery, and live video walkarounds if you can’t visit.', l: '/delivery', i: 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z' },
     ]; track f.t) {
-      <a [routerLink]="f.l" class="pf-row" appReveal>
+      <a [routerLink]="f.l" class="pf-row" appReveal data-reveal="right" [style.--d]="$index * 110 + 'ms'">
         <span class="pf-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" [attr.d]="f.i" /></svg></span>
         <span class="min-w-0 flex-1"><b>{{ f.t }}</b><span>{{ f.d }}</span></span>
         <span class="pf-row-arrow" aria-hidden="true">→</span>
@@ -192,15 +271,15 @@
 
 <!-- ================= 6. THREE STEPS ================= -->
 <section class="pf-wrap pf-sec" aria-labelledby="pf-steps-title">
-  <p class="pf-kicker">How it works</p>
-  <h2 id="pf-steps-title" class="pf-h2">Three steps. <span class="pf-gold">Zero pressure.</span></h2>
+  <p class="pf-kicker" appReveal>How it works</p>
+  <h2 id="pf-steps-title" class="pf-h2" appReveal data-reveal="left">Three steps. <span class="pf-gold">Zero pressure.</span></h2>
   <div class="pf-steps">
     @for (s of [
       { t: 'Choose your car', d: 'Browse, compare side by side and save favourites. Every price is the price you pay.' },
       { t: 'See it your way', d: 'Test drive at our Fengate showroom, or ask for a live video walkaround.' },
       { t: 'Drive away', d: 'Pay, finance or part exchange, then collect it or have it delivered.' },
     ]; track s.t; let i = $index) {
-      <div class="pf-step" appReveal>
+      <div class="pf-step" appReveal data-reveal="zoom" [style.--d]="i * 140 + 'ms'">
         <span class="pf-num" aria-hidden="true">0{{ i + 1 }}</span>
         <h3>{{ s.t }}</h3>
         <p>{{ s.d }}</p>
@@ -212,11 +291,11 @@
 <!-- ================= 7. DARK SPLIT: part exchange ================= -->
 <section class="pf-dark" aria-labelledby="pf-px-title">
   <div class="pf-wrap pf-split">
-    <div class="pf-split-img" appReveal>
+    <div class="pf-split-img" appReveal data-reveal="left">
       <img src="hero/hero-06-960.webp" alt="Audi and BMW in the DriveLine showroom" loading="lazy" decoding="async" />
       <p class="pf-price-tag">Fair valuation<small>Takes about two minutes</small></p>
     </div>
-    <div>
+    <div appReveal data-reveal="right" style="--d: 120ms">
       <p class="pf-kicker pf-kicker-dark">Part exchange &amp; sell your car</p>
       <h2 id="pf-px-title" class="pf-h2 pf-h2-dark">Your old car, <span class="pf-gold">our best price.</span></h2>
       <p class="pf-dark-lead">Use your current car as a deposit on your next one, or sell it to us outright. It takes about two minutes, and photos on WhatsApp help us give you an accurate figure.</p>
@@ -234,13 +313,15 @@
 <!-- ================= 8. SHOP BY TYPE: tall photo cards ================= -->
 <section class="pf-wrap pf-sec" aria-labelledby="pf-types-title">
   <div class="pf-head">
-    <div>
+    <div appReveal data-reveal="left">
       <p class="pf-kicker">Shop by type</p>
       <h2 id="pf-types-title" class="pf-h2">Find your <span class="pf-gold">fit.</span></h2>
     </div>
-    <p class="pf-side-note">Every body style we have in stock today, with live counts and starting prices.</p>
+    <p class="pf-side-note" appReveal data-reveal="right">Every body style we have in stock today, with live counts and starting prices.</p>
   </div>
-  <div class="pf-types">
+  <!-- The row slides in as one block: on phones it scrolls sideways, and cards off to the side
+       must never sit there empty waiting for their own reveal. -->
+  <div class="pf-types" appReveal data-reveal="up">
     @for (t of types(); track t.name) {
       <a [routerLink]="t.link" [queryParams]="t.query" class="pf-type" prestigeTilt>
         <img [src]="t.image! | thumb" [alt]="t.name" loading="lazy" decoding="async" />
@@ -254,11 +335,11 @@
 <!-- ================= 9. REVIEWS ================= -->
 @if (reviews().length) {
   <section class="pf-wrap pf-sec" aria-labelledby="pf-rev-title">
-    <p class="pf-kicker">Reviews @if (rating(); as r) { · {{ r.avg }} average}</p>
-    <h2 id="pf-rev-title" class="pf-h2">Buyers <span class="pf-gold">talk.</span></h2>
+    <p class="pf-kicker" appReveal>Reviews @if (rating(); as r) { · {{ r.avg }} average}</p>
+    <h2 id="pf-rev-title" class="pf-h2" appReveal data-reveal="left">Buyers <span class="pf-gold">talk.</span></h2>
     <div class="pf-reviews">
       @for (r of reviews(); track r.id) {
-        <figure class="pf-review" appReveal>
+        <figure class="pf-review" appReveal data-reveal="right" [style.--d]="$index * 130 + 'ms'">
           <p class="pf-stars" [attr.aria-label]="r.rating + ' out of 5 stars'">{{ '★★★★★'.slice(0, r.rating) }}</p>
           <blockquote>“{{ r.body }}”</blockquote>
           <figcaption><span class="pf-avatar" aria-hidden="true">{{ initials(r.author) }}</span><span><b>{{ r.author }}</b><small>{{ r.source }} review</small></span></figcaption>
@@ -271,7 +352,7 @@
 
 <!-- ================= 10. FAQ + FIND ME A CAR ================= -->
 <section class="pf-wrap pf-sec pf-faq-sec" aria-labelledby="pf-faq-title">
-  <div>
+  <div appReveal data-reveal="left">
     <p class="pf-kicker">FAQ</p>
     <h2 id="pf-faq-title" class="pf-h2">Before you <span class="pf-gold">buy.</span></h2>
     <a routerLink="/faq" class="pf-quote-link">All questions →</a>
@@ -279,7 +360,7 @@
   <div>
     <div class="pf-faq">
       @for (f of faqs; track f.q; let i = $index) {
-        <div class="pf-faq-item" [class.open]="openFaq() === i">
+        <div class="pf-faq-item" [class.open]="openFaq() === i" appReveal data-reveal="up" [style.--d]="i * 90 + 'ms'">
           <button type="button" (click)="openFaq.set(openFaq() === i ? -1 : i)" [attr.aria-expanded]="openFaq() === i" [attr.aria-controls]="'pf-faq-' + i">
             <span>{{ f.q }}</span><i aria-hidden="true">{{ openFaq() === i ? '−' : '+' }}</i>
           </button>

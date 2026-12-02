@@ -2,22 +2,25 @@ import { Injectable, PLATFORM_ID, afterNextRender, inject, signal } from '@angul
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 
 /**
- * Site themes. "default" is the original DriveLine look; "prestige" is the cream, charcoal
- * and gold editorial look; "forecourt" is the bold charcoal and signal-red dealer look. A theme is just html[data-theme] — all colours and fonts read
- * CSS variables (see tailwind.config.js and src/styles.css), so switching is instant.
+ * Site themes. "prestige" is the cream, charcoal and gold editorial look and has been the default
+ * since 2 Dec 2026; "default" is Classic, the original DriveLine rose look (the id is kept so
+ * visitors' saved choices and dealers' Hub settings still work); "forecourt" is the bold charcoal
+ * and signal-red dealer look. A theme is just html[data-theme] (Classic has none) — all colours and
+ * fonts read CSS variables (see tailwind.config.js and src/styles.css), so switching is instant.
  *
  * The choice is stored in localStorage ('dlTheme') and applied by the inline script in
- * index.html before the first paint, so there is no flash of the other theme.
+ * index.html before the first paint (Prestige when nothing is stored), so there is no flash of
+ * the other theme.
  */
 export type SiteTheme = 'default' | 'prestige' | 'forecourt';
 
 export const SITE_THEMES: { id: SiteTheme; label: string; hint: string; swatch: string[] }[] = [
-  { id: 'default', label: 'Default', hint: 'Classic DriveLine rose', swatch: ['#f43f5e', '#fb923c', '#fffbf7'] },
   { id: 'prestige', label: 'Prestige', hint: 'Cream, charcoal and gold', swatch: ['#b8925a', '#16161a', '#f6f3ee'] },
+  { id: 'default', label: 'Classic', hint: 'The original DriveLine rose', swatch: ['#f43f5e', '#fb923c', '#fffbf7'] },
   { id: 'forecourt', label: 'Forecourt', hint: 'Charcoal and signal red', swatch: ['#e2330e', '#121214', '#f4f2ee'] },
 ];
 
-/** Themes with their own home page and their own fonts (everything except Default). */
+/** Themes with their own home page and their own fonts (everything except Classic). */
 export const DISPLAY_THEMES: SiteTheme[] = ['prestige', 'forecourt'];
 
 /** Forecourt's condensed motorsport fonts, only downloaded when Forecourt is used. Keep in sync with index.html. */
@@ -36,9 +39,10 @@ export class ThemeService {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   /**
-   * Starts as 'default' everywhere so the browser's first render matches the prerendered HTML
-   * (Angular hydration). Right after that first render the stored theme is applied; pages with
-   * a Prestige-only layout show a dark placeholder until then (CSS keyed on html[data-theme]).
+   * Starts as 'default' (Classic) everywhere so the browser's first render matches the prerendered
+   * HTML, which is the Classic markup (Angular hydration; search engines read it). Right after that
+   * first render the theme set by index.html is applied; pages with a Prestige-only layout show a
+   * dark placeholder until then (CSS keyed on html[data-theme]).
    */
   readonly theme = signal<SiteTheme>('default');
 

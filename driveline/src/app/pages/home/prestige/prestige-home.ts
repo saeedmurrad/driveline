@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   signal,
@@ -24,16 +25,26 @@ import {
 } from '../../../utils/finance-display';
 import { FindMeACarComponent } from '../../../components/shared/find-me-a-car/find-me-a-car';
 import { RevealOnScrollDirective } from '../../../directives/reveal-on-scroll.directive';
-import { FilmRenderer } from './film-renderer';
 import { PrestigeTiltDirective, PrestigeMagneticDirective } from './prestige-motion';
 import { VehicleCheckBandComponent } from '../../../components/shared/vehicle-check-band/vehicle-check-band';
 
 type Chip = { id: string; label: string; test: (v: Vehicle) => boolean };
 
+/** Hero car slider: time on each car (slower than Forecourt's 6.5 s, at the owner's request). Keep in step with .pf-fill.run in the CSS. */
+const SLIDE_MS = 9000;
+/** How long the hero numbers take to count up. */
+const COUNT_MS = 2200;
+/** Share of the remaining distance the DriveLine car covers each frame: it glides behind the scrolling. */
+const CAR_GLIDE = 0.075;
+/** Wheel radius in the car drawing's own units (viewBox 640 wide), for turning the wheels by distance. */
+const CAR_WHEEL_R = 38;
+const CAR_VIEW_W = 640;
+
 /**
- * Home page for the Prestige theme: a scroll-driven hero "film", a filterable stock grid with
- * a sticky finance panel, and editorial sections. Loaded only when Prestige is active
- * (@defer in home.html), so Default visitors never download it.
+ * Home page for the Prestige theme: a hero with Forecourt's car slider in Prestige's look, the
+ * DriveLine car that drives across a night road as you scroll, a filterable stock grid with a
+ * sticky finance panel, and editorial sections that slide in. Loaded only when Prestige is active
+ * (@defer in home.html), so Classic visitors never download it.
  */
 @Component({
   selector: 'app-prestige-home',
@@ -55,31 +66,16 @@ export class PrestigeHomeComponent {
   readonly apr = FINANCE_ILLUSTRATIVE_PARAMS.representativeApr;
   readonly sizes = IMG_SIZES.card;
 
-  // ---------------- Film ----------------
-  readonly shots = [
-    { src: 'hero/hero-01-1600.webp', mobile: 'hero/hero-01-960.webp' },
-    { src: 'hero/hero-05-1600.webp', mobile: 'hero/hero-05-960.webp' },
-    { src: 'hero/hero-06-1600.webp', mobile: 'hero/hero-06-960.webp' },
-    { src: 'hero/hero-08-1600.webp', mobile: 'hero/hero-08-960.webp' },
-  ];
-  readonly chapters = ['Stock', 'Finance', 'Part exchange', 'Delivery'];
-  /** Chapter on show (0-3). Per-frame values (progress bar, name drift) are written straight to the DOM. */
-  readonly chapter = signal(0);
-  /** True once WebGL has drawn its first photo; until then (and without WebGL) the <img> stack shows. */
-  readonly gl = signal(false);
-  readonly shotUrls = this.shots.map((s) => (typeof innerWidth === 'number' && innerWidth < 768 ? s.mobile : s.src));
-  private readonly film = viewChild<ElementRef<HTMLElement>>('film');
-  private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
-  private readonly ghost = viewChild<ElementRef<HTMLElement>>('ghost');
-  private readonly rail = viewChild<ElementRef<HTMLElement>>('rail');
-  private readonly bar = viewChild<ElementRef<HTMLElement>>('bar');
+  // ---------------- Hero ----------------
+  private readonly hero = viewChild<ElementRef<HTMLElement>>('hero');
+  /** 0 → 1 once, as the page opens: the hero numbers count up from 0. */
+  private readonly statProgress = signal(0);
+  countUp(n: number): number {
+    return Math.round(n * this.statProgress());
+  }
 
-  readonly lowestMonthly = computed(() => {
-    const m = this.stock()
-      .map((v) => monthlyPaymentForVehicle(v))
-      .filter((x): x is number => x != null);
-    return m.length ? Math.min(...m) : undefined;
-  });
+  // ---------------- The DriveLine car (drives in, parks, drives off as you scroll) ----------------
+  private readonly road = viewChild<ElementRef<HTMLElement>>('road');
 
   readonly rating = computed(() => {
     const r = this.dealer.reviews();
@@ -99,6 +95,61 @@ export class PrestigeHomeComponent {
     if (this.search.bodyType) qp['bodyType'] = this.search.bodyType;
     if (this.search.maxPrice) qp['maxPrice'] = this.search.maxPrice;
     this.router.navigate(['/cars'], { queryParams: qp });
+  }
+
+  // ---------------- Hero car slider (Forecourt's showcase, in Prestige's look) ----------------
+  /** The five dearest cars with photos (not vans), shown one after another, as on the Forecourt home page. */
+  readonly showcase = computed(() =>
+    this.stock()
+      .filter((v) => v.category !== 'van' && v.images?.length && !v.photosPending)
+      .sort((a, b) => b.price - a.price)
+      .slice(0, 5),
+  );
+  readonly slide = signal(0);
+  /** 1: the next car slides in from the right; -1: the previous car slides in from the left. */
+  readonly slideDir = signal<1 | -1>(1);
+  /** The car sliding out while the new one slides in (-1 before the first change). */
+  readonly lastSlide = signal(-1);
+  readonly showPaused = signal(false);
+  private readonly showInView = signal(false);
+  private readonly reduceMotion = signal(false);
+  /** True while the slider moves by itself; it drives the progress line under the current car. */
+  readonly showRunning = computed(() => !this.showPaused() && this.showInView() && !this.reduceMotion());
+  readonly showSizes = '(min-width: 3000px) 1040px, (min-width: 2200px) 900px, (min-width: 1280px) 740px, (min-width: 1024px) 56vw, 100vw';
+  private readonly showEl = viewChild<ElementRef<HTMLElement>>('show');
+  private showTimer: ReturnType<typeof setTimeout> | null = null;
+
+  slideSrcset(v: Vehicle): string | null {
+    return webpSrcset(v.images?.[0], !!v.mainHiRes);
+  }
+  slideMonthly(v: Vehicle): number | null {
+    return monthlyPaymentForVehicle(v) ?? null;
+  }
+  /** Shows car i. Going forward (arrow, dot further on, or the timer) slides in from the right. */
+  goSlide(i: number): void {
+    const n = this.showcase().length;
+    if (!n) return;
+    const current = this.slide();
+    const next = ((i % n) + n) % n;
+    if (next !== current) {
+      this.slideDir.set(i > current ? 1 : -1);
+      this.lastSlide.set(current);
+      this.slide.set(next);
+    }
+    this.scheduleSlide();
+  }
+  pauseShow(on: boolean): void {
+    this.showPaused.set(on);
+    this.scheduleSlide();
+  }
+  private scheduleSlide(): void {
+    this.clearSlideTimer();
+    if (!this.showRunning()) return;
+    this.showTimer = setTimeout(() => this.goSlide(this.slide() + 1), SLIDE_MS);
+  }
+  private clearSlideTimer(): void {
+    if (this.showTimer) clearTimeout(this.showTimer);
+    this.showTimer = null;
   }
 
   // ---------------- Stock grid + finance panel ----------------
@@ -196,32 +247,103 @@ export class PrestigeHomeComponent {
   readonly lit = signal(0);
   private readonly statementEl = viewChild<ElementRef<HTMLElement>>('statementRef');
 
+  /**
+   * The DriveLine car: 0 while the road band is still below the screen, 1 once it has scrolled
+   * off the top. The car drives in, parks in the middle while the band is centred, then drives
+   * off; its wheels turn by the distance it moves. Values go to CSS variables on the band.
+   */
+  private driveCar(road: HTMLElement, reduce: boolean): void {
+    const car = road.querySelector<HTMLElement>('.pf-car');
+    if (!car) return;
+    const r = road.getBoundingClientRect();
+    const p = Math.max(0, Math.min(1, (innerHeight - r.top) / (innerHeight + r.height)));
+    const e = reduce ? 0.5 : p < 0.36 ? (p / 0.36) * 0.5 : p > 0.64 ? 0.5 + ((p - 0.64) / 0.36) * 0.5 : 0.5;
+    const w = car.offsetWidth;
+    this.carTarget = e * (road.clientWidth + w) - w;
+    // First call (page load) or less motion: put the car straight where it belongs.
+    if (this.carX === null || reduce) {
+      this.carX = this.carTarget;
+      this.paintCar(road, w, false);
+      return;
+    }
+    if (!this.carFrame) this.carFrame = requestAnimationFrame(() => this.glideCar(road));
+  }
+
+  private carX: number | null = null;
+  private carTarget = 0;
+  private carFrame = 0;
+
+  /** One frame of the car gliding towards where the scrolling has put it. */
+  private glideCar(road: HTMLElement): void {
+    this.carFrame = 0;
+    const car = road.querySelector<HTMLElement>('.pf-car');
+    if (!car || this.carX === null) return;
+    const gap = this.carTarget - this.carX;
+    const moving = Math.abs(gap) >= 0.5;
+    this.carX = moving ? this.carX + gap * CAR_GLIDE : this.carTarget;
+    this.paintCar(road, car.offsetWidth, moving);
+    if (moving) this.carFrame = requestAnimationFrame(() => this.glideCar(road));
+  }
+
+  private paintCar(road: HTMLElement, w: number, moving: boolean): void {
+    const x = this.carX ?? 0;
+    const turn = (x / (2 * Math.PI * CAR_WHEEL_R * (w / CAR_VIEW_W))) * 360;
+    road.style.setProperty('--car-x', `${x.toFixed(1)}px`);
+    road.style.setProperty('--wheel', `${turn.toFixed(1)}deg`);
+    road.style.setProperty('--road', `${(-x * 1.6).toFixed(1)}px`);
+    road.classList.toggle('pf-moving', moving);
+  }
+
   constructor() {
+    // Hero slider: it only moves while it is on screen (otherwise visitors scrolling back up
+    // would arrive half-way through the cars).
+    let showObserver: IntersectionObserver | null = null;
+    effect(() => {
+      const el = this.showEl()?.nativeElement;
+      if (!el || typeof IntersectionObserver === 'undefined') return;
+      showObserver?.disconnect();
+      showObserver = new IntersectionObserver(
+        (entries) => {
+          this.showInView.set(entries.some((e) => e.isIntersecting));
+          this.scheduleSlide();
+        },
+        { threshold: 0.3 },
+      );
+      showObserver.observe(el);
+    });
+    this.destroyRef.onDestroy(() => {
+      showObserver?.disconnect();
+      this.clearSlideTimer();
+    });
+
     afterNextRender(() => {
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const filmEl = this.film()?.nativeElement;
-      const canvasEl = this.canvas()?.nativeElement;
-      let renderer: FilmRenderer | null = null;
-      if (filmEl && canvasEl && !reduce) {
-        renderer = FilmRenderer.create(canvasEl, this.shotUrls, () => this.gl.set(true));
-        renderer?.resize();
+      this.reduceMotion.set(reduce);
+      this.scheduleSlide();
+
+      // Hero numbers count up from 0 (eased), once.
+      let countFrame = 0;
+      if (reduce) {
+        this.statProgress.set(1);
+      } else {
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = Math.min(1, (now - start) / COUNT_MS);
+          this.statProgress.set(1 - Math.pow(1 - t, 3));
+          countFrame = t < 1 ? requestAnimationFrame(tick) : 0;
+        };
+        countFrame = requestAnimationFrame(tick);
       }
+
       let frame = 0;
       const update = () => {
         frame = 0;
-        if (filmEl) {
-          const r = filmEl.getBoundingClientRect();
-          const p = Math.max(0, Math.min(1, -r.top / Math.max(filmEl.offsetHeight - innerHeight, 1)));
-          renderer?.draw(p);
-          this.chapter.set(Math.min(3, Math.floor(p * 4)));
-          const g = this.ghost()?.nativeElement;
-          if (g) g.style.transform = `translate3d(${(-p * 18).toFixed(2)}vw,0,0)`;
-          const rl = this.rail()?.nativeElement;
-          if (rl) rl.style.transform = `scaleY(${p.toFixed(3)})`;
-          const br = this.bar()?.nativeElement;
-          if (br) br.style.transform = `scaleX(${p.toFixed(4)})`;
-          document.documentElement.classList.toggle('prestige-over-film', r.bottom > 72);
-        }
+        // The site header is see-through, with light text, over the top of the dark hero; as soon
+        // as the visitor scrolls it turns solid, so the hero never shows through the menu.
+        const heroEl = this.hero()?.nativeElement;
+        if (heroEl) document.documentElement.classList.toggle('prestige-over-film', heroEl.getBoundingClientRect().top > -40);
+        const roadEl = this.road()?.nativeElement;
+        if (roadEl) this.driveCar(roadEl, reduce);
         const st = this.statementEl()?.nativeElement;
         if (st) {
           const r = st.getBoundingClientRect();
@@ -232,18 +354,15 @@ export class PrestigeHomeComponent {
       const onScroll = () => {
         if (!frame) frame = requestAnimationFrame(update);
       };
-      const onResize = () => {
-        renderer?.resize();
-        onScroll();
-      };
       addEventListener('scroll', onScroll, { passive: true });
-      addEventListener('resize', onResize, { passive: true });
+      addEventListener('resize', onScroll, { passive: true });
       update();
       this.destroyRef.onDestroy(() => {
         removeEventListener('scroll', onScroll);
-        removeEventListener('resize', onResize);
+        removeEventListener('resize', onScroll);
         if (frame) cancelAnimationFrame(frame);
-        renderer?.destroy();
+        if (countFrame) cancelAnimationFrame(countFrame);
+        if (this.carFrame) cancelAnimationFrame(this.carFrame);
         document.documentElement.classList.remove('prestige-over-film');
       });
     });

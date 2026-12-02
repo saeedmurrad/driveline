@@ -16,7 +16,7 @@
  *  - separators (• · |) left dangling at the end or start of a wrapped line
  *  - collisions inside a floating bar (e.g. header logo, menu and buttons)
  *
- * THEME=prestige checks the Prestige theme; ENGINE=webkit uses Safari's engine.
+ * Without THEME it checks the default theme (Prestige); THEME=default checks Classic, THEME=forecourt Forecourt. ENGINE=webkit uses Safari's engine.
  */
 import { chromium, webkit } from 'playwright-core';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -41,7 +41,7 @@ for (const width of WIDTHS) {
     hasTouch: mobile,
     serviceWorkers: 'block', // the saved copy (PWA) has its own test: scripts/pwa-check.mjs
   });
-  // THEME=prestige checks the Prestige theme
+  // No THEME = the default theme (Prestige); THEME=default = Classic, THEME=forecourt = Forecourt
   await context.addInitScript((t) => { try { localStorage.setItem('cookieConsent', 'accepted'); if (t) localStorage.setItem('dlTheme', t); } catch {} }, process.env.THEME || '');
   // Pages are checked a few at a time (CONCURRENCY, default 3), each in its own tab.
   const queue = [...PAGES];
