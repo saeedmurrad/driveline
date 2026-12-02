@@ -4,14 +4,19 @@
  *
  * Usage: npm run sync:stock
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, extname, join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const OUT = join(ROOT, 'src/app/data/vehicles.data.ts');
 const IMAGE_OUT_DIR = join(ROOT, 'public/stock/fengate');
+/** DriveLine-branded photos and the source photo each was made from (scripts/brand-stock-photos.mjs). */
+const BRANDING = join(ROOT, 'scripts/stock-photo-branding.json');
+const branded = existsSync(BRANDING) ? (JSON.parse(readFileSync(BRANDING, 'utf8')).photos ?? {}) : {};
+const md5 = (bytes) => createHash('md5').update(bytes).digest('hex');
 
 const ORIGIN = 'https://www.fengatecarsales.co.uk';
 const UA = 'Mozilla/5.0 (compatible; DriveLineStockSync/1.0; +https://fengatecarsales.co.uk)';
@@ -63,7 +68,12 @@ async function downloadImageToPublic(remoteUrl, localRelativePath) {
   const res = await fetch(remoteUrl, { headers: { 'User-Agent': UA, Accept: 'image/*,*/*' } });
   if (!res.ok) throw new Error(`${remoteUrl} -> ${res.status}`);
   const bytes = new Uint8Array(await res.arrayBuffer());
-  writeFileSync(join(ROOT, 'public', localRelativePath), bytes);
+  const target = join(ROOT, 'public', localRelativePath);
+  // Keep our branded version while the source photo is unchanged; a new or changed photo is
+  // written as it comes and branded later in the sync.
+  const entry = branded[basename(localRelativePath)];
+  if (entry && entry.original === md5(bytes) && existsSync(target) && md5(readFileSync(target)) === entry.branded) return;
+  writeFileSync(target, bytes);
 }
 
 function mapFuelType(api) {

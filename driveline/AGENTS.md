@@ -73,7 +73,9 @@ How themes are switched:
 - **Customer alerts only go out when someone runs `npm run alerts:send`** after a stock sync has been committed and deployed. It compares the last two commits of `vehicles.data.ts`, and the worker never announces the same sync twice.
 - On iPhone and iPad, alerts work only when the site is installed to the Home Screen.
 
-**Stock sync:** `npm run sync:stock` runs fetch, then price history (genuine "Reduced" labels), DVLA/DVSA verification, photo filtering, tagging and optimising, share images and the sitemap. It is manual. Then commit and push.
+**Stock sync:** `npm run sync:stock` runs fetch, then price history (genuine "Reduced" labels), DVLA/DVSA verification, photo filtering, tagging, DriveLine photo branding, optimising, share images and the sitemap. It is manual. Then commit and push.
+
+**Photo branding** (`scripts/brand-stock-photos.mjs`, since 2 Dec 2026): the source photos were taken in front of the old Fengate Car Sales banner. Every new photo goes through the photo tool on Saeed's Mac (`~/StudioProjects/tools/iopaint`, see its README): old signs are removed, outside shots of the whole car go on the DriveLine studio background, and every other shot gets a small DriveLine badge (top right). `scripts/stock-photo-branding.json` records each branded photo and the source photo it came from, so the fetcher keeps branded photos and only new or changed photos are processed. Unbranded originals are kept in `~/StudioProjects/tools/iopaint/originals/driveline/`. Without the tool (another computer) the step is skipped with a warning and the photos stay unbranded. The stock photo cache in the installable app (`ngsw-config.json`, data group `stock-photos`) has `"version": 2` so installed copies dropped the old photos; raise it again if all photos are ever replaced at the same addresses.
 - 29 adverts show a mileage lower than the last MOT reading. The owner is fixing them at source; the site shows the official reading as information.
 
 ## 3a. Hub admin panel and multi-dealer (branch `hub-admin`, not yet live)

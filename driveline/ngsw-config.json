@@ -43,6 +43,7 @@
   "dataGroups": [
     {
       "name": "stock-photos",
+      "version": 2,
       "urls": ["/stock/**"],
       "cacheConfig": {
         "strategy": "performance",

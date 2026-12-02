@@ -306,7 +306,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsUpLitres": 350,
     "isFeatured": true,
     "imageTags": "eieeeeeeiiiiiiiiiiiiiieddiedeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJZgCdIIpJ/gPQN7iw8xAclRAA3mVZub5F/7w2Gpc0Zr1uVDdz3PmNscwnalps916NTfaKfrSg7MuPC0rwPjSQisb5YkaXA2UIrvmdLemUmnog1EQTt9V6LEBw+4ivduVptM33QHnAvcUYlCq+y+0oIfPrAuSsDsx+VJEQlaAAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAADwAwCdASoUAA8APt1apkyopSOiMAgBEBuJaQAAW+hhVuztf3BPEwN8AP7nLCWNPm4RDY3Co4lTQXZxtqK1+AS9H73XWqoGworWyNEuSuhqkmQsWH+mGhlzP6816WYoHkjyoPqId1q0ko76xCYDTD27bpvr+xAdOn4MH6AHAAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -470,7 +470,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsUpLitres": 512,
     "isFeatured": true,
     "imageTags": "eieeeeiiiiiiiiiieieiidieddeiee",
-    "thumbBlur": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAABwBACdASoUAA8APt1apkyopSOiMAgBEBuJQBOgMYYbbfXqQvBU59csKmQ8MAD2Rj14VfReYrvIkvUHnTd27T5tpNg612tJ7OB5rqqQSeqbI35WROVbtI/Mef3cz77Ur4D2zf03WsL8OIDZhwV8WEZ2EJoPHN6BCGsXLsQyiRfjNws6JE4gUvS/Y+pNULLhbp53RVdMIAAwEAJCAAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAADwAwCdASoUAA8APt1cpkyopSOiMAgBEBuJZwAD5dIF3e0U7cc0of7wAP7nLCb32bBTOHqlcK0Z+mE86KX6lXYlh/CyEaYzrOeRGp3EcfHW38ffTDAyW6Z0C88vBH2i44pZ+wG6uaKdvS02+fknZwpRcp3gPqm/b23pS5Deg0wRv+jLcFPjj1GYAAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -708,7 +708,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 1637,
     "isFeatured": true,
     "imageTags": "eieeeeiiiiiiiee",
-    "thumbBlur": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAADQAwCdASoUAA8APt1apkyopSOiMAgBEBuJZgCdACIACsvoqWHRHyAA/dvvFinA6/Q0UbGC8++xM6yWHLtvxpxo68KfC6gzuDhvlAMPtP9dcjvvYzVWILdiBxXixDDCvqzmr7QG59rxC43pZc9fmDXYprOKkdqR70HrTnDsnVsn7rnnodUeSN2/xz9kYb+zkk+OmH+5yPggAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJZwAAWybZ568GIYXhGp/bBQAA/ucsJwYn7IX0jWLeWCU//P0w7PGnz48nQc6nm+1EX8qQnIRJffUNcfdwO4y9UEed0RvVVsr1ScjnHrJVMlJV/2lGB1he06PJdpaaAAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -889,7 +889,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsUpLitres": 233,
     "isFeatured": true,
     "imageTags": "eieeeeeeiiiiiiiiiiiiiidiideddeeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqwAAABXRUJQVlA4IKAAAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJbACdH8J7+AmZHY4wRW12ecFIAP39Oc3K+uuGPyN3r5RA2XpfEP/R1XZrqstwbso4TPyDqPjIe4bz5J4EDiTYe5sJNWxSfqnBdbh2IM/SjXX1vCuXW+GafndQsg7pdgMyut3Hhia3MQj8e6TzDSJvIYPcBGU8R+ZUQeHkT9jz6zd41HL4eVgA",
+    "thumbBlur": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAACQBACdASoUAA8APt1apkyopSOiMAgBEBuJQBadMW+b+/dlx/XOTvOF/MI94QAA/ucsJY121PVxsRf7aKKLWg/MqKnuS5MTdSIv1jv/KdSBlXVJf3Zz3hn0gy3z1ETrMlSmXEE9QeAwQJzF91cituYr+IDEmn5HRFb6wWvHC5k+4xV98qAAAA==",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -1056,7 +1056,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 1775,
     "isFeatured": true,
     "imageTags": "eieeeeeiiiiiiiiiiiiiiie",
-    "thumbBlur": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJagCdACIeszXN3bRoCT+nFADN8scWcEwhcCCWqDvkv8Cs7JhpsyEXVsZnO/jbuuT0N9rvDs3p2j2xwGnHtRqmDwHThWUR7EorVcmkIa3iRE3Be67+bncx5kGadjftMs/5WrVSohEbL/Ps8Rgkak6IAAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJQBadBDcvW6BlbhotUFeGMAD+5ywljXbU/fNRcxmrg+g1R+uawwVguHZobKYM9rg5f0HUTz/6j4KmwuIT4XG5fBQWMzC5MnpR4j/FzdXIcd8zEKpLsIEgu3adTcdUH4D1UcbGJR6GVIVYxn8dqw2AAAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -1234,7 +1234,7 @@ export const VEHICLES: Vehicle[] = [
     "acceleration0To60Seconds": 11.1,
     "isFeatured": true,
     "imageTags": "eieeeeeiiiiiiiiiiiiiiiieide",
-    "thumbBlur": "data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAACQBACdASoUAA8APt1apkyopSOiMAgBEBuJbACdEf/2S0BhUV+5oWpDhkwKMAAA/eO4peFCkOgFzWly9rF5rYaUB/jwcJ0s8JtiAuY/2i76BKbASpoWPOvGELAVgZ5GNb85VYa3qE3fvlA9dY7aR9KaABzEYIER9PJIVm2SlU2bQ8ZnUXxLCECUm+Z+bhMC9wvhZwmx88tUyoWZ2ZrC/ZqHTrsipizV6oAAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJbAC/RBWgMSM/od6Cre2bIhL4AP7nLCcGJ+yF9I1i35inVTuRnuDgNSjNYOzn5DvTZYw2qzhbAaET4hHWtMGDMlSSnFoK9bYGtaCyXKBI06mnjmIwQJYGiE5eQM9CXyFPug0ChwfWlawzjSKcj2vb3mxh/R4SgpmDc/nmUTU/6AAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -1417,7 +1417,7 @@ export const VEHICLES: Vehicle[] = [
     "acceleration0To60Seconds": 10.1,
     "isFeatured": false,
     "imageTags": "eieeeeeeiiiiiiiiiiiiiiiiideedeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJbACdH8ADEyaq+AkWABGkJgAA3mVZucBiF8eESFPU/uTqsOprBDbFwWNDZZUMtPQc5fB7cIqz11ge9tCgYayajw15M08paULuHOCbsqMzD6gamqoK4YfoI2KhLxBzFJhx4RSLjTwZfT1D0rNA9JaGjFcb9u/+ZvPF+//4z+eqHUAA",
+    "thumbBlur": "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAADQBACdASoUAA8APt1apkyopSOiMAgBEBuJYgCdMoM0b0iJv1TT3P9IEJJpb8FX4AD+5ywm9yf7Tm5Od6FoUIr9cuE220gi4+qWROm4MrnJzPnQ8CFRkIj5je1f2PvmtqGSbJSKrp4dGmDBDkWEcTW37+8PU4jcDeX05QOVKBK7AI7srjNyGeMUcr/EAAAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -1597,7 +1597,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 1504,
     "isFeatured": false,
     "imageTags": "eieeeeeeiiiiiiiiiiiiiiiididdee",
-    "thumbBlur": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAACQBACdASoUAA8APt1apkyopSOiMAgBEBuJZgCw/f/i2HXCTvSPWPnBeRmSvTAA/Nlwn0w7EzoWDAb5eVGYi7hm2K5VCTceoU5QmTjqBlnjsi174Rj/wJaNzMQI2wy0/p3YGH62w4yA/wImWAtGyZIcTdpiCmhgrr8k5RsUKL70/nGlCCYqhz8V0lRmugwTVoxaInt+AAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAACwBACdASoUAA8APt1apkyopSOiMAgBEBuJZwC/OywTlovw5LCaVIB1VbtMTdkAAP7nLCWNZSctjwQm0V4El8Qi/4JyRt8a1X4lQu1WhYgBTToK04UDrP9E0GwrkdrX+BPvi4HrhhxeqJEsYEOARWRKyTmfbtR4UeAWuNy0H1yOaAAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -1783,7 +1783,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsUpLitres": 540,
     "isFeatured": false,
     "imageTags": "eieeeeeeiieiiiiiiiiiiiiiiiiededdeeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAADQAwCdASoUAA8APt1apkyopSOiMAgBEBuJYgCdACHunnGzfOaJIkAA/lv+hyAega8KHq1y2Qzr6yqEEwQLOUR+B93onbkArRgFnBaWc4xdQAlXpzWG471q021oNnh2zgIdfLV3SCEbGYnY0K42u1Z4Xp4csE75JdPJ5oH90w3LQsWxQFsRo+yPxm//q17jsW4AAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAQBACdASoUAA8APt1cpkyopSOiMAgBEBuJaQAAW4aZFyFMgTe0eS3KgAD+5ywljXSvfB9RAUpRk/ikyMNhEnz73BxZu9iLewM8esxcyn7Q+/rCsLWyyoqbbKo3CWRHAzKyqlQ9kyPAUzBWLPVD3+w0qoDfZhWAAAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -1930,7 +1930,7 @@ export const VEHICLES: Vehicle[] = [
     "acceleration0To60Seconds": 9.5,
     "isFeatured": false,
     "imageTags": "eieeiiiiiiiiiiiidddeeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJZACsEf/gNlwTPckW8oCL1QAA/nwJwsHegPQKF8mnHNhVQF5Z4NGtNeFY8v75TQ6BrSBPQa9bZ8zdHKKKgOQxnhPIz69yMcmVIMm3vR5IIpRxEbRqa4HpogdKR7BjArOghKtguprQZ0jSqJp7DRjwKVBkHmaTnVKGzsjDYfPwGMYWwAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJZQC2yYvC3mcp2gSJuKKvWdu4AP7nLCb4ZIw3R/jsJwy28nvaFW7kSxBYeJG9cN5176Mmpq+sHB7t/ttePptxLcxfKDQhQ8J3aHQyofrSbzUsoSADN84IZBemBiJOdYwx1aY9sYMG3PEBNwHPwAAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -2099,7 +2099,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 1604,
     "isFeatured": false,
     "imageTags": "eieeeeeiiiiiiiieeiiiidiieeiddeeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAABwBACdASoUAA8APt1apkyopSOiMAgBEBuJYgCdEf/gPQY/tXcAzcDLdz8GgADeZVm5vkX/u1tAYFiqADeiDtKdGdcdsLOfqsZddWhCDnk6Cn0BshUnF64IzRhjbbVJkpzTwxjja8pG6zFenOKnb6r0WIA0HLZCXJ/fj6YJcrj805otS+we1XOE9HFsYHXtKXWJfnP3eOIKTabmniagAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJaQAAW/7yU5QX76fOaSxQgAD+5ywnB7S/XQK8AfLJRfVwD/v9Ox//3FaW0wdJjYXAXCK2icV2nMcS0X+/MIw1LLydQ3Fj6g8I/VHDm5LbURL5kxXieR9rFpdepdLW6k0AAA==",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -2230,7 +2230,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 550,
     "isFeatured": false,
     "imageTags": "eieeeeeiiiiiiiieideddeddieee",
-    "thumbBlur": "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAACQBACdASoUAA8APt1apkyopSOiMAgBEBuJagCdIHGJ/gOf6zf/8dvFg3xb6sAA99MNRMOqV7o9yxWpepJmwPMHRCSD2j1NDGYFEXOFIvLW+rATZ+mPCMbVClRWYrtWBGhOtV1A4j4TsTqwTH5xjE0qCfu8tGwOaONJI/XWR5Nh2HXHVfQKMR2+lvzVNsyYcLcxO41/BjytkYAA",
+    "thumbBlur": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJZwAAWp207dkIRwKZI5qvmAD+5ywTCP99qMPldqfG3ITjcOPGzP9iY8HCXuWOGe4jjQIhaQx2udSlFVGbu56KLJPgb0lkPqXVK8xQz6Y8m/DrPDvEVRxLN6DtiHmlHr2CK2brYAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -2400,7 +2400,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 1172,
     "isFeatured": false,
     "imageTags": "eieeeeeeiiddiiiiiiiiiiiiddddeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJbACdMoACwKwZ6ot/On2CONAA8jQ1c5NmeBSpIk0X5fLCVbAzxwN0FqJlcwIdIkURuEswj9JaVtQczqNnddkesTLpTsKpsm6q5FSKTJjYYkg12yWOji/kpo/MyP5wiOJGY0RuaG/aNDV2Ktn83Qg7itSmRt67vFt1HBW3yAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAACQBACdASoUAA8APt1apkyopSOiMAgBEBuJZAC7IIjC8Posfo13//bmozf48gAA/ucgn93Qh/EsOIn2UaQPeaeCht/1y7WeMZrXCfK4Mbbvwmk53k7v5isU89iqGKYFeOCThw6tpqYlDlGsSk0Cf4AkebRzMLPs4JSvqx1c+sETyLhA0cjYt7fCmOEgAAAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -2574,7 +2574,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 974,
     "isFeatured": false,
     "imageTags": "eieeeeeidiiiiiiiiddddeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJaACdGugD0GlTtQ2CRLKLjhB4APeOVSiR3yqkSQEzgNLP2YnIzLyHd/ZsWVbqOol4UCml98NniAuzjIGY0+ruzl6zYvbDqkp0iwtlovR8CrbMGhrVKu8QCR+43EmrEiUp2E06jxHgr3pnXhr90zTcsqn8f5vLGG6BRmndwluXo7WNAAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJZQC/OCIG9l2zr1mrnpOyA+AA/ucsJYheRUCLj06sOEXQrQCrCrjxFLxv8juy1jt7kDsjmpN9DMK8HX+s7vSDRIJC+34SsYxgQQatAhfT6PqJWA3tPpt3K+BMC+tDdLg2aV3TB7M+K1U0AAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -2758,7 +2758,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 1680,
     "isFeatured": false,
     "imageTags": "eieeeeeeiiiiiiiiiiiiiiiiiddididdddeeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJZQCdIFzDMl0JjZuLvtdH1/QA/BYGQCFKK/UOuNnv5eHX5w1MKlOoMa0Vs2gH8AVfUdNu5I3Th+upeTXUzsu4T6J4YQJK2BkSoH+LPsgVvc9JWGOg7JpYE15HO6ffuL/zV9PT/fuRY63og1xgchaAAAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAADwAwCdASoUAA8APt1cpkyopSOiMAgBEBuJZwDG9CG6NuqRXZe05c6AAP7nLCcMct1MS5RE6h2qqtWkssAGsEJDBpZkmvLhPTYsVsYkrXnFrZnRRXlbt2xUTwl4JrmdijT/SzYJoJ/+pgdMekWfJ1i8FhrWSPrPgAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -2946,7 +2946,7 @@ export const VEHICLES: Vehicle[] = [
     "acceleration0To60Seconds": 8.6,
     "isFeatured": false,
     "imageTags": "eieeeeeeidiiidiiiiiiddideieddeeeeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJZQCsAB6XeorvFK3JkpPv4AD7csiYa+Au9VYfqE2LSbVXOd1RRPXLAYwb970U2D2PoFPqRJPESXdXsG5yKP74JtZjvAYYGYxwHQkIV6W4yLhFXW7LxrDbSLMLADe1Zv20Fl66lQSJInXC3XjvTv3POEUnW9MWxqeMAAAA",
+    "thumbBlur": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJZwDE2CHw8WDlg6jfqOvmWy+AAP7nLCWNdtT95rsgnj9P3Av4rU3akRCC402kKxhmvO4t/LnhDGVBEFykTNZMLWsZqFhnF43eWGtM9Bbtiq4Xm/EdB2bkPFMjbBe5zvgU2ce1Jgg3BgAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -3131,7 +3131,7 @@ export const VEHICLES: Vehicle[] = [
     "acceleration0To60Seconds": 8.6,
     "isFeatured": false,
     "imageTags": "eieeeeeiiiiddiiiiiiiiiddiiieieddee",
-    "thumbBlur": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJYgCdIDfJ/gPEeKFj8/65tvQA/I/pexAiJ6LNMa9Mgj0uDSewV1DSWtazzVsY99UFKOmyrnCuuM4dkiSX5KlwkR9TLL0f4Y7TdEkdcYCPlRen0/FwUR1UisX60tDY+BBN/tO2iolseuPRyNek9mag/tb866/rvAAAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJaQAD5hoPDJnkJkIkDHDxxsoAAP7nLCWNPE/Pkka8xSx1c7bnWSpjhYnAPBburg+PV7oSy6yyfUX2FB4MwaOxk37KW2YLxw4zOmKYioo2REZ4Hqc3ifMqo6SCj5SQYyBJyefB9oAAAA==",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -3318,7 +3318,7 @@ export const VEHICLES: Vehicle[] = [
     "acceleration0To60Seconds": 9.5,
     "isFeatured": false,
     "imageTags": "eieeeeeiiiieiiiiiiiiiiiiiidededeeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJaACdEf/gJc2CRlDZgzo9MAD947gaEOT4KTm+dZtqAAojtbqnYhoRbZiwZygaf8GlhnDNhgO3T+rd51cveXhS7TAxDvKv6WLp6ie64guVk/NtcqA322hO2JOJwCzSqaBvmQ2qtqIn45dVjOL74rzrL3xDq6Q/ogKDOz/Q0ob/Qu7BCeVDS8M4oAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAACwBACdASoUAA8APt1apkyopSOiMAgBEBuJZwDE2Yx236tTzWiTU5aEQboZF+2AAP7nLBLLcMDQorm9VLk/reZ/IAOBaAs2CsNvvYtP7dYfRfzDehseeuykFFc7kQpnk9WGD0kfogko2LFMl1KHjQYGMvB2p9kVv+XyDXu+GfSq1780E6+fZDFFtCwNugAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -3453,7 +3453,7 @@ export const VEHICLES: Vehicle[] = [
     "widthMm": 2050,
     "isFeatured": false,
     "imageTags": "eiieedeiiiiiiidedddeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAADQAwCdASoUAA8APt1apkyopSOiMAgBEBuJaACdAB9OsrYT+SY2BTQAx2hwh8jwVxGv7RbDZzNBlspu+Bbq7Ei5xQwtVmA4byEXGT3gvVhOsEj0a8cadbTO+zbTeTWYiT2paT1c40LQV/26+KccgJsRWaR9ll1wqoW73tAE6dS8EyWlp1agDKbLzv8H4diBYAZBbgS6DAAAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJYwAD5IH3WVHZ70kBtdJqgAD+xcrX2oa1Cup/OoMHv0DBHxoQAsOxPrrGhF9Ny2hxZDYqDk08P9JZMdfzpP/UcdhbJ1PLguLh3TaPRbbjOEvXLQuHsE9Av+Bmk8OqXg/GPcctFLsiSHAGOnWynMQzIAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -3643,7 +3643,7 @@ export const VEHICLES: Vehicle[] = [
     "acceleration0To60Seconds": 8.6,
     "isFeatured": false,
     "imageTags": "eieeeeeiddiiiiiiiidiiiddiidddddeeieeee",
-    "thumbBlur": "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAABwBACdASoUAA8APt1apkyopSOiMAgBEBuJbACdEf/gPMA7JR46W2n93zDAAAD+W/j15aDPQoEVPXCWW6teLE9yKnujXnLulafjiJlg/V0DZolEAfoLJUA/Hv8FPFvGhhbErwattyp5qgbImwBPzs+qD4cXSaBFKo/myVguvKVwjvs/cTeQKFVOIA671vISUrza8b9v/iH1xMqkeN1MCVsAAAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJZAAAXFrl5/Oqnti9shAL38AA/ucsJYheUriSVMWHrfzAuVdluBtasXI/HS8YTQjBT+GifoG28LSVjRqmYEgXdd3aUwHPMUtCJ/rsPuKpOvIEOxbtT9xdQ5gORo8f1CKS8z5Ma+mTFjDJ/DmaNi/ZiLd22Y7+CrXuAAAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -3837,7 +3837,7 @@ export const VEHICLES: Vehicle[] = [
     "acceleration0To60Seconds": 8.6,
     "isFeatured": false,
     "imageTags": "eieeeeeiiiiiiiiidiiddiiiiiiidddeideeeeeeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJZQC06dwApXNjs1hAGuJ6EoAA/j+gfB0RapluPgYxu3FKTCc6YjmLaB/O08t2idggvK/sAOKoE1WGlkt54eUJ9aiIERCODBKRkZVw8S3Py5hZ3DM85kcp5/qxFuGImu62zbftWJU8EPJKk+7te8Oyv5bezeys928EDqcglBgAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJZwDE2CG5ILoC4s1SVFtlmkAA/ucsJY121P3zOPteuzDmVs2OgVRld3cte5gSBsloERXQhRfgYnnt+fcf5HbhjGZVyydx64OPrTV34BbD6SOfZWS1KCiSO+1HJscwNhMJ31XBGQAAAA==",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -4141,7 +4141,7 @@ export const VEHICLES: Vehicle[] = [
     "taxRate12Month": 200,
     "isFeatured": false,
     "imageTags": "eieeeeeiiiiiiiiiiiidedddee",
-    "thumbBlur": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAADwAwCdASoUAA8APt1apkyopSOiMAgBEBuJQBOgBCzzYVLx/bbr03cAAPlXWN0sglU/cVSq+ts0cAoZvpulkXdm8E+DjKsTtbCZYmA0cg+Jl2mt46lSrqmTKMoPT0Vk9yqOKf6jbtzZa7IBmCxsNgS9Z74dPwYYqUSxHBoSVQAAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJZwAAW32qEQMybBz1aLmXQAD+5ywTCRyR7zS2ovEdw0jZ6aOsuB08/ycFhZanfQxx1b6JycucxfOe7a2rleHA2o+Tpyuugc7oF5u5D52r3qQ5yDmuBAAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -4317,7 +4317,7 @@ export const VEHICLES: Vehicle[] = [
     "acceleration0To60Seconds": 8.4,
     "isFeatured": false,
     "imageTags": "eieeeeeiiiiiiiidiidedeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABwBACdASoUAA8APt1apkyopSOiMAgBEBuJQBOmUFAAASL0oxQCwqyxql/CAAD+sgANp/O9BtVdYPZ3gBlcFu9YTUTZOxVzsXI3QS2R64GL3N6Yig6Qt2FJ230odc9kPwkBWfLyDFv3T1bApVRfvHSWzfaujkwoytV1DUnCkLgGohabYb8IAAAA",
+    "thumbBlur": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJZQC/OCG+DovKTg1DThiDGcAA/ucsT9a/j9VLNGisf3HT/Tqfs8AiQj0R0wLlfVNMVtBh4S+ez28JYCdE1to3XLtDir3ZqteiVWQx4uw3c6gbcrDSryyfH9BcAA==",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -4492,7 +4492,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 974,
     "isFeatured": false,
     "imageTags": "eieeeeeeiiiiiiiiiiddddeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAADwAwCdASoUAA8APt1apkyopSOiMAgBEBuJaACdGvND0eiBnYg9+q+AAPeNXT1UQtj9au+qnSPBZFRh+lajY/anVzi4XvrVUMNwSM1rWo0yd/ia+zRfU4Zm29K4RKbfXgS1K+H60po0jKP8/6QmExxU9si/m/lwCJpJLKC38V9roxjRX0jI44o32WfN79/d1Zn6GMB9d9yto4G3gAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAADwAwCdASoUAA8APt1apkyopSOiMAgBEBuJYwAAW33/4DSjteREDtQAAP7nLCcIT9RwFzP4t0XnP0XCLjlQeT8AOnTH4bd1NqI5+Z/iVLKZYXw9U67wvTh6Su83Y4q/A62PgTSpCKUllqOth59JBT1Ohmv7oU9+2YZfxxT8O2n/8YMxdgAAAA==",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -4646,7 +4646,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 1332,
     "isFeatured": false,
     "imageTags": "eieeeeeeiiiiiiiiideee",
-    "thumbBlur": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJZQAAV4h1rEvlyIv7tdQbJAD+sfdLT0nRoJqSlbBqkO4iUvSf2dHEIGxfy8CaS3c0LFav9Qgd7nn3AQOiKBrvnftc6w8ASRL4Y0e+xBsd/fkRUH8eWJKkxf3ukZTROv/OgpECfxKrAXU+EPERxGIosgh3ImFqAAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJZwC+SCPPmzGcx6BivmbZSsAA/udBTgaQkF4kKbl9MITEJ6+CyP5VfzfmIjubUcmOoouGH0X7JfObWdlZqFplUBLO61Z9IoEQRr31JC7469jrBrQCVCg6BubOjyAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -4747,7 +4747,7 @@ export const VEHICLES: Vehicle[] = [
     "acceleration0To60Seconds": 13.7,
     "isFeatured": false,
     "imageTags": "eeieeieieii",
-    "thumbBlur": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJagCdLpWAQzga03ldSYZqJGKAAMyTe8xJVMdHtZs4d5U8sAVoZ3pGRSV76hkgz6OJZSe116hV+aFvLSxdIvAlR2ybh1pNtAnX+qBi6zuVRRRqPgdmFl+rQVjpjzeuInpYUg1Es5+EqVbGNbBYhp9Dbc97AHqlnQeaA1QOPxvSE1AAAAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJZwAAW1hqTTwT4g31MZjiAAD+5y1X1Nm3v4SJwrb0M1IuySn2Otlw0tQYenJok578c5SRktoFe8Tyml/Npo+Gl0Un50SEHtMt7Fc87chzmEjRvtLQ2h8AAAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -4905,7 +4905,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsUpLitres": 380,
     "isFeatured": false,
     "imageTags": "eieeeeeeidiiiiiiiddddee",
-    "thumbBlur": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAACQBACdASoUAA8APt1apkyopSOiMAgBEBuJZQC7Ef/gObMc6VS2mNcaX9LTgAAA/gWsidLWFfRpfPsYFG4VhC4VVNEo6QcuP+sij3BiJUYhVoPFoPirS+fQQJJ/utjI1uka2KRTI8OVWJuf8kofk+UdEbw6LZ9if4no6A4qJxRpMUpJSV8eRw6i2fNbhBAMgc2Trvdh9U5hLQUgAAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABwBACdASoUAA8APt1apkyopSOiMAgBEBuJaQDImYv03mpcP6dGMe4kCKYwMAD+5ywm+Vku7CmFvZTXOwkhUIOGN7V9k9V/1Le9Mt0+eJy3n2Up5WoLycJ0aGBlORsNoopUvLRxO+aTYVYYFoSOQr0/Lvg94x5wHZHyRRwzhBMsSJRXYyN7DQAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -5076,7 +5076,7 @@ export const VEHICLES: Vehicle[] = [
     "acceleration0To60Seconds": 8.4,
     "isFeatured": false,
     "imageTags": "eieeeeeiiiiiiiideeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAACwBACdASoUAA8APt1apkyopSOiMAgBEBuJbACdL13wzDyYmpwLurnIBf8oMVS8AMno49q/jaHJI6ILscOI/qkvJyfpocowQIaIexlUFf02wgsVS80+cLq7r1G2VMapUEZYzW232LC3QsXeYlC5s9MP6sCiA20rqT6Nce2f/IC6hB2MNVukEdpOCAqvKBcOdKctLGXuXwb4Sl8CLLjdjT5MCjgzUDOEoUAAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJQApgmgADiQP655ATB3+3dgAA/ucsJwYk97xlRMLdHQ76WCUb5rLCga7srL+dEYM6zIu2THuIlXXFwQ3FvsDtRUhnHqFlALyDOct7ReAJcZMeumn9vzG8fG29nRFTLa+c+574h+/E/ovP0w2+qHFBMSAD4wAuc6qeAA==",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -5241,7 +5241,7 @@ export const VEHICLES: Vehicle[] = [
     "priceReducedAt": "2026-11-09",
     "isFeatured": false,
     "imageTags": "eieeeeeieeiiiddiidiidddeeeei",
-    "thumbBlur": "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJQBWD+AQYQyzMJJkiTpIoqAAA9r3ZhKUb7jDFIEyw7MAUJJOOwo18JCB4o0UJ7NX1obEZ3oMHN6Vxz4nryoDaJHSxtuDewlcB7fgLskc0f8fz9jNzwQgf3av/z1GoSiv4qq/JLryWriaGtPK7AgPzbtr0P63Pf0btbUHWdh261H6jcc/lARQAAAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJaQDImCG6XN8ufgyXXpBVYAD+5ywnDHOd71508Rmjc/UKRiNrNMc5RsqccoAf3uz7uPBmvRY1fJm1rvdaIdATJ74yuYna8GicFJIHdkzaCgAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -5420,7 +5420,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 1255,
     "isFeatured": false,
     "imageTags": "eieeeeiiiiiiiiiiiddeeddeeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJQBWCP/wHNe1wiVpku54RddwAAPlwX6c/y2on9HVP61tHL6qHxVCXoFhNewnJq7kyQn26VkACn4ZiOuCwEdp4uVcn7pX9OFmxKcegdp5A0vRMtpUsf1XmuWmuysIjvGBCrQ6xv1TQQTeutm77ukjGx5TtZHNVDAAAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAABQBACdASoUAA8APt1cpkyopSOiMAgBEBuJaQDE2CG8RyLHeARVvTo4AHgAAP7nLBMJG0fLPt7NgfyOvTLYY6oAmiYZl227zNcrsBDoDXFwyxJbaJ6WIz59WaAAAA==",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -5899,7 +5899,7 @@ export const VEHICLES: Vehicle[] = [
     "priceReducedAt": "2026-11-09",
     "isFeatured": false,
     "imageTags": "eieeeeeiiiiiiiiiididiiddddeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAABwBACdASoUAA8APt1apkyopSOiMAgBEBuJQBUihLhmFbNBEG8H0FTUXqEkAAD9w9Q5cvQRZmcH6VWoKQT83qSOh052mmW37jODd4Cq+G5zVQ3q2JzHbvcDrmpOI/QcD3ilgiRRz6wiJIArEryL/7foH2VznrDZ/ZjElMavYvIrJe+wx3vR76PR+AAAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJaQDE2CG6WxWeb59KBUf8+AD+5ywnDHLdTQvyo6ezUUwvwxX5dJFPvUw63p6NOeM56MBQF7p8RTD4B/Sp/hnr7wuyVPXjC3DPAAAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -6077,7 +6077,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 1470,
     "isFeatured": false,
     "imageTags": "eieeeeiiiiiiiidiiiiiieddeee",
-    "thumbBlur": "data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJQBOmUGMACcVd9NdV7cXq82YAAPa5yh71pcq+xrGuyHO3N8N6eTCW/5CAiUZUDdY6gzJsrubx0g29UcG1JdQf92WOjMdqNXV1/XNC+krK4jksl7EpFTuMJLASfWYhy4/Qup/OEREjqHmA8Xp2SSAR2369ZRoVbQvAJfitAJG32tw6vGk1EGtBpIkSuj7OVSAAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJZwDKACG53xFX50rRHP3MgAD+5ywnDHLdTa9+oHbKD+COT0xYEo0CPvFmgJ8RD2e7tg/4jgla+G3Jxl5XMnmnmw/hIDthrwiBEEYiaZ4AAA==",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -6258,7 +6258,7 @@ export const VEHICLES: Vehicle[] = [
     "priceReducedAt": "2026-11-09",
     "isFeatured": false,
     "imageTags": "eieeeeeeiidiiiiiiiiiiiddddeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJYwCsBagR+Qtv5AbZwvVnZvcQAPwwX5ZMjeYEV+ZqMwnsdeSmTph/8QgJI5EWVx4fO2bAJpnMp8V4ObLJR3LYfQG+5X5J3dfdJo+U8iIMcLck0O1zxb5WCa8B4Yoq/JlGvF4d3BKobYnYz5mYvQXqzUXWBzyENcTxeFF0iFB5k+AA",
+    "thumbBlur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAAAQBACdASoUAA8APt1cpkyopSOiMAgBEBuJaQDLLCG5+2Pc348M6N4b0AD+5ywnDJ1GTaospGLYUenlRuW29sgYOMnkHRengCXL2fhH8x3Ob/Xj0NqsPyWYSmFp0igA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -6439,7 +6439,7 @@ export const VEHICLES: Vehicle[] = [
     "priceReducedAt": "2026-11-09",
     "isFeatured": false,
     "imageTags": "eieeeeeiiiiidiiiddiiiiddddedee",
-    "thumbBlur": "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAACwBACdASoUAA8APt1apkyopSOiMAgBEBuJbACdMoMYJn/AgG2y1wlEGsExiKzAAPa5vFbzP0BVjMQFdcSI8CbI5o1/AnidyjVdWjZjKCeGFwZhx0A/7KlmLKnvKULrehkiJ4PHH8DbADonaz9YwgJLy0L49zKgV3ZXiph64H6olGJhEV0rYGf2UXGURl0/LL7dPCC5gNVzCTGnYOUx9OCUYCh5UQAA",
+    "thumbBlur": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAABQBACdASoUAA8APt1cpkyopSOiMAgBEBuJZwDA3CG6QZMiWTrdGk16l1QAAP7nLCcMcqlSfqcOjfqfnqktWqnkUGpEC4CR20VVkjh2JpbYmFY0EfPJdeXYqKXNfUs8PRnWV1bqBKp9JlQAAAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -6566,7 +6566,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 1851,
     "isFeatured": false,
     "imageTags": "eieeeeiiiiiiideee",
-    "thumbBlur": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJQBWAMYdaqTq/d0n/ThoZxT/gAPwsf2BdgwyickiTtpNXkZYMz/zNAXdExt6BfQ22F6y+J0hzFfUGUtmpAqoKzVkl+ctHWv/9RaBaDJun0DqGs05t/7ymry8lyRWisaXp3RN830EQXA0ayCAAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADwAwCdASoUAA8APt1cpkyopSOiMAgBEBuJaQAAW4BoM+nPexrtoer4AP7nLCcMcqlSfqcOjfn/vTfFl/c7/KU+2DoqEguOsjD44R2ob87/XBwob/GK4SSHY2sYBNvAgAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -6669,7 +6669,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 660,
     "isFeatured": false,
     "imageTags": "eieeeeiiiiiiiiidiiiidedddddeeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJQBOmUGZjB3li4I4yw3B2UZYAAPlAXNytoz1OEdYDbpIX4VpWn7m+dEFrP2glNaaNp91fSyD0RgdIcQUkHGjDXFjCZmIWjhRu606vyUAfJwOJpXBpDmhKksN+DHSb/z7AGhHM87/nIUn8Y/yByxmLqJ22MsnfzZ7kYvCuln3+frPImLAAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAQBACdASoUAA8APt1cpkyopSOiMAgBEBuJaQAAW4Ce0T8MGmEfDWC8AAD+5ywTCRtHyz7expUiyKb/ogErO8DCn0qTXZPHo2mA9+jFi+yVXmPH3vPPdIz8CzARHUunRTwWZwJt4EAAAA==",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -6870,7 +6870,7 @@ export const VEHICLES: Vehicle[] = [
     "priceReducedAt": "2026-11-09",
     "isFeatured": false,
     "imageTags": "eieeeeeeiiiiidediddiiiiiiiiddiidedddeeeddeddiidddeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAACQBACdASoUAA8APt1apkyopSOiMAgBEBuJagCsH8GJ/gQDJStzvy2YSIoqiGAA+WHPozqV5p44dg8RekWpCVtlRh39zAvZeagdtLfZWUVzdm9qElz5QfzsYXbDoweh2cjcAeTiBDkwiE7Ayw7V9hUzEYJrchbnhqqt9PGre6AAUgYtoy3Oq4YoyN2FyuS3QmzXlOlSvN2Pzd/QrQAAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJZQAAXAXj6YhQ4hokEEnr+AD+5ywTCRyBWzejdYw2UyI5L7kjAWLBjT+ceDmUYDRakXfkK1deur1SBW0ZNzXRZp3g/+b+D/Y/30o3I+/90EinAAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -7009,7 +7009,7 @@ export const VEHICLES: Vehicle[] = [
     "priceReducedAt": "2026-11-09",
     "isFeatured": false,
     "imageTags": "eieeeeiiiiiiiiiiiiedeee",
-    "thumbBlur": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJYwC7AB6HVXJ5dV8DHL+ukAD+cbSRvUuu2imamRNBZc8TPJBq53D5ZkBPLk4+zjTnpxtx8DgrooTkVklXRk8uabns5DvfWj+Sz7+SYowieEWo/1nsuS4rGTvO4rU6hXjNg/HC+OwQ+a0ibxDWhFbxj3JgAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJaQDKAYxY36fPP6oV75nqUxcAAP7nLCb3LCJeSRWmtzQ/DFjX91Uz9RVPt/Pyus2p9bEppOsf99mxEwStCr1SAK0OlCMuDkiIzWKR7r3dZDnPwOJrttO1JYlTKICrXN/MHpcD5mdT4xhUxWD4gAAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -7121,7 +7121,7 @@ export const VEHICLES: Vehicle[] = [
     "acceleration0To60Seconds": 11.2,
     "isFeatured": false,
     "imageTags": "eieeeeeiideeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAACQBACdASoUAA8APt1apkyopSOiMAgBEBuJQBdkDjE/wHObYpdg8tBUwQbMBgAA9r3Zifwn0Dg9HVctPoaOeBymEmPd5H1f15oIZXDpXf0N0Zrem4m8A3bcWd+JKlaCwDV7Q901Am3iYEGDmsAXTqeG/4Cg6Ja+BO2tou/GGJH6Dv1W+PmsY3DhSLbfjsbG45zY4AAA",
+    "thumbBlur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADwAwCdASoUAA8APt1apkyopSOiMAgBEBuJZwDKACG8nkMu60UJp4QIAP7nLBMJHIFbN6sqCNDJGBtjyv4FkIVRSXhRwV85goMW6fBf2gAJonfkzoglrqumGx5NSCnUPgA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -7270,7 +7270,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 1913,
     "isFeatured": false,
     "imageTags": "eieeeeiiiidiiiiiiddeeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJYwCsACBTTzMhs8GwM47YYwAA/b+7Y9/3xipi2bMXbKdJalcStolVSR926Y7xX6eybl/l7eZhhsmk61AoFcyaPl04b2Cupq+J/Fp0Mgr5WmPkJA+B32mV8UV6YWfhA+f5qUHcD83LCM8OiWelF7I4VbAEbLfF6pgAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADwAwCdASoUAA8APt1apkyopSOiMAgBEBuJZwC3uCG6No/LMpxKSmBwAP7nLCcMcqlSfqcPROnmWqSiUMzN/NGFLuZcS/RM48TEed63Gad3+XbU0z2H1Ldj+TTwAAAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -7440,7 +7440,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 2181,
     "isFeatured": false,
     "imageTags": "eieeeeiiidiiiiiiiddeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJQBWD+ABmIubdkVgYXE3oIMeAAPwwX6LgnoBobQhQl+zT2/qLJBDIazFxCB1CyuUkTif6+2qt09xxwVZGK/Y7/LqZoDxPgNuTRjuUYe0xbt7mVmn5NrWjQtJ6TSy2B09dI1C/QCMH0QLwoukOymUvRgAAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADwAwCdASoUAA8APt1apkyopSOiMAgBEBuJZwDG9CG6MgloNg54jldgAP7nLCcMct1Nr36gtlKbbm+QLidxObY70izo2hL8Pi9kkEjYsSKyTnR0A5yZ12BfJ/nOhUrjNx1Qvh8AAAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -7616,7 +7616,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 1851,
     "isFeatured": false,
     "imageTags": "eieeeeiiidiiiiiiiiddddeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJQBadBAqU6haT6HGNdFVYFjwAAPa92YoFgJeaCb4CMudv5Xo8MU4V6EXu/DcIHJpYzsqPpzvLJXIx0EQuj/5uyGzvLn3ZgAMylk4WdMt0Rtti6Z0vQ7K7+IlK1DtmM+JwAO8InNcZY23xide6fPSayWNLQ9+G/tpNOCkAAAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAABQBACdASoUAA8APt1cpkyopSOiMAgBEBuJaQDKACG8i6A7rdw6iDUgcOoAAP7nLCcMct1MS5QwkGXkd+0+xU7s1taQT2XDmlsa9UY84m3AJ+Ij20hlF+mS5W3lzY2am34B6NwIUAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -7788,7 +7788,7 @@ export const VEHICLES: Vehicle[] = [
     "priceReducedAt": "2026-11-09",
     "isFeatured": false,
     "imageTags": "eieeeeeiiiiiiiiiiiiiiiiiddedeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAADwAwCdASoUAA8APt1apkyopSOiMAgBEBuJaACdABs2Noq9U2YVGnQAAO+Uu7K4VjuXvxVdAj02e1zlDw7vHqqAm/zg+2KJ+v+nWiOIVXPUMfyvgjQewuhma6WYMYruz1odkyFruUTRmdRgQIh2p64jwGvntagAgB/IYWEl4yJTgAxXNuMmsUra9EXxLgQpGijFF/rrH+YQKJtVgAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJQBWAMZAb0ZvUlI/IboqUNwAA/ucsI+eAB1tm3EmmiNDDvFO9UdP6Yx9OCDYT9BqCvRmf9D3isFhHSCQgCnaL7FUi6ngyFFMLkOZqbt7/jf89wRNvi/NYfL1gaYT8TmEbq17UAnRiu4esvdmeN57VmvvmPuFLbgLqklo4UjAAAA==",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -7969,7 +7969,7 @@ export const VEHICLES: Vehicle[] = [
     "priceReducedAt": "2026-11-09",
     "isFeatured": false,
     "imageTags": "eieeeeiiiddiiiiiiiidiiddeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAADwBACdASoUAA8APt1apkyopSOiMAgBEBuJZgCxC8GJ/gQD84q8D2kFlJTRp4o3oIAA4njkkCoEBf49Ozjps/Em3kmnoLOlAUzRXNvpQinhgZbMV5cNhjG/r2uNx/JZ9yZlyZ0uk4TNseIOc33R3s96Tjop38wUs5pTHK7jZzN9HvSp1g6V2YWqoqTc3fMjYs/bKzpm/k3sJemb+SJgJNsUAAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJZwDA3CG6a6Q1I39wIwrF0gAA/ucsJwxy3UxLlDCP1XVZpD2/AXcEP+Q31Xw2QOwr+DkzTDe3f9ud34yEiB5n8OsvSF3ufa2KkAi1vn4AAA==",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -8125,7 +8125,7 @@ export const VEHICLES: Vehicle[] = [
     "priceReducedAt": "2026-11-09",
     "isFeatured": false,
     "imageTags": "eieeeeiiiiiiiiieiideeddedee",
-    "thumbBlur": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAABwBACdASoUAA8APt1apkyopSOiMAgBEBuJagCdMoADgGwjljhZeKcHSsC32AD2vdmJ/CfSE9CSHJtvmO2ACUAa5W4M2qViKwglh/mQA+QbjDXO7qNlZ46p35s6znkHuq5kHgTxJsqGuO90U4DkFfLpOw6HhvJhzGIumYAkd4uqR/sx328QbdD0cyhnGDfZ4AA=",
+    "thumbBlur": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAAAQBACdASoUAA8APt1cpkyopSOiMAgBEBuJZADImCG6a8mn/xgHxf9eoAD+5ywnDHLdTa9+oFlpXxF8dDsVAPJOW03ETJHVs8XleaPdvPZyWb5CDfhrLPob3w9AuODTAaOp7koKMAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -8297,7 +8297,7 @@ export const VEHICLES: Vehicle[] = [
     "priceReducedAt": "2026-11-09",
     "isFeatured": false,
     "imageTags": "eieeeeiiiiiiiiidddeeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAACwBACdASoUAA8APt1apkyopSOiMAgBEBuJbACdMoGvtgQDKs3sZD2DOODmqfOAAPz79mjpZVhpuu6gLQ1FRM83zCyzrkfmhL0uG80h6hzF5wECTQ0wT/6YjPxPNEdY5aH3qHGfavt04p2fh9MYLacBZyZcbgyu4kvBkhrR0dNvK/AhA64oXQ1WX9UyYkWjP7pBv6m06s7MLx7AzHTmOvf24RH7LMmegKTWMHTSQVoAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAAAwBACdASoUAA8APt1cp0yopSOiMAgBEBuJZgDKACG5+3bBLUXp1I3oicAA/ucsJwxyqVJ+pxFb1b/MeT+/UHZSWQFWHkDedp3gA5/mNDd0toTA+6yh3Ot2fBzC5rKkMSiivw9PWh5xCKJDVdBMgAAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -8480,7 +8480,7 @@ export const VEHICLES: Vehicle[] = [
     "acceleration0To60Seconds": 8.1,
     "isFeatured": false,
     "imageTags": "eieeeeeeiiiiiiidiiiiiieiiiddddee",
-    "thumbBlur": "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAACQBACdASoUAA8APt1apkyopSOiMAgBEBuJZgCdMoGv/gLWEVBZpOXNLvICtwAA+UCDOFks93zF+H6MPcOq+EwifvLy8xXy9f51FX+bXOsl1STe54Uzy2U5hGg/7Sv8YnrbnPuHZaLxtCc9QsYHpZduOri6C1i/gCTukA08J0GAombHqZr5ZaWvUSfGNCepeuEu/ml8BQlRdB87+JnyV0+TfRpFNgAA",
+    "thumbBlur": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAwBACdASoUAA8APt1cpkyopSOiMAgBEBuJZwDE2CG6a6L3jRWRrYFUcPAA/ucsEwkbR8s+3YW/cdP6b9UOpV9GRR1MdMp90MqBchXbrx09tiXcs2JNPoDFkVoqs4D9yQ8Ad1X9gs4AAA==",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -8648,7 +8648,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 1585,
     "isFeatured": false,
     "imageTags": "eieeeeiiieiidiiiiddddeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJZgCdGuAAXxmlfLFrovqHgAD5YZ2hFQBko2I6LrLDjwGlE5fhU6RZ0KDfSOVMd7DMR1c3ng1vEdCeNYzXKkInKNp1EiO+QtPzWllCan1H+tEy0uo1TRYKSMFADhq1KnOJNL24OxwJTp/6H73uSqP1aZrmHRfOtIAAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADwAwCdASoUAA8APt1cpkyopSOiMAgBEBuJaQAAW3/Oy/RiA4Nzf5AAAP7nLBMJG0fLPt2FZ+OvvToC75XyKXwtpdL0VnwnlSL4N73d4SLvGLukm1pT/0/ISp8w2TgKatGyQG+uibeBAAAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -8842,7 +8842,7 @@ export const VEHICLES: Vehicle[] = [
     "priceReducedAt": "2026-11-09",
     "isFeatured": false,
     "imageTags": "eieeeeeeeiiiiiiiieiiieiiiidiiiiedeeeiidddee",
-    "thumbBlur": "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAACQBACdASoUAA8APt1apkyopSOiMAgBEBuJQBOmUGMHr+geI73fkk3t7PRP4ZgA4n3ZiOwEo63kBFjZh06Vk7CjZUZNUbZYabjkgCQd+eFCcKfzHRNZQD8tkWFB2MFsbSVAzmUCz4+rI5Ja3viT2ICyyLkD5BupyUZKtxqLaXLwSKJaHK3XdWiOhEjzhx17V50Bpe4MxGLG+g478YiGdTtfNel+mAAA",
+    "thumbBlur": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJaQDA3CG6a6iUDtS4JG/Qy7IAAP7nLCcMnUZK3XQ5rY2x3k7pQ3FiRyP41HHwPCtpy15KhdfKmAQ0CBPvf3eQQEir2BbKHpQ8BF1cbRF5znX0AAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -9013,7 +9013,7 @@ export const VEHICLES: Vehicle[] = [
     "priceReducedAt": "2026-11-09",
     "isFeatured": false,
     "imageTags": "eieeeeiiiiiddddeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAADwAwCdASoUAA8APt1apkyopSOiMAgBEBuJQBOgBHt/pYE4H7b41QwAAM49oes98zBFp0YRQFAkvMKKUIFXyiz52GBhoo2hFItWVri02T1sB+8c3eZoGhVDmYgPGcXw+RYxJc5/JGr/+HiV61O95GF+5FEOdl1Uul88DHTrgaDf6AAA",
+    "thumbBlur": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAAAwBACdASoUAA8APt1cpkyopSOiMAgBEBuJaQDA3CG6a6eMbBgDFMXzX6QA/ucsJwxy3UxLlC+MbdlotbJWW5OPG5M/e3xjSPobJr7EdWS2Q6a3cAmZKtIZtm6i436bJ/7hvR62QAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -9159,7 +9159,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 1506,
     "isFeatured": false,
     "imageTags": "eeeeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAwBACdASoUAA8APt1cpkyopSOiMAgBEBuJQBdkFThXF4ey/Sc/i6ROD1wAyztm9FMi8omLKbzsHgmQ7Jjo7Un83bquhT8pmUxkdU0IsHApe0UOjfHUrRaLpd9dGr5g85fCf1dV6B3AG0NamJwAfj1YwmLQXGcgAAA=",
+    "thumbBlur": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAAAQBACdASoUAA8APt1cpkyopSOiMAgBEBuJQBOkJ3Bf+H3i906VtsXeAAD+5ziNFX+ZhpAiR7gfr8JiF4VItx+alIUlazUuGucSUvh4s7SoUXHPJcu3lLV3KtlVNKj7Z/5JQcQQ3pnRv3Ki6l8gdeAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -9319,7 +9319,7 @@ export const VEHICLES: Vehicle[] = [
     "priceReducedAt": "2026-11-09",
     "isFeatured": false,
     "imageTags": "eieeeeeiiieiiiiiiiiiiidddddidiiiieeee",
-    "thumbBlur": "data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAADQBACdASoUAA8APt1apkyopSOiMAgBEBuJbACdMoMh10etyJjL5D/x2feqk0wxOAD+kYgY+I2xyDMd+A/9Ff9tB+gwcFXBj2+gToxsKzAZufdTGdb312K9u5c/Yg1bUDqTbbMlaUMFSOkjG5oHRh9cRfHMyOWI6gmtXAGkQNlFf+M/jTy8fP09dn6vtNzT4L8lsalnok4ctqct3rPNpaN8gxAAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJZwAD5FILvBL3/gZbgNAbvgpwAP7nLCb4pcOloPx/z3bSon684z8sCU/7Fvm4UpLsn6uI+t7ppZab6RBtpgl7y9EZ4EfsEMRh42D6cJa3/4I/Zf1P9tAuFPf0UdO7ev+YnLURls34noQA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -9432,7 +9432,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 2050,
     "isFeatured": false,
     "imageTags": "eieeeeiiiiiiieeee",
-    "thumbBlur": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAADwAwCdASoUAA8APt1apkyopSOiMAgBEBuJQBadAxzvAtk+CJx6czUAAP6JI83wBxJY9Sxkw3s9xHEJqJC1IyrYXLJDirPaeTFjzL8r6+6019n6qIXItFP1Ytz6FacJQ/8hU6HjvyjicGrIoVVJy0c0x94Qwd8LqNqf77m0MHNWVGZefwAAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJaQAAW4ADXUI9t+ARmyHUAAD+5ywnDHLdTa9+oHYX3JIeKAlGWd+2A76FT2e0EW9q63Wp6cJvA2uKmgGexX3LX/4eg0TbwIAAAA==",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -9584,7 +9584,7 @@ export const VEHICLES: Vehicle[] = [
     "acceleration0To60Seconds": 6.8,
     "isFeatured": false,
     "imageTags": "eieeeeiiiiiiiiiiidiieideiiddddddddeeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAADwBACdASoUAA8APt1apkyopSOiMAgBEBuJZACdMoMlsn/Ac7dJ9lD5G7zr2hPDGYAA4l9XtxVxR8cAvZF2CNTD0K5xOMa8fi72IEVsjDVpI6652VD+XrfZ695WdVnLm8YeD8y1QepTd0ZAbs7zLrcEW5Uuj/WiZT/+VGQK21MmGYE0BXCM8+W5U5RyCxmcFK+M8R3jSnDMDOxE0OERnymjt+QsTCqcJzuXQAAA",
+    "thumbBlur": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQBACdASoUAA8APt1cpkyopSOiMAgBEBuJZwDE2CG8HRm5PFM/KhF0cAD+5ywnDHOL4NpuXaS3aDbwui546G+er0iJXcG+Y5umJpYJ4zn0DeS22oLFBRuYEdroP1iApREt5cevskDzU7egVAAAAA==",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -9837,7 +9837,7 @@ export const VEHICLES: Vehicle[] = [
     "priceReducedAt": "2026-11-09",
     "isFeatured": false,
     "imageTags": "eieeeeeeidiiiiiiiiiedeee",
-    "thumbBlur": "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAADwBACdASoUAA8APt1apkyopSOiMAgBEBuJZgCdMoMYJn/AgEzHbBVGiG8DlKfJ1AAA4mfrHGRdxXLXu3N45aKUDMYqCRNAf6VyzS5LC22NskzLSvIhHKd+UN/tH9ekFqr76Irlk03e9N55HPC/+eutnaYHSd4w33sZftuylv5uBieZPUFRM4Tw8i1H7e1JJ6a7pAgmPmZkO50mBj+MEqXLAJZCOTDvySr0PTNUGQMQAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJaQAAW39epAYfBfckrQjbIAD+5ywj4/GfGofOUDqyHGb6qCQPuV6EpD9AP1ZT0OqbDcrXVbEvlYgTh2tnTzbYs4jgBAAA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -9993,7 +9993,7 @@ export const VEHICLES: Vehicle[] = [
     "bootSpaceSeatsDownLitres": 1851,
     "isFeatured": false,
     "imageTags": "eieeeeeeiididiiididddidiiiiideededee",
-    "thumbBlur": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAABQBACdASoUAA8APt1apkyopSOiMAgBEBuJbACdMoACtNULviTWER4530y8AP5qW59Nog0iNPHkoQjIZu6W7aZQd4aLlYbab8ugMm2VDa2uOmdwiOba8Dn7zCMtPCHrTqZQCXB+DE6n9kodlk76N5FIQnzuiT6wsjtloDi0zLgFvI/HdmpdYv4TqxN7qBq9mEAAAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJZADImCG8nLIpwR9EPsV0DAwA/ucsJwxy3U2vfqC1phlHAf6uUbmi8BGbYWxPlONeLfrRIM8/PHOAYv2d4ASB5WviYG+gMzCES2VNajQAAA==",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -10141,7 +10141,7 @@ export const VEHICLES: Vehicle[] = [
     "priceReducedAt": "2026-11-09",
     "isFeatured": false,
     "imageTags": "eieeeeidiiiiiiieddeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJYwCdACPOPq6HYmgWEGnSAKAA9rmToVYHOxmFAcvrW4s52zL0tD/4laIxjH+SpYkt9Fb29KVZu7o4/tJhhwVGKSPVAmsiUxfHHqNVTThl/BCq82mbCESkv7jxci5vI7mkjxqDY6EZdDD+qEW4IeAA",
+    "thumbBlur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJaQAAW39ehKbh121rxc70AAD+5ywnDHLdTEuUM9GTrxlqrYz4oL6+prZjmiv/DmPA/yvFYsPGDWwFsfUTbwIA",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -10251,7 +10251,7 @@ export const VEHICLES: Vehicle[] = [
     "acceleration0To60Seconds": 8.8,
     "isFeatured": false,
     "imageTags": "eieeeeiiiiiiiiideddeee",
-    "thumbBlur": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAACwBACdASoUAA8APt1apkyopSOiMAgBEBuJZgCdMoHgzAbHgsY3MmU2eF3AfQbAAOJgCvkej9xIQiOCwoOTftcyOPtlqtdJjNaD7ob6ZDZs3sPRy7oNXYkBxBNqnGoGaDr/ZyyJd8E2jJXxkWrQREh5jl77B/nP3QzaE26DKdMQB5tB7GD/2d65oAp9ZIvjaLy4KCvBK30AAA==",
+    "thumbBlur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAwBACdASoUAA8APt1apkyopSOiMAgBEBuJZwDImCG6a8oUi/sSV3mwBiAA/ucsEwkcgVs3qynZJAjYvOFUFP63slMjUAfsD+JvhqTIanGdOX5OFjyNROqFLcnF4AgAAAA=",
     "mainHiRes": true,
     "official": {
       "checkedAt": "2026-11-12",
@@ -10400,7 +10400,7 @@ export const VEHICLES: Vehicle[] = [
     "widthMm": 1850,
     "isFeatured": false,
     "imageTags": "eieeeeeiiiiiideeeee",
-    "thumbBlur": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAAAQBACdASoUAA8APt1apkyopSOiMAgBEBuJQBOgBHnSSjy5zjmJuZtbHAD5N9/7E6MjIahhO7PnJHxg0GnQWbLB7mRNDgQj7pGSf7AdzpUUoC4pasEQx9BHrrY/vgsI4CCwpiPApfbalHARdPX/OlSbe5Sn/8rQH/83Ib2yzE5sam2bB5IR4AAA",
+    "thumbBlur": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADQAwCdASoUAA8APt1cpkyopSOiMAgBEBuJaQAAW4CdJUHt0aJbwkQA/ucsEwkbR93c7TugDOPJo+tMNEUQRxNdb7FeZvLU8P1XRzbnFRTfkHbbtYvY3GkYjcBAAA==",
     "mainHiRes": true
   }
 ];
