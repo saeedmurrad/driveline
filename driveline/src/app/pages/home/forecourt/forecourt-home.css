@@ -33,8 +33,9 @@
 }
 
 .fc-wrap { max-width: 80rem; margin: 0 auto; padding-left: clamp(1rem, 4vw, 3rem); padding-right: clamp(1rem, 4vw, 3rem); }
-@media (min-width: 2200px) { .fc-wrap { max-width: 96rem; } }
-@media (min-width: 3000px) { .fc-wrap { max-width: 110rem; } }
+@media (min-width: 1600px) { .fc-wrap { max-width: 100rem; } }
+@media (min-width: 2400px) { .fc-wrap { max-width: 110rem; } }
+@media (min-width: 2800px) { .fc-wrap { max-width: 120rem; } }
 .fc-sec { padding-top: clamp(4rem, 8vw, 7rem); }
 .fc-center { display: flex; justify-content: center; margin-top: 2rem; }
 .fc-red { color: var(--fc-red); font-style: italic; }
@@ -302,7 +303,10 @@
   display: flex; gap: 0.9rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 clamp(1rem, 4vw, 3rem) 1rem;
   scroll-padding-left: clamp(1rem, 4vw, 3rem); scrollbar-width: thin; scrollbar-color: var(--fc-red) transparent;
 }
-@media (min-width: 1360px) { .fc-brands { padding-left: calc((100vw - 80rem) / 2 + 3rem); scroll-padding-left: calc((100vw - 80rem) / 2 + 3rem); } }
+@media (min-width: 1360px) and (max-width: 1599px) { .fc-brands { padding-left: calc((100vw - 80rem) / 2 + 3rem); scroll-padding-left: calc((100vw - 80rem) / 2 + 3rem); } }
+@media (min-width: 1600px) and (max-width: 2399px) { .fc-brands { padding-left: max(3rem, calc((100vw - 100rem) / 2 + 3rem)); scroll-padding-left: max(3rem, calc((100vw - 100rem) / 2 + 3rem)); } }
+@media (min-width: 2400px) and (max-width: 2799px) { .fc-brands { padding-left: calc((100vw - 110rem) / 2 + 3rem); scroll-padding-left: calc((100vw - 110rem) / 2 + 3rem); } }
+@media (min-width: 2800px) { .fc-brands { padding-left: calc((100vw - 120rem) / 2 + 3rem); scroll-padding-left: calc((100vw - 120rem) / 2 + 3rem); } }
 .fc-brands:focus-visible { outline: 3px solid var(--fc-red); outline-offset: -3px; }
 .fc-brand {
   position: relative; flex: 0 0 clamp(14rem, 24vw, 19rem); aspect-ratio: 3 / 4; overflow: hidden; scroll-snap-align: start; background: #000; color: #fff; text-decoration: none;

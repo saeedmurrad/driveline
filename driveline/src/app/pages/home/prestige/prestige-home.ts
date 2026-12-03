@@ -115,7 +115,12 @@ export class PrestigeHomeComponent {
   private readonly reduceMotion = signal(false);
   /** True while the slider moves by itself; it drives the progress line under the current car. */
   readonly showRunning = computed(() => !this.showPaused() && this.showInView() && !this.reduceMotion());
-  readonly showSizes = '(min-width: 3000px) 1040px, (min-width: 2200px) 900px, (min-width: 1280px) 740px, (min-width: 1024px) 56vw, 100vw';
+  /** The outlined word behind the hero: DRIVELINE, or the dealer's name on other dealers' sites. */
+  readonly ghostWord = computed(() => (this.dealer.isTenant ? this.dealer.dealerName() : 'DRIVELINE').toUpperCase());
+  /** Font size in vw that makes the word span 90% of the screen (one letter is about 0.745em wide
+   *  in this font), so a long dealer name is never cut off at the edges and a short one is not huge. */
+  readonly ghostSizeVw = computed(() => Math.min(16, 90 / (0.745 * Math.max(4, this.ghostWord().length))));
+  readonly showSizes = '(min-width: 2800px) 1400px, (min-width: 1600px) 1000px, (min-width: 1280px) 740px, (min-width: 1024px) 56vw, 100vw';
   private readonly showEl = viewChild<ElementRef<HTMLElement>>('show');
   private showTimer: ReturnType<typeof setTimeout> | null = null;
 

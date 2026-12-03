@@ -73,14 +73,21 @@
   animation: pf-glow-drift 22s ease-in-out infinite alternate;
 }
 @keyframes pf-glow-drift { from { transform: translate3d(-4%, -2%, 0) scale(1); } to { transform: translate3d(4%, 3%, 0) scale(1.1); } }
+/* The outlined DRIVELINE word behind the hero. The word is about 6.7em wide in this font, so
+   13.4vw makes it span 90% of the screen at every size: always the whole word, centred, never cut
+   off at the edges. prestige-home.ts sets the exact size from the word's length (ghostSizeVw), so a
+   dealer's own, longer name fits too; 13.4vw here is the size for DRIVELINE. Its baseline (about 0.24em above the bottom of its box) sits just above the
+   search bar, which overlaps the hero by 3.2rem, so the letters are never hidden behind the bar.
+   It glows slowly instead of sliding sideways. */
 .pf-ghost {
-  position: absolute; left: 0; bottom: -0.12em; white-space: nowrap; pointer-events: none; user-select: none;
+  position: absolute; left: 50%; bottom: calc(3.8rem - 0.24em); white-space: nowrap; pointer-events: none; user-select: none;
   font-family: var(--pf-display); font-stretch: 125%; font-weight: 800; line-height: 1;
-  font-size: clamp(5rem, 20vw, 19rem); letter-spacing: -0.03em; color: transparent;
-  -webkit-text-stroke: 1.5px rgb(246 243 238 / 0.12);
-  animation: pf-ghost-drift 60s linear infinite alternate;
+  font-size: 13.4vw; letter-spacing: -0.03em; color: transparent;
+  -webkit-text-stroke: 1.5px rgb(246 243 238 / 0.1);
+  transform: translateX(-50%);
+  animation: pf-ghost-glow 7s ease-in-out infinite alternate;
 }
-@keyframes pf-ghost-drift { from { transform: translateX(-4%); } to { transform: translateX(-22%); } }
+@keyframes pf-ghost-glow { from { opacity: 0.55; } to { opacity: 1; } }
 .pf-hero-grid { position: relative; z-index: 2; display: grid; gap: clamp(1.75rem, 4vw, 3.5rem); align-items: center; }
 @media (min-width: 1024px) { .pf-hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
 .pf-hero-copy { min-width: 0; }
@@ -149,6 +156,8 @@
 @media (min-width: 1024px) { .pf-stock { grid-template-columns: minmax(0, 1fr) 21rem; align-items: start; } }
 .pf-grid { display: grid; gap: 1.25rem; }
 @media (min-width: 640px) { .pf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Big screens: three cars a row (two rows of three) instead of two huge cards a row */
+@media (min-width: 1600px) { .pf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .pf-card {
   border-radius: 1.25rem; background: var(--pf-card); padding: 0.55rem; border: 1px solid var(--pf-line);
   transition: transform 0.5s var(--pf-ease), box-shadow 0.4s, border-color 0.3s; will-change: transform;
@@ -305,12 +314,15 @@
 /* Free vehicle check band between the stock grid and the statement */
 .pf-check { margin-top: clamp(4rem, 9vw, 7.5rem); }
 
-/* Very wide screens: same wider column as the rest of the site (see styles.css) */
-@media (min-width: 2200px) {
-  .pf-wrap, .pf-inner { max-width: 96rem; }
+/* Big screens: same wider column as the rest of the site (see BIG SCREENS in styles.css) */
+@media (min-width: 1600px) {
+  .pf-wrap, .pf-inner { max-width: 100rem; }
 }
-@media (min-width: 3000px) {
+@media (min-width: 2400px) {
   .pf-wrap, .pf-inner { max-width: 110rem; }
+}
+@media (min-width: 2800px) {
+  .pf-wrap, .pf-inner { max-width: 120rem; }
 }
 
 /* ---------------- Hero car slider: Forecourt's showcase mechanism in Prestige's look ----------------

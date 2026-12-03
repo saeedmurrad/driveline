@@ -24,7 +24,7 @@
         <img [src]="vehicle()!.thumbBlur" alt="" aria-hidden="true" class="tile-blur" loading="lazy" />
       }
       <picture class="contents">
-        <source type="image/webp" [attr.srcset]="srcset(images()[0])" sizes="(max-width: 767px) 1px, (min-width: 1280px) 820px, 64vw" />
+        <source type="image/webp" [attr.srcset]="srcset(images()[0])" sizes="(max-width: 767px) 1px, (min-width: 1600px) 1150px, (min-width: 1280px) 820px, 64vw" />
         <img [src]="images()[0]" [alt]="title() + ' — main photo'" fetchpriority="high" width="800" height="600" />
       </picture>
       <span class="tile-shade" aria-hidden="true"></span>

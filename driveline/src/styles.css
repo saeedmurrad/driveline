@@ -1111,16 +1111,18 @@ html[data-theme='prestige'] app-vehicle-card a[data-vehicle-card-cta].flex-1:hov
 html.dark[data-theme='prestige'] app-vehicle-card a[data-vehicle-card-cta].flex-1 { background: #f6f3ee; color: #16161a; }
 html[data-theme='prestige'] app-vehicle-card :is(button, a)[data-vehicle-card-cta]:not(.flex-1) { border-radius: 999px; }
 
-/* ---- Page banners: charcoal stage with the outlined name ---- */
+/* ---- Page banners: charcoal stage with the outlined name ----
+   The word is about 6.7em wide, so at most 13vw keeps the whole of it on screen (never cut off at
+   the right edge, on phones or big monitors). */
 html[data-theme='prestige'] .page-header::after {
   content: 'DRIVELINE';
   position: absolute;
-  right: -1vw;
+  right: 2vw;
   bottom: -0.16em;
   font-family: var(--dl-font-display);
   font-stretch: 125%;
   font-weight: 800;
-  font-size: clamp(4rem, 15vw, 13rem);
+  font-size: min(13rem, 13vw);
   line-height: 1;
   letter-spacing: -0.03em;
   white-space: nowrap;
@@ -1966,14 +1968,21 @@ html[data-theme='forecourt'] .price-card .price-box > div { border-color: rgb(25
   html[data-theme='forecourt'] .tcard::after { transition: none !important; }
 }
 
-/* ===================== VERY WIDE SCREENS =====================
-   On 2560px monitors and ultrawides a 1280px column leaves the page as a narrow strip.
-   The main column grows there; laptops and 1920px screens are unchanged. */
-@media (min-width: 2200px) {
-  .max-w-7xl { max-width: 96rem; }
+/* ===================== BIG SCREENS =====================
+   From 1600px (the 1920px office monitors and up) the page uses the width instead of sitting in a
+   1280px strip with empty sides: the main column grows to 100rem, and text, buttons and photos
+   scale up a little with the screen (16px root at 1600px, about 17.6px at 1920px, 20px from 2400px)
+   so nothing looks small. Laptops and anything narrower than 1600px are unchanged.
+   Keep .pf-wrap (prestige-home.css) and .fc-wrap (forecourt-home.css) in step with these widths. */
+@media (min-width: 1600px) {
+  html { font-size: clamp(16px, calc(0.5vw + 8px), 20px); }
+  .max-w-7xl { max-width: 100rem; }
 }
-@media (min-width: 3000px) {
+@media (min-width: 2400px) {
   .max-w-7xl { max-width: 110rem; }
+}
+@media (min-width: 2800px) {
+  .max-w-7xl { max-width: 120rem; }
 }
 
 /* The floating compare tray never permanently covers the end of a page */
@@ -2048,6 +2057,13 @@ html[data-theme='prestige'] .vehicle-showroom .price-box {
 
   html[data-theme='prestige'] .vehicle-showroom .gallery-mosaic.single {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Big screens: three cars a row on the Cars page instead of two 850px-wide cards */
+@media (min-width: 1600px) {
+  html[data-theme='prestige'] .stock-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

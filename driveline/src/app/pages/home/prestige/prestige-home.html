@@ -1,7 +1,7 @@
 <!-- ================= 1. HERO: headline + car slider (Forecourt's showcase slider, in Prestige's look) ================= -->
 <section #hero class="pf-hero" [attr.aria-label]="dealer.isTenant ? dealer.dealerName() : 'DriveLine Car Sales'">
   <div class="pf-hero-glow" aria-hidden="true"></div>
-  <div class="pf-ghost" aria-hidden="true">{{ dealer.isTenant ? dealer.dealerName() : 'DRIVELINE' }}</div>
+  <div class="pf-ghost" aria-hidden="true" [style.font-size.vw]="ghostSizeVw()">{{ ghostWord() }}</div>
 
   <div class="pf-wrap pf-hero-grid">
     <div class="pf-hero-copy">

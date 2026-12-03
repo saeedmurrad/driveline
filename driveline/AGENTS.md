@@ -196,6 +196,7 @@ After pushing, watch the deploy with `gh run watch`, then check the live site (f
   - `../TECHNICAL_INTERVIEW_PREP_200_PLUS_QA.md`
   - any secret file
 - **A "theme" or "redesign" means a different design:** its own components, section layouts, image treatment and animations, built with DriveLine's real content. A recolour with new fonts is not a theme. Never invent numbers, reviews or claims.
+- **Design for big screens too, not only phones.** The showroom PCs have 1920px monitors. From 1600px the page fills the width (`BIG SCREENS` in `src/styles.css`; `.pf-wrap` and `.fc-wrap` match it) and text scales up a little: no wide empty margins at the sides. Outlined background words (DRIVELINE) always show whole, never cut off at an edge. Check 1920 and 2560 screenshots of every page you change.
 - **Test everything before saying it is done, and verify on the live site after deploying.** Report test failures honestly.
 - **Keep load low on the Mac:** at most two test streams at once and no multi-agent swarms. Heavy parallel runs have frozen it before. Shut down any iOS simulator you boot.
 - **Saeed writes in Hindi/Urdu/English.** Reply in plain English with short progress updates during long work; long silence annoys him.
