@@ -30,6 +30,48 @@ export class PrestigeTiltDirective {
   }
 }
 
+/**
+ * A soft light follows the mouse over a stage (Prestige theme): sets --mx/--my (px) on the host
+ * once per frame and adds .pf-spot while the mouse is over it; the CSS draws the light.
+ */
+@Directive({ selector: '[prestigeSpotlight]', standalone: true })
+export class PrestigeSpotlightDirective {
+  constructor() {
+    const el = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      if (!motionAllowed()) return;
+      let frame = 0;
+      let cx = 0;
+      let cy = 0;
+      const paint = () => {
+        frame = 0;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', `${Math.round(cx - r.left)}px`);
+        el.style.setProperty('--my', `${Math.round(cy - r.top)}px`);
+        el.classList.add('pf-spot');
+      };
+      const move = (e: PointerEvent) => {
+        cx = e.clientX;
+        cy = e.clientY;
+        if (!frame) frame = requestAnimationFrame(paint);
+      };
+      const leave = () => {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        el.classList.remove('pf-spot');
+      };
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerleave', leave);
+      destroyRef.onDestroy(() => {
+        cancelAnimationFrame(frame);
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerleave', leave);
+      });
+    });
+  }
+}
+
 /** Button drifts slightly toward the cursor when it is near (Prestige theme). */
 @Directive({ selector: '[prestigeMagnetic]', standalone: true })
 export class PrestigeMagneticDirective {

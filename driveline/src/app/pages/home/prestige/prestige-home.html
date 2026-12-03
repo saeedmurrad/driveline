@@ -1,5 +1,5 @@
 <!-- ================= 1. HERO: headline + photo slider (DriveLine showroom; other dealers: their dearest cars) ================= -->
-<section #hero class="pf-hero" [attr.aria-label]="dealer.isTenant ? dealer.dealerName() : 'DriveLine Car Sales'">
+<section #hero class="pf-hero" prestigeSpotlight [attr.aria-label]="dealer.isTenant ? dealer.dealerName() : 'DriveLine Car Sales'">
   <div class="pf-hero-glow" aria-hidden="true"></div>
   <div class="pf-ghost" aria-hidden="true" [style.font-size.vw]="ghostSizeVw()">{{ ghostWord() }}</div>
 
@@ -87,7 +87,7 @@
 </div>
 
 <!-- ================= 2b. THE DRIVELINE CAR: drives in, parks, drives off as you scroll ================= -->
-<section #road class="pf-road" aria-labelledby="pf-road-title">
+<section #road class="pf-road" prestigeSpotlight aria-labelledby="pf-road-title">
   <div class="pf-wrap pf-road-head">
     <p class="pf-kicker pf-kicker-dark" appReveal>Delivered · Warranted</p>
     <h2 id="pf-road-title" class="pf-h2 pf-h2-dark" appReveal>Your next car, <span class="pf-gold">on its way.</span></h2>
@@ -149,7 +149,7 @@
           <path d="M440 92 C446 84 458 84 462 92 L456 99 L442 99 Z" fill="#1b1c20" />
           <path d="M70 160 L562 160 L558 170 L66 170 Z" fill="#26262b" />
           <path d="M120 151 L522 151" stroke="#b8925a" stroke-width="2.5" stroke-linecap="round" />
-          <text class="pf-car-name" x="282" y="141" text-anchor="middle">@if (dealer.isTenant) { {{ dealer.dealerName() }} } @else { <tspan>Drive</tspan><tspan class="pf-car-name-gold">Line</tspan> }</text>
+          <text class="pf-car-name" x="316" y="141" text-anchor="middle">@if (dealer.isTenant) { {{ dealer.dealerName() }} } @else { <tspan>Drive</tspan><tspan class="pf-car-name-gold">Line</tspan> }</text>
           <path class="pf-car-head-glow" d="M556 108 L587 121" stroke="#ffe7a3" stroke-width="12" stroke-linecap="round" filter="url(#pfCarGlow)" />
           <path d="M556 108 L587 121" stroke="#fff8e6" stroke-width="4" stroke-linecap="round" />
           <path class="pf-car-tail-glow" d="M46 123 L67 116" stroke="#ff3a3a" stroke-width="12" stroke-linecap="round" filter="url(#pfCarGlow)" />
@@ -295,7 +295,7 @@
 </section>
 
 <!-- ================= 7. DARK SPLIT: part exchange ================= -->
-<section class="pf-dark" aria-labelledby="pf-px-title">
+<section class="pf-dark" prestigeSpotlight aria-labelledby="pf-px-title">
   <div class="pf-wrap pf-split">
     <div class="pf-split-img" appReveal data-reveal="left">
       <img src="hero/showroom-06-960.webp" alt="Audi and BMW in the DriveLine showroom" loading="lazy" decoding="async" />
@@ -346,7 +346,7 @@
     <div class="pf-reviews">
       @for (r of reviews(); track r.id) {
         <figure class="pf-review" appReveal data-reveal="right" [style.--d]="$index * 130 + 'ms'">
-          <p class="pf-stars" [attr.aria-label]="r.rating + ' out of 5 stars'">{{ '★★★★★'.slice(0, r.rating) }}</p>
+          <p class="pf-stars" [attr.aria-label]="r.rating + ' out of 5 stars'">@for (n of [1, 2, 3, 4, 5].slice(0, r.rating); track n) {<span [style.--i]="n">★</span>}</p>
           <blockquote>“{{ r.body }}”</blockquote>
           <figcaption><span class="pf-avatar" aria-hidden="true">{{ initials(r.author) }}</span><span><b>{{ r.author }}</b><small>{{ r.source }} review</small></span></figcaption>
         </figure>

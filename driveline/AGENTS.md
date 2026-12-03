@@ -41,6 +41,19 @@ deployed, and the rules the owner (Saeed) expects. Last updated 2026-12-03.
 **Themes** (`ThemeService`, `src/styles.css`). These are three different designs, not just colour sets. **Since 3 Dec 2026 visitors get Prestige only** (the owner's decision): there is no theme menu, only the dark mode switch. Classic and Forecourt stay in the code for later (see "How themes are switched").
 - **Prestige (the default since 2 Dec 2026):** editorial look, cream, charcoal and gold. It has its own home page in `pages/home/prestige/` whose hero is a photo slider in Forecourt's style (photos slide in from the right going forward, from the left going back). On DriveLine's own site it shows the showroom photos (DRIVELINE CAR SALES on the wall), each linking to one service; their number plates show the DriveLine logo instead of a registration (`public/hero/showroom-0N-*.webp`, made by `~/StudioProjects/tools/iopaint/hero_plates.py`). The originals show real registrations, so they were moved out of the website on 3 Dec 2026 to `~/StudioProjects/tools/iopaint/hero-originals/`; only `hero-04` (no plate) is still in `public/hero`. Never put photos with real registrations back on the site. Other dealers' sites show their five dearest cars. Then comes an animated DriveLine car that drives across a night road as you scroll (an inline SVG; `driveCar()` sets CSS variables), sections that slide in (`appReveal` with `data-reveal="left|right|up|zoom"` and a `--d` stagger), and its own fonts (Archivo, Inter, JetBrains Mono). The owner likes lots of animation on Prestige; keep it, but always honour reduced motion. `film-renderer.ts` (the old WebGL film) is no longer used.
   - **Light and dark mode must look clearly different** (the owner, 3 Dec 2026). In light mode the hero, the road band (a daytime road), the page banners and the car-page gallery band are cream/sand; in dark mode they are charcoal. Small accent cards (price panel, finance quote) and the footer stay dark in both. Never add a full-width band that stays dark in light mode; compare light and dark screenshots of every page you change.
+  - **Premium motion on the home page** (the owner asked for "premium style animations" on 3 Dec 2026), in `prestige-home.css` and `prestige-motion.ts`, all off with reduced motion:
+    - a soft light that follows the mouse over the hero, road band and part-exchange band (`prestigeSpotlight`; mouse only);
+    - a gold foil sheen through "honestly priced.";
+    - headings that wipe up, and gold curtains that open on the two big photos, which then drift as you scroll;
+    - the hero glides back and dims as it scrolls away;
+    - a sheen across car and body-type photos on hover;
+    - gold lines on the steps, stars that light one by one, and FAQ answers that rise in.
+
+    Four traps that each left something still or hidden:
+    1. Angular renames a component's `@keyframes`, but in a rule nested inside `@supports`/`@media` it misses `animation:` when it is the rule's first declaration. Put another declaration first.
+    2. `animation-timeline: view()` follows the nearest scroll container, and `overflow: hidden` makes one that never scrolls. Name the timeline (`view-timeline`) on an element whose scroller is the page.
+    3. Never clip shut an element that `appReveal` watches itself. The reveal waits for 6% of it to be on screen, so it never appears.
+    4. Angular adds one attribute per selector part, so `.a .b + .b` outranks `.a .b.c` whatever the order. That is how the second word's 0.3s delay once started the foil early.
 - **Classic:** the original rose/stone look, called "Default" until 2 Dec 2026. Its id is still `default` (saved choices, dealers' Hub settings), and it is the only theme without `html[data-theme]`.
 - **Forecourt:** motorsport look, charcoal and signal red. It has its own home page in `pages/home/forecourt/` with a showcase slider, ticker, finder, timeline and finance tabs, and its own fonts (Barlow Condensed and Barlow).
 
@@ -142,9 +155,11 @@ npm run build:gh-pages && cp dist/driveline/browser/index.csr.html dist/drivelin
 node scripts/serve-dist.mjs                   # serve the build like the live host on :4310
 ```
 
-## 5. Testing before EVERY deploy (the owner insists on this)
+## 5. Testing before deploys
 
-Build, serve on port 4310, then run all of these. Use Chrome **and** WebKit (Safari's engine); desktop Chrome's phone mode misses iPhone problems.
+**Keep the cycle short (the owner, 3 Dec 2026: the full cycle took too long).** Test what the change touches, and what it could break, in Chrome and WebKit, then stop. Something already checked is not checked again unless a change touches it. Run the full list below only for changes that reach every page (global CSS, header, fonts, routing, the service worker).
+
+Build, serve on port 4310, then run the checks that apply. Use Chrome **and** WebKit (Safari's engine); desktop Chrome's phone mode misses iPhone problems.
 
 - **Unit tests:** `npx ng test --watch=false`, and `npm run test:worker` if the worker changed.
 - **Layout:** `node scripts/layout-audit.mjs` in Chrome and with `ENGINE=webkit`, run for each `THEME=` (empty = Prestige, the default; `default` = Classic; `forecourt`). Covers 22 pages and 9 widths from 360 to 2560.
@@ -200,7 +215,7 @@ After pushing, watch the deploy with `gh run watch`, then check the live site (f
   - any secret file
 - **A "theme" or "redesign" means a different design:** its own components, section layouts, image treatment and animations, built with DriveLine's real content. A recolour with new fonts is not a theme. Never invent numbers, reviews or claims.
 - **Design for big screens too, not only phones.** The showroom PCs have 1920px monitors. From 1600px the page fills the width (`BIG SCREENS` in `src/styles.css`; `.pf-wrap` and `.fc-wrap` match it) and text scales up a little: no wide empty margins at the sides. Outlined background words (DRIVELINE) always show whole, never cut off at an edge. Check 1920 and 2560 screenshots of every page you change.
-- **Test everything before saying it is done, and verify on the live site after deploying.** Report test failures honestly.
+- **Test what you changed before saying it is done (how far: section 5), and verify on the live site after deploying.** Report test failures honestly.
 - **Keep load low on the Mac:** at most two test streams at once and no multi-agent swarms. Heavy parallel runs have frozen it before. Shut down any iOS simulator you boot.
 - **Saeed writes in Hindi/Urdu/English.** Reply in plain English with short progress updates during long work; long silence annoys him.
 - **Deposit amounts, refund terms, finance wording, price promises or guarantees** must be approved by the dealer before going live (FCA and consumer-law sensitive).

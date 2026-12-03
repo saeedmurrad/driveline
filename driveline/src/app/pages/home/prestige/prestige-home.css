@@ -559,6 +559,102 @@
 }
 .pf-btn-gold:hover::after { transform: translateX(130%); }
 
+/* ---------------- Premium motion (Saeed, 3 Dec 2026: "premium style animations") ----------------
+   Slow and smooth, like a luxury car brand's site. Only transform, opacity and clip-path, and never
+   on an element that holds a pop-up (a fixed overlay inside a transformed box is cut off). */
+
+/* A soft light follows the mouse over the three stages (prestigeSpotlight sets --mx/--my, .pf-spot) */
+.pf-dark { position: relative; }
+.pf-dark > .pf-wrap { position: relative; z-index: 2; }
+:is(.pf-hero, .pf-road, .pf-dark)::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.9s;
+  background: radial-gradient(36rem circle at var(--mx, 50%) var(--my, 50%), rgb(198 166 116 / 0.17), transparent 62%);
+}
+:is(.pf-hero, .pf-road, .pf-dark).pf-spot::after { opacity: 1; }
+:host-context(html:not(.dark)) :is(.pf-hero, .pf-road, .pf-dark)::after {
+  background: radial-gradient(36rem circle at var(--mx, 50%) var(--my, 50%), rgb(255 244 222 / 0.85), transparent 62%);
+}
+
+/* Gold foil: a slow sheen runs through "honestly priced." every few seconds. The selector must outrank
+   `.pf-title .pf-w + .pf-w` (the second word's 0.3s delay), or that single delay starts the foil too. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  @media (forced-colors: none) {
+    .pf-title .pf-w + .pf-w.pf-gold {
+      background: linear-gradient(105deg, currentColor 42%, var(--pf-foil, #f6e3ba) 50%, currentColor 58%) 100% 0 / 300% 100% no-repeat;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      animation: pf-word-in 1.5s var(--pf-ease) 0.3s both, pf-foil 7s ease-in-out 2.4s infinite;
+    }
+  }
+}
+:host-context(html:not(.dark)) .pf-title .pf-w.pf-gold { --pf-foil: #d4aa63; }
+@keyframes pf-foil { 0%, 50% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+
+/* Headings wipe up into view (the gold underline then draws under the gold words). A heading inside a
+   revealed block stays clipped until the block shows. A heading revealed by itself (appReveal on the
+   h2) must not be clipped beforehand: the reveal waits until 6% of it is on screen, and a heading
+   clipped shut never gets there, so it stayed hidden. It runs a one-off wipe once revealed instead. */
+.reveal-init .pf-h2 { clip-path: inset(0 0 100% 0); transition: clip-path 1.6s var(--pf-ease) calc(var(--d, 0ms) * 1.6 + 0.2s); }
+.reveal-visible .pf-h2 { clip-path: inset(-0.3em -0.6em -0.4em -0.6em); }
+.pf-h2.reveal-init { transition: opacity 1.3s var(--pf-ease), transform 1.5s var(--pf-ease); }
+.pf-h2.reveal-init.reveal-visible { animation: pf-wipe 1.6s var(--pf-ease) 0.2s backwards; }
+@keyframes pf-wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(-0.3em -0.6em -0.4em -0.6em); } }
+
+/* Photos open behind a gold curtain, then drift slowly as the page scrolls (parallax) */
+.pf-feature-img { position: relative; }
+:is(.pf-feature-img, .pf-split-img)::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: var(--pf-gold);
+  transform: scaleX(0); transform-origin: right;
+}
+:is(.pf-feature-img, .pf-split-img).reveal-init::after { transform: scaleX(1); transition: transform 1.4s var(--pf-ease) 0.35s; }
+:is(.pf-feature-img, .pf-split-img).reveal-visible::after { transform: scaleX(0); }
+/* Scroll-linked, so the 1ms does not count. Two traps, both of which left these standing still:
+   1. In a rule nested inside @supports/@media, Angular only renames the keyframes when `animation:` is
+      not the rule's first declaration, hence the harmless transform-origin first.
+   2. view() follows the nearest scroll container, and overflow: hidden turns the photo frames and the
+      hero into scroll containers that never scroll. So the timelines are named on the frame and on the
+      hero instead: their own scroller is the page. (Nothing inside the hero opens a fixed pop-up.) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.pf-feature-img, .pf-split-img) { view-timeline: --pf-frame; }
+    :is(.pf-feature-img, .pf-split-img) img { transform-origin: center; animation: pf-parallax 1ms linear both; animation-timeline: --pf-frame; }
+    /* The hero glides back and dims a little as it scrolls away. The dimming is on the whole hero, not
+       the content: fading only the content let the big DRIVELINE lettering show through the photo. */
+    .pf-hero { view-timeline: --pf-hero; animation: pf-hero-dim 1ms linear both; animation-timeline: --pf-hero; animation-range: exit; }
+    .pf-hero-grid { transform-origin: center; animation: pf-hero-out 1ms linear both; animation-timeline: --pf-hero; animation-range: exit; }
+  }
+}
+@keyframes pf-parallax { from { transform: translateY(-5%) scale(1.12); } to { transform: translateY(5%) scale(1.12); } }
+@keyframes pf-hero-out { to { transform: translateY(12%); } }
+@keyframes pf-hero-dim { to { opacity: 0.45; } }
+
+/* Showroom light: a sheen sweeps across a car photo when the mouse comes onto the card */
+@media (hover: hover) {
+  .pf-card-img::after, .pf-type::before {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; transform: translateX(-110%);
+    background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.32) 50%, transparent 62%);
+  }
+  /* Plain ease, not --pf-ease: that curve front-loads the move, and the sheen flicked across in 0.2 s */
+  .pf-card:hover .pf-card-img::after, .pf-type:hover::before { transform: translateX(110%); transition: transform 1.2s ease; }
+}
+
+/* Steps: a gold line runs along the top of each card as it arrives */
+.pf-step { position: relative; overflow: hidden; }
+.pf-step::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--pf-gold); transform: scaleX(0); transform-origin: left; }
+.pf-step.reveal-visible::before { transform: scaleX(1); transition: transform 1.8s var(--pf-ease) calc(var(--d, 0ms) * 1.6 + 0.45s); }
+
+/* Reviews: the stars light up one after another */
+.pf-stars span { display: inline-block; }
+.pf-review.reveal-init .pf-stars span { opacity: 0.15; transform: scale(0.4) rotate(-40deg); }
+.pf-review.reveal-visible .pf-stars span {
+  opacity: 1; transform: none;
+  transition: opacity 0.5s ease calc(var(--d, 0ms) * 1.6 + 0.5s + var(--i) * 0.12s), transform 0.8s var(--pf-ease) calc(var(--d, 0ms) * 1.6 + 0.5s + var(--i) * 0.12s);
+}
+
+/* FAQ: the answer slides in and the + turns into − */
+.pf-faq-a:not([hidden]) p { animation: pf-rise 0.7s var(--pf-ease) both; }
+.pf-faq-item i { transition: transform 0.5s var(--pf-ease), background-color 0.3s, border-color 0.3s, color 0.3s; }
+.pf-faq-item.open i { transform: rotate(180deg); }
+
 /* Less motion: nothing slides, the slider stays on a car until the visitor moves it, the car is parked */
 @media (prefers-reduced-motion: reduce) {
   .pf-hero-glow, .pf-ghost, .pf-pill i, .pf-hero-copy > *, .pf-title .pf-w, .pf-hero .pf-show, .pf-search-wrap,
@@ -569,4 +665,11 @@
   .pf-feature-img.reveal-init img, .pf-split-img.reveal-init img, .pf-types.reveal-init .pf-type img { transform: none; transition: none; }
   .pf-h2 .pf-gold { transition: none; }
   .pf-btn-gold::after { display: none; }
+  .pf-title .pf-w.pf-gold, .pf-hero-grid, :is(.pf-feature-img, .pf-split-img) img, .pf-faq-a:not([hidden]) p,
+  .pf-h2.reveal-init.reveal-visible { animation: none !important; }
+  .reveal-init .pf-h2, .pf-h2.reveal-init { clip-path: none; transition: none !important; }
+  :is(.pf-feature-img, .pf-split-img)::after, .pf-card-img::after, .pf-type::before { display: none; }
+  .pf-step::before { transform: none !important; transition: none !important; }
+  .pf-review .pf-stars span { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .pf-faq-item i { transition: none; }
 }

@@ -25,7 +25,7 @@ import {
 } from '../../../utils/finance-display';
 import { FindMeACarComponent } from '../../../components/shared/find-me-a-car/find-me-a-car';
 import { RevealOnScrollDirective } from '../../../directives/reveal-on-scroll.directive';
-import { PrestigeTiltDirective, PrestigeMagneticDirective } from './prestige-motion';
+import { PrestigeTiltDirective, PrestigeMagneticDirective, PrestigeSpotlightDirective } from './prestige-motion';
 import { VehicleCheckBandComponent } from '../../../components/shared/vehicle-check-band/vehicle-check-band';
 
 type Chip = { id: string; label: string; test: (v: Vehicle) => boolean };
@@ -105,7 +105,7 @@ const CAR_VIEW_W = 640;
  */
 @Component({
   selector: 'app-prestige-home',
-  imports: [RouterLink, FormsModule, ThumbPipe, FindMeACarComponent, RevealOnScrollDirective, PrestigeTiltDirective, PrestigeMagneticDirective, VehicleCheckBandComponent],
+  imports: [RouterLink, FormsModule, ThumbPipe, FindMeACarComponent, RevealOnScrollDirective, PrestigeTiltDirective, PrestigeMagneticDirective, PrestigeSpotlightDirective, VehicleCheckBandComponent],
   templateUrl: './prestige-home.html',
   styleUrl: './prestige-home.css',
 })
