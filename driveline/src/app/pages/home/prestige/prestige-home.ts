@@ -55,9 +55,10 @@ type HeroSlide = {
 /**
  * The hero slider on DriveLine's own site: photos of the DriveLine showroom (DRIVELINE CAR SALES
  * on the wall), each with one thing we offer. Their number plates show the DriveLine logo instead
- * of a registration (made from public/hero/hero-0N.jpeg by ~/StudioProjects/tools/iopaint/
- * hero_plates.py; hero-04 has no plate). The wording is the site's own, from the hero film that
- * was here before 2 Dec 2026. hero-05 is not used: it is a portrait photo and the stage is 4:3.
+ * of a registration (made by ~/StudioProjects/tools/iopaint/hero_plates.py from the original
+ * photos, which show real registrations and so are kept in that folder's hero-originals/, not in
+ * the website; hero-04 has no plate). The wording is the site's own, from the hero film that
+ * was here before 2 Dec 2026. Photo 05 is not used: it is a portrait photo and the stage is 4:3.
  */
 const SHOWROOM: { photo: string; alt: string; kicker: string; title: string; go: string; link: string }[] = [
   { photo: 'showroom-01', alt: 'Grey Audi SUV in the DriveLine showroom', kicker: 'Our stock', title: 'Every car inspected', go: 'Browse our cars', link: '/cars' },
