@@ -17,7 +17,7 @@
       <div class="veh-print-hero flex gap-2 border-x border-b border-gray-200">
         <div class="veh-print-hero-main min-w-0 flex-1 bg-gray-100">
           <img [attr.loading]="printImagesReady() ? 'eager' : 'lazy'"
-            [src]="getPrintMainImage() || 'hero/hero-01.jpeg'"
+            [src]="getPrintMainImage() || 'hero/showroom-01-1600.webp'"
             [alt]="vehicle()!.make + ' ' + vehicle()!.model"
             class="veh-print-hero-img w-full h-full object-cover"
             width="800"
@@ -33,7 +33,7 @@
           </div>
           <div class="veh-print-hero-thumb flex-1 min-h-[72px] bg-gray-100 overflow-hidden">
             <img [attr.loading]="printImagesReady() ? 'eager' : 'lazy'"
-              [src]="getPrintSecondaryImage() || 'hero/hero-01.jpeg'"
+              [src]="getPrintSecondaryImage() || 'hero/showroom-01-1600.webp'"
               [alt]="vehicle()!.make + ' interior'"
               class="w-full h-full object-cover"
               width="400"

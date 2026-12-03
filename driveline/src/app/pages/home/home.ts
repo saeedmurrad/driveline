@@ -106,17 +106,18 @@ export class HomeComponent {
   dealerName = this.dealerContext.dealerName;
 
   /**
-   * Hero backgrounds sourced from user-provided image URLs and stored in `public/hero/*`.
+   * Hero backgrounds: the DriveLine showroom photos in `public/hero/*`, with the DriveLine logo on
+   * the number plates instead of a registration (showroom-0N; hero-04 has no plate).
    */
   readonly heroSlides: readonly { src: string; alt: string }[] = [
-    { src: 'hero/hero-01.jpeg', alt: '' },
-    { src: 'hero/hero-02.jpeg', alt: '' },
-    { src: 'hero/hero-03.jpeg', alt: '' },
-    { src: 'hero/hero-04.jpeg', alt: '' },
-    { src: 'hero/hero-05.jpeg', alt: '' },
-    { src: 'hero/hero-06.jpeg', alt: '' },
-    { src: 'hero/hero-07.jpeg', alt: '' },
-    { src: 'hero/hero-08.jpeg', alt: '' },
+    { src: 'hero/showroom-01-1600.webp', alt: '' },
+    { src: 'hero/showroom-02-1600.webp', alt: '' },
+    { src: 'hero/showroom-03-1600.webp', alt: '' },
+    { src: 'hero/hero-04-1600.webp', alt: '' },
+    { src: 'hero/showroom-05-1600.webp', alt: '' },
+    { src: 'hero/showroom-06-1600.webp', alt: '' },
+    { src: 'hero/showroom-07-1600.webp', alt: '' },
+    { src: 'hero/showroom-08-1600.webp', alt: '' },
   ];
 
   heroActiveIndex = signal(0);
@@ -142,7 +143,7 @@ export class HomeComponent {
   }
 
   heroSrcset(src: string): string {
-    const base = src.replace(/\.jpe?g$/i, '');
+    const base = src.replace(/(-1600)?\.(jpe?g|webp)$/i, '');
     return `${base}-960.webp 960w, ${base}-1600.webp 1402w`;
   }
 

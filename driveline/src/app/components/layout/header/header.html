@@ -56,64 +56,81 @@
 
       <!-- Actions -->
       <div class="flex items-center gap-2 sm:gap-2.5">
-        <!-- Appearance (desktop): theme + dark mode in one menu; phones and tablets have them in the main menu -->
-        <div class="relative hidden nav:block" data-theme-picker>
-          <button
-            type="button"
-            (click)="toggleThemeMenu($event)"
-            class="flex w-10 h-10 rounded-xl items-center justify-center text-stone-500 hover:text-stone-800 hover:bg-stone-100/90 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/90 transition-all duration-200"
-            aria-label="Change website theme"
-            title="Theme and dark mode"
-            aria-haspopup="true"
-            [attr.aria-expanded]="themeMenuOpen()"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
-          </button>
-          @if (themeMenuOpen()) {
-            <div
-              class="absolute right-0 top-12 z-50 w-64 rounded-2xl border border-stone-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-800"
-              role="group"
-              aria-label="Website theme"
-              (click)="$event.stopPropagation()"
+        @if (themeChoice) {
+          <!-- Appearance (desktop): theme + dark mode in one menu; phones and tablets have them in the main menu -->
+          <div class="relative hidden nav:block" data-theme-picker>
+            <button
+              type="button"
+              (click)="toggleThemeMenu($event)"
+              class="flex w-10 h-10 rounded-xl items-center justify-center text-stone-500 hover:text-stone-800 hover:bg-stone-100/90 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/90 transition-all duration-200"
+              aria-label="Change website theme"
+              title="Theme and dark mode"
+              aria-haspopup="true"
+              [attr.aria-expanded]="themeMenuOpen()"
             >
-              <p class="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Theme</p>
-              @for (t of themes; track t.id) {
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+            </button>
+            @if (themeMenuOpen()) {
+              <div
+                class="absolute right-0 top-12 z-50 w-64 rounded-2xl border border-stone-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-800"
+                role="group"
+                aria-label="Website theme"
+                (click)="$event.stopPropagation()"
+              >
+                <p class="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Theme</p>
+                @for (t of themes; track t.id) {
+                  <button
+                    type="button"
+                    (click)="chooseTheme(t.id)"
+                    class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-stone-100 dark:hover:bg-slate-700"
+                    [class.bg-stone-100]="themeService.theme() === t.id"
+                    [class.dark:bg-slate-700]="themeService.theme() === t.id"
+                    [attr.aria-pressed]="themeService.theme() === t.id"
+                  >
+                    <span class="flex -space-x-1">@for (c of t.swatch; track c) {<span class="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" [style.background]="c"></span>}</span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block text-sm font-semibold text-stone-900 dark:text-white">{{ t.label }}</span>
+                      <span class="block text-xs text-stone-500 dark:text-slate-400">{{ t.hint }}</span>
+                    </span>
+                    @if (themeService.theme() === t.id) {
+                      <svg class="h-4 w-4 shrink-0 text-rose-700 dark:text-rose-300" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    }
+                  </button>
+                }
+                <div class="my-1.5 border-t border-stone-200 dark:border-slate-700"></div>
                 <button
                   type="button"
-                  (click)="chooseTheme(t.id)"
+                  role="switch"
+                  (click)="toggleDarkMode()"
+                  [attr.aria-checked]="isDarkMode()"
+                  [attr.aria-label]="isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'"
                   class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-stone-100 dark:hover:bg-slate-700"
-                  [class.bg-stone-100]="themeService.theme() === t.id"
-                  [class.dark:bg-slate-700]="themeService.theme() === t.id"
-                  [attr.aria-pressed]="themeService.theme() === t.id"
                 >
-                  <span class="flex -space-x-1">@for (c of t.swatch; track c) {<span class="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" [style.background]="c"></span>}</span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block text-sm font-semibold text-stone-900 dark:text-white">{{ t.label }}</span>
-                    <span class="block text-xs text-stone-500 dark:text-slate-400">{{ t.hint }}</span>
+                  <svg class="h-5 w-5 shrink-0 text-stone-600 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                  <span class="flex-1 text-sm font-semibold text-stone-900 dark:text-white">Dark mode</span>
+                  <span class="relative h-6 w-11 shrink-0 rounded-full transition-colors" [ngClass]="isDarkMode() ? 'bg-rose-600' : 'bg-stone-300 dark:bg-slate-600'" aria-hidden="true">
+                    <span class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform" [class.translate-x-5]="isDarkMode()"></span>
                   </span>
-                  @if (themeService.theme() === t.id) {
-                    <svg class="h-4 w-4 shrink-0 text-rose-700 dark:text-rose-300" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  }
                 </button>
-              }
-              <div class="my-1.5 border-t border-stone-200 dark:border-slate-700"></div>
-              <button
-                type="button"
-                role="switch"
-                (click)="toggleDarkMode()"
-                [attr.aria-checked]="isDarkMode()"
-                [attr.aria-label]="isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'"
-                class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-stone-100 dark:hover:bg-slate-700"
-              >
-                <svg class="h-5 w-5 shrink-0 text-stone-600 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-                <span class="flex-1 text-sm font-semibold text-stone-900 dark:text-white">Dark mode</span>
-                <span class="relative h-6 w-11 shrink-0 rounded-full transition-colors" [ngClass]="isDarkMode() ? 'bg-rose-600' : 'bg-stone-300 dark:bg-slate-600'" aria-hidden="true">
-                  <span class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform" [class.translate-x-5]="isDarkMode()"></span>
-                </span>
-              </button>
-            </div>
-          }
-        </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <!-- Dark mode (desktop) while the site has one theme; phones and tablets have it in the main menu -->
+          <button
+            type="button"
+            (click)="toggleDarkMode()"
+            class="hidden nav:flex w-10 h-10 rounded-xl items-center justify-center text-stone-500 hover:text-stone-800 hover:bg-stone-100/90 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/90 transition-all duration-200"
+            [attr.aria-label]="isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'"
+            [attr.title]="isDarkMode() ? 'Light mode' : 'Dark mode'"
+          >
+            @if (isDarkMode()) {
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            } @else {
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            }
+          </button>
+        }
 
         <a
           routerLink="/saved"
@@ -212,23 +229,25 @@
             }
           </a>
         </div>
-        <div class="mt-4" role="group" aria-label="Website theme">
-          <p class="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Theme</p>
-          <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            @for (t of themes; track t.id) {
-              <button
-                type="button"
-                (click)="themeService.set(t.id)"
-                class="flex min-h-12 items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors"
-                [ngClass]="themeService.theme() === t.id ? 'border-rose-600 bg-rose-50 dark:border-rose-400 dark:bg-slate-800' : 'border-stone-200 bg-white dark:border-slate-600 dark:bg-slate-900'"
-                [attr.aria-pressed]="themeService.theme() === t.id"
-              >
-                <span class="flex -space-x-1">@for (c of t.swatch; track c) {<span class="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" [style.background]="c"></span>}</span>
-                <span class="text-sm font-semibold text-stone-900 dark:text-white">{{ t.label }}</span>
-              </button>
-            }
+        @if (themeChoice) {
+          <div class="mt-4" role="group" aria-label="Website theme">
+            <p class="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Theme</p>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              @for (t of themes; track t.id) {
+                <button
+                  type="button"
+                  (click)="themeService.set(t.id)"
+                  class="flex min-h-12 items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors"
+                  [ngClass]="themeService.theme() === t.id ? 'border-rose-600 bg-rose-50 dark:border-rose-400 dark:bg-slate-800' : 'border-stone-200 bg-white dark:border-slate-600 dark:bg-slate-900'"
+                  [attr.aria-pressed]="themeService.theme() === t.id"
+                >
+                  <span class="flex -space-x-1">@for (c of t.swatch; track c) {<span class="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" [style.background]="c"></span>}</span>
+                  <span class="text-sm font-semibold text-stone-900 dark:text-white">{{ t.label }}</span>
+                </button>
+              }
+            </div>
           </div>
-        </div>
+        }
         <app-install-app variant="menu" class="mt-4" />
         <div class="mt-4 flex flex-col sm:flex-row gap-2">
           <a

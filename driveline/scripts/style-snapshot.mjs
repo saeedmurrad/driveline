@@ -46,7 +46,7 @@ for (const width of [390, 1440]) {
       try {
         localStorage.setItem('cookieConsent', 'accepted');
         localStorage.setItem('darkMode', d ? 'true' : 'false');
-        if (t) localStorage.setItem('dlTheme', t);
+        if (t) { localStorage.setItem('dlTheme', t); localStorage.setItem('dlThemePreview', t); }
       } catch {}
     }, [dark, THEME]);
     const page = await context.newPage();

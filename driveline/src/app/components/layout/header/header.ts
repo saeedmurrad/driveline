@@ -12,7 +12,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { DealerContextService } from '../../../services/dealer-context.service';
 import { GarageService } from '../../../services/garage.service';
-import { SITE_THEMES, SiteTheme, ThemeService } from '../../../services/theme.service';
+import { SITE_THEMES, SiteTheme, THEME_CHOICE, ThemeService } from '../../../services/theme.service';
 import { InstallAppComponent } from '../../shared/install-app/install-app';
 
 @Component({
@@ -29,6 +29,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   protected readonly garage = inject(GarageService);
   protected readonly themeService = inject(ThemeService);
   protected readonly themes = SITE_THEMES;
+  /** False while the site is Prestige only: no theme menu, just the dark mode switch. */
+  protected readonly themeChoice = THEME_CHOICE;
   /** Desktop theme picker popover */
   themeMenuOpen = signal(false);
 

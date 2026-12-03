@@ -24,7 +24,7 @@ page.on('request', (r) => { if (/\/push\/lead|firestore\.googleapis\.com/.test(r
 try {
   for (const theme of ['', 'prestige', 'forecourt']) {
     await page.goto(`${BASE}/vehicle/${CAR}`, { waitUntil: 'networkidle' });
-    await page.evaluate((t) => (t ? localStorage.setItem('dlTheme', t) : localStorage.removeItem('dlTheme')), theme);
+    await page.evaluate((t) => (t ? (localStorage.setItem('dlTheme', t), localStorage.setItem('dlThemePreview', t)) : (localStorage.removeItem('dlTheme'), localStorage.removeItem('dlThemePreview'))), theme);
     await page.reload({ waitUntil: 'networkidle' });
     const btn = page.locator('[data-alert="price"] button');
     await btn.waitFor({ timeout: 20_000 });

@@ -11,8 +11,18 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
  * The choice is stored in localStorage ('dlTheme') and applied by the inline script in
  * index.html before the first paint (Prestige when nothing is stored), so there is no flash of
  * the other theme.
+ *
+ * Since 3 Dec 2026 visitors cannot choose: the site is Prestige only (Saeed's decision). Classic
+ * and Forecourt stay in the code for later. To offer the choice again, set THEME_CHOICE to true
+ * here and dlChoice to true in index.html. Until then index.html ignores a stored 'dlTheme' and
+ * only reads 'dlThemePreview', which nothing on the site sets: the test scripts use it to check
+ * that the other two themes still work. Other dealers' sites still get the theme chosen in their
+ * Hub (DealerContextService), applied once their settings have loaded.
  */
 export type SiteTheme = 'default' | 'prestige' | 'forecourt';
+
+/** Whether visitors get the theme menu (header). Keep in step with dlChoice in index.html. */
+export const THEME_CHOICE = false;
 
 export const SITE_THEMES: { id: SiteTheme; label: string; hint: string; swatch: string[] }[] = [
   { id: 'prestige', label: 'Prestige', hint: 'Cream, charcoal and gold', swatch: ['#b8925a', '#16161a', '#f6f3ee'] },

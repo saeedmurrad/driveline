@@ -5,12 +5,15 @@
   <script>
     // Site theme (ThemeService): apply before first paint so the page never flashes the other look.
     // Prestige is the default. "default" is the stored id of Classic, the original rose look.
+    // dlChoice false (since 3 Dec 2026): visitors see Prestige only, whatever they chose before;
+    // only the test scripts' preview key shows the other themes. Keep in step with THEME_CHOICE.
     var dlTheme = 'prestige';
+    var dlChoice = false;
     try {
       if (localStorage.getItem('darkMode') === 'true') {
         document.documentElement.classList.add('dark');
       }
-      var dlStored = localStorage.getItem('dlTheme');
+      var dlStored = localStorage.getItem(dlChoice ? 'dlTheme' : 'dlThemePreview');
       if (dlStored === 'default' || dlStored === 'forecourt') dlTheme = dlStored;
     } catch (_) {}
     if (dlTheme !== 'default') {

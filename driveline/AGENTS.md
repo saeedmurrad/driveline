@@ -1,7 +1,7 @@
 # DriveLine Car Sales: project context for coding agents
 
 Read this before changing anything. It records how the site works, how it is tested and
-deployed, and the rules the owner (Saeed) expects. Last updated 2026-11-28.
+deployed, and the rules the owner (Saeed) expects. Last updated 2026-12-03.
 
 ## 1. What this is
 
@@ -9,7 +9,7 @@ deployed, and the rules the owner (Saeed) expects. Last updated 2026-11-28.
 - **Repository:** GitHub `saeedmurrad/driveline`, branch `main`.
   - The git root is `/Users/saeedmurrad/StudioProjects/cursor`.
   - The app lives in **`driveline/`**. Run every npm command from there.
-- **Deploys:** every push to `main` builds the site and deploys it to Firebase Hosting (site `driveline-car-sales`, project `driveline-car-sales`) through `.github/workflows/deploy-website.yml` (at the git root). There is no staging site, so whatever you push is live within about 2 minutes. Hosting settings (cache headers, ignored files) are in `firebase.json` under `hosting`. The site moved from GitHub Pages to Firebase Hosting in December 2026 so the repository could be made private.
+- **Deploys:** every push to `main` builds the site and deploys it to Firebase Hosting (site `driveline-car-sales`, project `driveline-car-sales`) through `.github/workflows/deploy-website.yml` (at the git root). There is no staging site, so whatever you push is live within about 2 minutes. Hosting settings (cache headers, ignored files) are in `firebase.json` under `hosting`. The same build is also deployed to GitHub Pages, because drivelinecarsales.co.uk still points there: its DNS is in the dealer's own Squarespace account. Once the domain is connected to Firebase Hosting, the Pages steps come out of the workflow and the repository is made private.
 - **Stock:** the cars come from the dealer's adverts on fengatecarsales.co.uk (stock API). They are fetched by script and baked into `src/app/data/vehicles.data.ts`.
 - **Folders that are not the app** (ignore them):
   - `../divinebytes/` (another project)
@@ -38,15 +38,18 @@ deployed, and the rules the owner (Saeed) expects. Last updated 2026-11-28.
 
 **Pages** (`src/app/pages/`): home, cars and vans list, car page (`vehicle/:id`), finance, warranty, sell your car, part exchange, MOT check (`mot-check`), reviews, contact, FAQ, delivery, saved, compare, make pages (`used-cars/:make`), legal pages, and the staff hub (`/hub`).
 
-**Themes** (`ThemeService`, `src/styles.css`). These are three different designs, not just colour sets:
-- **Prestige (the default since 2 Dec 2026):** editorial look, cream, charcoal and gold. It has its own home page in `pages/home/prestige/` whose hero is Forecourt's car slider in Prestige's look (cars slide in from the right going forward, from the left going back; the owner asked for this instead of the old scroll film on 2 Dec 2026), then an animated DriveLine car that drives across a night road as you scroll (an inline SVG; `driveCar()` sets CSS variables), sections that slide in (`appReveal` with `data-reveal="left|right|up|zoom"` and a `--d` stagger), and its own fonts (Archivo, Inter, JetBrains Mono). The owner likes lots of animation on Prestige; keep it, but always honour reduced motion. `film-renderer.ts` (the old WebGL film) is no longer used.
+**Themes** (`ThemeService`, `src/styles.css`). These are three different designs, not just colour sets. **Since 3 Dec 2026 visitors get Prestige only** (the owner's decision): there is no theme menu, only the dark mode switch. Classic and Forecourt stay in the code for later (see "How themes are switched").
+- **Prestige (the default since 2 Dec 2026):** editorial look, cream, charcoal and gold. It has its own home page in `pages/home/prestige/` whose hero is a photo slider in Forecourt's style (photos slide in from the right going forward, from the left going back). On DriveLine's own site it shows the showroom photos (DRIVELINE CAR SALES on the wall), each linking to one service; their number plates show the DriveLine logo instead of a registration (`public/hero/showroom-0N-*.webp`, made by `~/StudioProjects/tools/iopaint/hero_plates.py`; the `hero-0N` originals have real plates, so do not use them). Other dealers' sites show their five dearest cars. Then comes an animated DriveLine car that drives across a night road as you scroll (an inline SVG; `driveCar()` sets CSS variables), sections that slide in (`appReveal` with `data-reveal="left|right|up|zoom"` and a `--d` stagger), and its own fonts (Archivo, Inter, JetBrains Mono). The owner likes lots of animation on Prestige; keep it, but always honour reduced motion. `film-renderer.ts` (the old WebGL film) is no longer used.
+  - **Light and dark mode must look clearly different** (the owner, 3 Dec 2026). In light mode the hero, the road band (a daytime road), the page banners and the car-page gallery band are cream/sand; in dark mode they are charcoal. Small accent cards (price panel, finance quote) and the footer stay dark in both. Never add a full-width band that stays dark in light mode; compare light and dark screenshots of every page you change.
 - **Classic:** the original rose/stone look, called "Default" until 2 Dec 2026. Its id is still `default` (saved choices, dealers' Hub settings), and it is the only theme without `html[data-theme]`.
 - **Forecourt:** motorsport look, charcoal and signal red. It has its own home page in `pages/home/forecourt/` with a showcase slider, ticker, finder, timeline and finance tabs, and its own fonts (Barlow Condensed and Barlow).
 
 How themes are switched:
 - `html[data-theme]` holds the theme, and the choice is saved under the `dlTheme` localStorage key.
 - An inline script in `index.html` applies it before the first paint: Prestige when nothing is saved.
-- The prerendered HTML is the Classic markup (it is what search engines read); Prestige and Forecourt visitors see a dark placeholder on the home page until their own home page loads.
+- **The lock:** `THEME_CHOICE` in `theme.service.ts` and `dlChoice` in `index.html` are both `false`. While they are, the header shows no theme menu and `index.html` ignores a saved `dlTheme` (visitors who chose Classic or Forecourt before now get Prestige). It reads only `dlThemePreview`, which nothing on the site sets: the test scripts set it (with `dlTheme`) to check that Classic and Forecourt still work. To offer the choice again, set both flags to `true`.
+- Other dealers' sites still get the theme chosen in their Hub (`DealerContextService`), applied once their settings have loaded.
+- The prerendered HTML is the Classic markup (it is what search engines read); Prestige and Forecourt visitors see a placeholder on the home page (cream in light mode, charcoal in dark mode) until their own home page loads.
 - `data-theme-only="…"` and `data-theme-hide="…"` take space-separated theme lists.
 - **Classic must not change** unless the task is explicitly about Classic.
 
@@ -147,7 +150,7 @@ Build, serve on port 4310, then run all of these. Use Chrome **and** WebKit (Saf
 - **Layout:** `node scripts/layout-audit.mjs` in Chrome and with `ENGINE=webkit`, run for each `THEME=` (empty = Prestige, the default; `default` = Classic; `forecourt`). Covers 22 pages and 9 widths from 360 to 2560.
 - **Accessibility:** `node scripts/a11y-check.mjs` for each `THEME=` (empty, `default`, `forecourt`). It must report 0 issues.
 - **Pop-ups and forms:** `node scripts/interaction-audit.mjs` for each `SITE_THEME=` (empty, `default`, `forecourt`). Include short screens with `WIDTHS=360x560,844x390`, because the phone menu must scroll inside itself. **Any global CSS change needs this audit too.**
-- **End to end:** `scripts/e2e-site-check.mjs` (about 140 checks), run against the Firebase emulators so no test enquiry reaches the live database. Most checks run in Classic (stored before each page loads); the home page, the theme switch and the Prestige home page with its slider are checked as a first visit (Prestige):
+- **End to end:** `scripts/e2e-site-check.mjs` (about 140 checks), run against the Firebase emulators so no test enquiry reaches the live database. Most checks run in Classic (stored before each page loads, under both `dlTheme` and `dlThemePreview`); the home page, the Prestige-only lock and the Prestige home page with its slider are checked as a first visit (Prestige):
   ```bash
   export JAVA_HOME=/opt/homebrew/opt/openjdk@21 PATH="/opt/homebrew/opt/openjdk@21/bin:$PATH"
   npx firebase emulators:exec --config firebase.alt-ports.json --only auth,firestore --project driveline-car-sales \
@@ -163,7 +166,7 @@ Build, serve on port 4310, then run all of these. Use Chrome **and** WebKit (Saf
   3. Serve the build on 4311 and `scripts/mock-vehicle-apis.mjs` on 4320.
   4. Run `scripts/e2e-vehicle-check.mjs` with `BASE_URL=http://127.0.0.1:4311`.
 
-  Without this, audits on the normal build report "scope not found: app-vehicle-check-band"; that report is expected.
+  Without this, audits on the normal build report "scope not found: app-vehicle-check-band"; that report is expected. While visitors get Prestige only, the pop-up audit also reports "scope not found: [aria-label="Website theme"]" (the phone menu has no theme buttons); that is expected too.
 
 After pushing, watch the deploy with `gh run watch`, then check the live site (for example `BASE_URL=https://drivelinecarsales.co.uk` with the layout audit or the budget and alerts checks).
 

@@ -30,6 +30,61 @@ import { VehicleCheckBandComponent } from '../../../components/shared/vehicle-ch
 
 type Chip = { id: string; label: string; test: (v: Vehicle) => boolean };
 
+/** One picture in the hero slider: a showroom photo with something we offer, or a car from stock. */
+type HeroSlide = {
+  id: string;
+  link: string;
+  src: string;
+  /** Showroom photos: the sizes of the photo (all webp). */
+  srcset: string | null;
+  /** Stock photos: the webp versions next to the original JPEG. */
+  webp: string | null;
+  width: number;
+  height: number;
+  alt: string;
+  kicker: string;
+  title: string;
+  /** Stock cars: price and monthly payment. Showroom photos: where the photo leads (\`go\`). */
+  price: number | null;
+  monthly: number | null;
+  go: string | null;
+  /** For the slider lines: "Show …" */
+  name: string;
+};
+
+/**
+ * The hero slider on DriveLine's own site: photos of the DriveLine showroom (DRIVELINE CAR SALES
+ * on the wall), each with one thing we offer. Their number plates show the DriveLine logo instead
+ * of a registration (made from public/hero/hero-0N.jpeg by ~/StudioProjects/tools/iopaint/
+ * hero_plates.py; hero-04 has no plate). The wording is the site's own, from the hero film that
+ * was here before 2 Dec 2026. hero-05 is not used: it is a portrait photo and the stage is 4:3.
+ */
+const SHOWROOM: { photo: string; alt: string; kicker: string; title: string; go: string; link: string }[] = [
+  { photo: 'showroom-01', alt: 'Grey Audi SUV in the DriveLine showroom', kicker: 'Our stock', title: 'Every car inspected', go: 'Browse our cars', link: '/cars' },
+  { photo: 'showroom-02', alt: 'BMW X7 in the DriveLine showroom', kicker: 'Finance', title: 'Drive now. Pay monthly.', go: 'Explore finance', link: '/finance' },
+  { photo: 'showroom-03', alt: 'Toyota Land Cruiser in the DriveLine showroom', kicker: 'Part exchange', title: 'Your old car, our best price.', go: 'Get a valuation', link: '/part-exchange' },
+  { photo: 'hero-04', alt: 'Range Rover in the DriveLine showroom', kicker: 'Warranty', title: 'Our own in-house warranty', go: 'About the warranty', link: '/warranty' },
+  { photo: 'showroom-06', alt: 'Audi and BMW in the DriveLine showroom', kicker: 'Delivery', title: 'Delivered across the UK', go: 'Delivery & collection', link: '/delivery' },
+  { photo: 'showroom-07', alt: 'Audi and BMW from behind in the DriveLine showroom', kicker: 'Sell your car', title: 'We buy cars too', go: 'Value my car', link: '/sell-your-car' },
+  { photo: 'showroom-08', alt: 'BMW saloon in the DriveLine showroom', kicker: 'Visit us', title: 'Come and see us', go: 'Find us', link: '/contact' },
+];
+const SHOWROOM_SLIDES: HeroSlide[] = SHOWROOM.map((s) => ({
+  id: s.photo,
+  link: s.link,
+  src: `hero/${s.photo}-1600.webp`,
+  srcset: `hero/${s.photo}-960.webp 960w, hero/${s.photo}-1600.webp 1402w`,
+  webp: null,
+  width: 1402,
+  height: 1122,
+  alt: s.alt,
+  kicker: s.kicker,
+  title: s.title,
+  price: null,
+  monthly: null,
+  go: s.go,
+  name: s.kicker,
+}));
+
 /** Hero car slider: time on each car (slower than Forecourt's 6.5 s, at the owner's request). Keep in step with .pf-fill.run in the CSS. */
 const SLIDE_MS = 9000;
 /** How long the hero numbers take to count up. */
@@ -41,7 +96,8 @@ const CAR_WHEEL_R = 38;
 const CAR_VIEW_W = 640;
 
 /**
- * Home page for the Prestige theme: a hero with Forecourt's car slider in Prestige's look, the
+ * Home page for the Prestige theme: a hero with a photo slider in Prestige's look (the DriveLine
+ * showroom; other dealers' sites show their dearest cars), the
  * DriveLine car that drives across a night road as you scroll, a filterable stock grid with a
  * sticky finance panel, and editorial sections that slide in. Loaded only when Prestige is active
  * (@defer in home.html), so Classic visitors never download it.
@@ -97,23 +153,44 @@ export class PrestigeHomeComponent {
     this.router.navigate(['/cars'], { queryParams: qp });
   }
 
-  // ---------------- Hero car slider (Forecourt's showcase, in Prestige's look) ----------------
-  /** The five dearest cars with photos (not vans), shown one after another, as on the Forecourt home page. */
-  readonly showcase = computed(() =>
+  // ---------------- Hero slider (Forecourt's showcase mechanism, in Prestige's look) ----------------
+  /** Other dealers' sites (no DriveLine showroom): their five dearest cars with photos (not vans). */
+  private readonly showcaseCars = computed(() =>
     this.stock()
       .filter((v) => v.category !== 'van' && v.images?.length && !v.photosPending)
       .sort((a, b) => b.price - a.price)
       .slice(0, 5),
   );
+  /** DriveLine: the showroom photos (until 3 Dec 2026 it showed the five dearest cars, as other dealers' sites still do). */
+  readonly slides = computed<HeroSlide[]>(() =>
+    this.dealer.isTenant
+      ? this.showcaseCars().map((v) => ({
+          id: v.id,
+          link: '/vehicle/' + v.id,
+          src: v.images[0],
+          srcset: null,
+          webp: webpSrcset(v.images?.[0], !!v.mainHiRes),
+          width: 800,
+          height: 600,
+          alt: `${v.year} ${v.make} ${v.model}`,
+          kicker: `${v.year} · ${v.category === 'van' ? 'Van' : v.bodyType} · ${v.mileage.toLocaleString('en-GB')} miles`,
+          title: `${v.make} ${v.model}`,
+          price: v.price,
+          monthly: monthlyPaymentForVehicle(v) ?? null,
+          go: null,
+          name: `${v.make} ${v.model}`,
+        }))
+      : SHOWROOM_SLIDES,
+  );
   readonly slide = signal(0);
-  /** 1: the next car slides in from the right; -1: the previous car slides in from the left. */
+  /** 1: the next photo slides in from the right; -1: the previous one slides in from the left. */
   readonly slideDir = signal<1 | -1>(1);
-  /** The car sliding out while the new one slides in (-1 before the first change). */
+  /** The photo sliding out while the new one slides in (-1 before the first change). */
   readonly lastSlide = signal(-1);
   readonly showPaused = signal(false);
   private readonly showInView = signal(false);
   private readonly reduceMotion = signal(false);
-  /** True while the slider moves by itself; it drives the progress line under the current car. */
+  /** True while the slider moves by itself; it drives the progress line under the current photo. */
   readonly showRunning = computed(() => !this.showPaused() && this.showInView() && !this.reduceMotion());
   /** The outlined word behind the hero: DRIVELINE, or the dealer's name on other dealers' sites. */
   readonly ghostWord = computed(() => (this.dealer.isTenant ? this.dealer.dealerName() : 'DRIVELINE').toUpperCase());
@@ -124,15 +201,9 @@ export class PrestigeHomeComponent {
   private readonly showEl = viewChild<ElementRef<HTMLElement>>('show');
   private showTimer: ReturnType<typeof setTimeout> | null = null;
 
-  slideSrcset(v: Vehicle): string | null {
-    return webpSrcset(v.images?.[0], !!v.mainHiRes);
-  }
-  slideMonthly(v: Vehicle): number | null {
-    return monthlyPaymentForVehicle(v) ?? null;
-  }
-  /** Shows car i. Going forward (arrow, dot further on, or the timer) slides in from the right. */
+  /** Shows photo i. Going forward (arrow, dot further on, or the timer) slides in from the right. */
   goSlide(i: number): void {
-    const n = this.showcase().length;
+    const n = this.slides().length;
     if (!n) return;
     const current = this.slide();
     const next = ((i % n) + n) % n;
@@ -301,7 +372,7 @@ export class PrestigeHomeComponent {
 
   constructor() {
     // Hero slider: it only moves while it is on screen (otherwise visitors scrolling back up
-    // would arrive half-way through the cars).
+    // would arrive half-way through the photos).
     let showObserver: IntersectionObserver | null = null;
     effect(() => {
       const el = this.showEl()?.nativeElement;

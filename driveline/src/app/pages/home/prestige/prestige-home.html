@@ -1,4 +1,4 @@
-<!-- ================= 1. HERO: headline + car slider (Forecourt's showcase slider, in Prestige's look) ================= -->
+<!-- ================= 1. HERO: headline + photo slider (DriveLine showroom; other dealers: their dearest cars) ================= -->
 <section #hero class="pf-hero" [attr.aria-label]="dealer.isTenant ? dealer.dealerName() : 'DriveLine Car Sales'">
   <div class="pf-hero-glow" aria-hidden="true"></div>
   <div class="pf-ghost" aria-hidden="true" [style.font-size.vw]="ghostSizeVw()">{{ ghostWord() }}</div>
@@ -26,39 +26,45 @@
       </dl>
     </div>
 
-    @if (showcase().length) {
-      <div #show class="pf-show" [attr.data-dir]="slideDir()" (mouseenter)="pauseShow(true)" (mouseleave)="pauseShow(false)" (focusin)="pauseShow(true)" (focusout)="pauseShow(false)" aria-roledescription="carousel" aria-label="Featured cars">
+    @if (slides().length) {
+      <div #show class="pf-show" [attr.data-dir]="slideDir()" (mouseenter)="pauseShow(true)" (mouseleave)="pauseShow(false)" (focusin)="pauseShow(true)" (focusout)="pauseShow(false)" aria-roledescription="carousel" [attr.aria-label]="dealer.isTenant ? 'Featured cars' : 'Our showroom'">
         <div class="pf-show-stage">
-          @for (v of showcase(); track v.id; let i = $index) {
+          @for (s of slides(); track s.id; let i = $index) {
             <!-- No aria-label: the link is named by its photo and caption, so its visible text is part of its name (as on Forecourt) -->
-            <a [routerLink]="['/vehicle', v.id]" class="pf-slide" [class.on]="slide() === i" [class.out]="lastSlide() === i && slide() !== i" [attr.aria-hidden]="slide() !== i" [attr.tabindex]="slide() === i ? null : -1" aria-roledescription="slide">
+            <a [routerLink]="s.link" class="pf-slide" [class.on]="slide() === i" [class.out]="lastSlide() === i && slide() !== i" [attr.aria-hidden]="slide() !== i" [attr.tabindex]="slide() === i ? null : -1" aria-roledescription="slide">
               <picture>
-                @if (slideSrcset(v); as ss) { <source type="image/webp" [attr.srcset]="ss" [attr.sizes]="showSizes" /> }
-                <img [src]="v.images[0]" [alt]="v.year + ' ' + v.make + ' ' + v.model" [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="i === 0 ? 'high' : null" decoding="async" width="800" height="600" />
+                @if (s.webp) { <source type="image/webp" [attr.srcset]="s.webp" [attr.sizes]="showSizes" /> }
+                <img [src]="s.src" [attr.srcset]="s.srcset" [attr.sizes]="s.srcset ? showSizes : null" [alt]="s.alt" [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="i === 0 ? 'high' : null" decoding="async" [attr.width]="s.width" [attr.height]="s.height" />
               </picture>
               <span class="pf-slide-cap">
-                <span class="pf-slide-kicker">{{ v.year }} · {{ v.category === 'van' ? 'Van' : v.bodyType }} · {{ v.mileage.toLocaleString('en-GB') }} miles</span>
-                <span class="pf-slide-title">{{ v.make }} {{ v.model }}</span>
-                <span class="pf-slide-price">{{ formatPrice(v.price) }}@if (slideMonthly(v); as m) {<small>or {{ formatPrice(m) }}/mo*</small>}</span>
+                <span class="pf-slide-kicker">{{ s.kicker }}</span>
+                <span class="pf-slide-title">{{ s.title }}</span>
+                @if (s.price !== null) {
+                  <span class="pf-slide-price">{{ formatPrice(s.price) }}@if (s.monthly; as m) {<small>or {{ formatPrice(m) }}/mo*</small>}</span>
+                } @else {
+                  <span class="pf-slide-price pf-slide-go">{{ s.go }} <i aria-hidden="true">→</i></span>
+                }
               </span>
             </a>
           }
-          <span class="pf-show-count" aria-hidden="true">{{ slide() + 1 < 10 ? '0' : '' }}{{ slide() + 1 }} / {{ showcase().length < 10 ? '0' : '' }}{{ showcase().length }}</span>
+          <span class="pf-show-count" aria-hidden="true">{{ slide() + 1 < 10 ? '0' : '' }}{{ slide() + 1 }} / {{ slides().length < 10 ? '0' : '' }}{{ slides().length }}</span>
         </div>
         <div class="pf-show-bar">
           <div class="pf-show-dots">
-            @for (v of showcase(); track v.id; let i = $index) {
-              <button type="button" [class.on]="slide() === i" (click)="goSlide(i)" [attr.aria-label]="'Show ' + v.make + ' ' + v.model" [attr.aria-current]="slide() === i ? 'true' : null">
+            @for (s of slides(); track s.id; let i = $index) {
+              <button type="button" [class.on]="slide() === i" (click)="goSlide(i)" [attr.aria-label]="'Show ' + s.name" [attr.aria-current]="slide() === i ? 'true' : null">
                 @if (slide() === i) { <span class="pf-fill" [class.run]="showRunning()"></span> }
               </button>
             }
           </div>
           <div class="pf-show-nav">
-            <button type="button" (click)="goSlide(slide() - 1)" aria-label="Previous car">←</button>
-            <button type="button" (click)="goSlide(slide() + 1)" aria-label="Next car">→</button>
+            <button type="button" (click)="goSlide(slide() - 1)" aria-label="Previous photo">←</button>
+            <button type="button" (click)="goSlide(slide() + 1)" aria-label="Next photo">→</button>
           </div>
         </div>
-        <p class="pf-show-fine">*{{ financeNote }}</p>
+        @if (dealer.isTenant) {
+          <p class="pf-show-fine">*{{ financeNote }}</p>
+        }
       </div>
     }
   </div>
@@ -251,7 +257,7 @@
 <!-- ================= 5. FEATURES: photo + four rows ================= -->
 <section class="pf-wrap pf-sec pf-features" aria-label="Why buy from DriveLine">
   <div class="pf-feature-img" appReveal data-reveal="left">
-    <img src="hero/hero-02-960.webp" alt="BMW X7 in the DriveLine showroom" loading="lazy" decoding="async" />
+    <img src="hero/showroom-02-960.webp" alt="BMW X7 in the DriveLine showroom" loading="lazy" decoding="async" />
   </div>
   <div class="pf-rows">
     @for (f of [
@@ -292,7 +298,7 @@
 <section class="pf-dark" aria-labelledby="pf-px-title">
   <div class="pf-wrap pf-split">
     <div class="pf-split-img" appReveal data-reveal="left">
-      <img src="hero/hero-06-960.webp" alt="Audi and BMW in the DriveLine showroom" loading="lazy" decoding="async" />
+      <img src="hero/showroom-06-960.webp" alt="Audi and BMW in the DriveLine showroom" loading="lazy" decoding="async" />
       <p class="pf-price-tag">Fair valuation<small>Takes about two minutes</small></p>
     </div>
     <div appReveal data-reveal="right" style="--d: 120ms">

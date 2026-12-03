@@ -196,7 +196,7 @@ for (const engine of ENGINES) {
           try {
             if (!fresh) localStorage.setItem('cookieConsent', 'accepted');
             localStorage.setItem('darkMode', dark ? 'true' : 'false');
-            if (site) localStorage.setItem('dlTheme', site);
+            if (site) { localStorage.setItem('dlTheme', site); localStorage.setItem('dlThemePreview', site); }
           } catch {}
         }, [!!sc.fresh, theme === 'dark', process.env.SITE_THEME || '']);
         const page = await context.newPage();

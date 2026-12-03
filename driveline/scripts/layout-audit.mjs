@@ -42,7 +42,7 @@ for (const width of WIDTHS) {
     serviceWorkers: 'block', // the saved copy (PWA) has its own test: scripts/pwa-check.mjs
   });
   // No THEME = the default theme (Prestige); THEME=default = Classic, THEME=forecourt = Forecourt
-  await context.addInitScript((t) => { try { localStorage.setItem('cookieConsent', 'accepted'); if (t) localStorage.setItem('dlTheme', t); } catch {} }, process.env.THEME || '');
+  await context.addInitScript((t) => { try { localStorage.setItem('cookieConsent', 'accepted'); if (t) { localStorage.setItem('dlTheme', t); localStorage.setItem('dlThemePreview', t); } } catch {} }, process.env.THEME || '');
   // Pages are checked a few at a time (CONCURRENCY, default 3), each in its own tab.
   const queue = [...PAGES];
   const worker = async () => {

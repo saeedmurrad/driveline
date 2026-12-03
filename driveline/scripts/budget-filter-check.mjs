@@ -8,7 +8,7 @@ for (const [name, launch] of [['chrome', () => chromium.launch({ channel: 'chrom
   for (const theme of ['', 'prestige', 'forecourt']) {
     for (const width of [390, 1366]) {
       const ctx = await browser.newContext({ viewport: { width, height: 860 }, serviceWorkers: 'block' });
-      await ctx.addInitScript((t) => { try { localStorage.setItem('cookieConsent', 'declined'); if (t) localStorage.setItem('dlTheme', t); } catch {} }, theme);
+      await ctx.addInitScript((t) => { try { localStorage.setItem('cookieConsent', 'declined'); if (t) { localStorage.setItem('dlTheme', t); localStorage.setItem('dlThemePreview', t); } } catch {} }, theme);
       const page = await ctx.newPage();
       const tag = `${name} ${theme || 'default'} ${width}`;
       await page.goto(BASE + '/cars', { waitUntil: 'networkidle' });

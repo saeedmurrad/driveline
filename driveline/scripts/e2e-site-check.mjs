@@ -49,7 +49,19 @@ async function siteDefault(on) {
     if (v) sessionStorage.setItem('e2eTheme', 'site-default');
     else sessionStorage.removeItem('e2eTheme');
     localStorage.removeItem('dlTheme');
+    localStorage.removeItem('dlThemePreview');
   }, on);
+}
+/**
+ * Shows a theme in the next pages. Since 3 Dec 2026 visitors get Prestige only and the site reads a
+ * stored theme only from 'dlThemePreview' (which nothing on the site sets); with the theme menu
+ * back on (THEME_CHOICE) it reads 'dlTheme' again. Both are set, so the tests work either way.
+ */
+async function useTheme(t) {
+  await page.evaluate((t) => {
+    localStorage.setItem('dlTheme', t);
+    localStorage.setItem('dlThemePreview', t);
+  }, t);
 }
 async function fillContact(scope, prefix = '') {
   const set = async (name, v) => {
@@ -74,12 +86,16 @@ for (const [std, host] of [['8080', FS], ['9099', AUTH]]) {
   const port = host.split(':')[1];
   if (port && port !== std) await context.route(`http://127.0.0.1:${std}/**`, (r) => r.continue({ url: r.request().url().replace(`127.0.0.1:${std}`, `127.0.0.1:${port}`) }));
 }
-// Prestige has been the default theme since 2 Dec 2026. Most checks below were written for Classic
-// (the original rose look, stored as "default"), so they still run in Classic: this stores it
-// whenever no theme is stored. Steps about the real first visit call siteDefault(true) first.
+// Prestige has been the default theme since 2 Dec 2026 (and the only one visitors get since 3 Dec).
+// Most checks below were written for Classic (the original rose look, stored as "default", kept in
+// the code for later), so they still run in Classic: this stores it whenever no theme is stored
+// (see useTheme). Steps about the real first visit call siteDefault(true) first.
 await context.addInitScript(() => {
   try {
-    if (sessionStorage.getItem('e2eTheme') !== 'site-default' && !localStorage.getItem('dlTheme')) localStorage.setItem('dlTheme', 'default');
+    if (sessionStorage.getItem('e2eTheme') !== 'site-default' && !localStorage.getItem('dlThemePreview')) {
+      localStorage.setItem('dlTheme', 'default');
+      localStorage.setItem('dlThemePreview', 'default');
+    }
   } catch {}
 });
 page = await context.newPage();
@@ -259,7 +275,7 @@ await step('vehicle page: photo viewer covers the screen (every theme, phone and
   for (const [label, stored] of [['Prestige', 'prestige'], ['Classic', 'default'], ['Forecourt', 'forecourt']]) {
     for (const [size, vp] of [['phone', { width: 393, height: 852 }], ['computer', { width: 1366, height: 860 }]]) {
       await page.setViewportSize(vp);
-      await page.evaluate((t) => localStorage.setItem('dlTheme', t), stored);
+      await useTheme(stored);
       await go(VEHICLE);
       await page.locator(size === 'phone' ? '.gallery-strip .strip-item' : '.gallery-mosaic .tile-main').first().click();
       await page.waitForTimeout(700);
@@ -282,7 +298,7 @@ await step('vehicle page: photo viewer covers the screen (every theme, phone and
     }
   }
   await page.setViewportSize({ width: 1366, height: 860 });
-  await page.evaluate(() => localStorage.setItem('dlTheme', 'default'));
+  await useTheme('default');
 });
 await step('vehicle page: price, finance, running costs', async () => {
   await go(VEHICLE);
@@ -481,11 +497,17 @@ await step('forms refuse empty submissions', async () => {
 // ---------------- Site chrome ----------------
 await step('dark mode toggle', async () => {
   await go('/');
-  // Dark mode lives in the header's appearance menu (brush icon) with the theme choice
-  await page.getByRole('button', { name: 'Change website theme' }).click();
-  await page.getByRole('switch', { name: /dark mode/i }).click();
+  // One theme for visitors (since 3 Dec 2026): dark mode is its own button in the header. With the
+  // theme menu back on (THEME_CHOICE) it sits in the appearance menu (brush icon) with the themes.
+  const menu = page.getByRole('button', { name: 'Change website theme' });
+  const hasMenu = (await menu.count()) > 0;
+  if (hasMenu) {
+    await menu.click();
+    await page.getByRole('switch', { name: /dark mode/i }).click();
+  } else await page.getByRole('button', { name: 'Switch to dark mode' }).click();
   check('dark mode turns on', await page.evaluate(() => document.documentElement.classList.contains('dark')));
-  await page.getByRole('switch', { name: /light mode/i }).click();
+  if (hasMenu) await page.getByRole('switch', { name: /light mode/i }).click();
+  else await page.getByRole('button', { name: 'Switch to light mode' }).click();
   check('dark mode turns off again', await page.evaluate(() => !document.documentElement.classList.contains('dark')));
   await page.keyboard.press('Escape');
   await page.evaluate(() => localStorage.clear());
@@ -496,21 +518,45 @@ await step('theme switch', async () => {
   const theme = () => page.evaluate(() => document.documentElement.getAttribute('data-theme'));
   check('theme: Prestige on first visit (the default)', (await theme()) === 'prestige');
   check('theme: Prestige fonts load on first visit', await page.evaluate(() => !!document.getElementById('dl-prestige-fonts')));
-  // Classic, the original rose look (stored as "default"), is one click away and stays chosen
-  await page.getByRole('button', { name: 'Change website theme' }).click();
-  await page.locator('[data-theme-picker]').getByRole('button', { name: /Classic/ }).click();
-  check('theme: Classic applies at once', (await theme()) === null && (await page.evaluate(() => localStorage.getItem('dlTheme'))) === 'default');
-  await page.reload({ waitUntil: 'networkidle' });
-  check('theme: Classic kept after reload', (await theme()) === null);
-  await page.getByRole('button', { name: 'Change website theme' }).click();
-  await page.locator('[data-theme-picker]').getByRole('button', { name: /Prestige/ }).click();
-  check('theme: Prestige applies at once', (await theme()) === 'prestige');
+  const choice = (await page.locator('[data-theme-picker]').count()) > 0;
+  if (choice) {
+    // Theme menu on (THEME_CHOICE): Classic, the original rose look (stored as "default"), is one click away and stays chosen
+    await page.getByRole('button', { name: 'Change website theme' }).click();
+    await page.locator('[data-theme-picker]').getByRole('button', { name: /Classic/ }).click();
+    check('theme: Classic applies at once', (await theme()) === null && (await page.evaluate(() => localStorage.getItem('dlTheme'))) === 'default');
+    await page.reload({ waitUntil: 'networkidle' });
+    check('theme: Classic kept after reload', (await theme()) === null);
+    await page.getByRole('button', { name: 'Change website theme' }).click();
+    await page.locator('[data-theme-picker]').getByRole('button', { name: /Prestige/ }).click();
+    check('theme: Prestige applies at once', (await theme()) === 'prestige');
+  } else {
+    // Prestige only (since 3 Dec 2026): no theme menu, and a theme a visitor chose before is ignored
+    check('theme: no theme menu for visitors', (await page.getByRole('button', { name: 'Change website theme' }).count()) === 0);
+    for (const [label, stored] of [['Classic', 'default'], ['Forecourt', 'forecourt']]) {
+      await page.evaluate((t) => localStorage.setItem('dlTheme', t), stored);
+      await page.reload({ waitUntil: 'networkidle' });
+      check(`theme: a ${label} choice saved before still shows Prestige`, (await theme()) === 'prestige');
+    }
+    await page.evaluate(() => localStorage.removeItem('dlTheme'));
+    await page.setViewportSize({ width: 393, height: 852 });
+    await go('/');
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+    await page.waitForTimeout(400);
+    const darkBtn = await page.getByRole('button', { name: /Switch to (dark|light) mode/ }).count();
+    check('theme: phone menu has no theme buttons, dark mode stays', (await page.getByRole('group', { name: 'Website theme' }).count()) === 0 && darkBtn > 0, `${darkBtn} dark mode button(s)`);
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 1366, height: 860 });
+    await go('/');
+  }
   check('theme: Prestige fonts load', await page.evaluate(() => !!document.getElementById('dl-prestige-fonts')));
   check('theme: gold logo shows', await page.locator('img[src$="driveline-mark-prestige.svg"]').first().isVisible());
   // Prestige has its own home page (hero car slider, the DriveLine car, stock grid with chips, finance panel)
   await page.locator('app-prestige-home .pf-hero .pf-show').waitFor({ timeout: 15000 }).catch(() => {});
-  check('prestige home: hero car slider loads', await page.locator('app-prestige-home .pf-hero .pf-slide').count() >= 2);
-  check('prestige home: slider shows one car with its photo', await page.evaluate(() => { const on = document.querySelectorAll('.pf-hero .pf-slide.on'); const img = on[0]?.querySelector('img'); return on.length === 1 && !!img?.getAttribute('src'); }));
+  check('prestige home: hero slider loads', await page.locator('app-prestige-home .pf-hero .pf-slide').count() >= 2);
+  check('prestige home: slider shows one photo at a time', await page.evaluate(() => { const on = document.querySelectorAll('.pf-hero .pf-slide.on'); const img = on[0]?.querySelector('img'); return on.length === 1 && !!img?.getAttribute('src'); }));
+  // Since 3 Dec 2026 the slider shows the DriveLine showroom, with the DriveLine logo on the number plates
+  const shots = await page.evaluate(() => [...document.querySelectorAll('.pf-hero .pf-slide img')].map((i) => i.getAttribute('src') || ''));
+  check('prestige home: slider shows the showroom photos with logo plates', shots.length === 7 && shots.every((u) => /hero\/(showroom-0\d|hero-04)-1600\.webp$/.test(u)), shots.join(' '));
   check('prestige home: DriveLine car band shows', await page.locator('app-prestige-home .pf-road .pf-car svg').count() === 1);
   const cardsAll = await page.locator('.pf-card').count();
   await page.locator('.pf-chip', { hasText: 'SUV' }).click();
@@ -525,34 +571,40 @@ await step('theme switch', async () => {
   await page.waitForFunction((before) => document.querySelector('.pf-quote-total strong')?.textContent?.replace(/\s+/g, '') !== before.replace(/\s+/g, ''), m60, { timeout: 3000 }).catch(() => {});
   const m36 = await page.locator('.pf-quote-total strong').innerText();
   check('prestige home: finance term changes the monthly figure', /£\d/.test(m60) && m36 !== m60, `${m60.replace(/\s+/g, '')} → ${m36.replace(/\s+/g, '')}`);
-  // Hero car slider (Forecourt's showcase in Prestige's look)
+  // Hero slider (Forecourt's showcase mechanism in Prestige's look)
   const fsCount = await page.locator('.pf-hero .pf-slide').count();
   await page.locator('.pf-hero .pf-show').scrollIntoViewIfNeeded();
   const fsBefore = (await page.locator('.pf-hero .pf-slide.on .pf-slide-title').innerText()).trim();
-  await page.locator('.pf-hero .pf-show-nav button[aria-label="Next car"]').click();
+  await page.locator('.pf-hero .pf-show-nav button[aria-label="Next photo"]').click();
   await page.waitForTimeout(400);
   const fsAfter = (await page.locator('.pf-hero .pf-slide.on .pf-slide-title').innerText()).trim();
-  check('prestige home: hero slider moves to the next car', fsCount === 5 && !!fsBefore && !!fsAfter && fsBefore !== fsAfter, `${fsCount} cars: ${fsBefore} → ${fsAfter}`);
-  check('prestige home: next car slides in from the right', (await page.locator('.pf-hero .pf-show').getAttribute('data-dir')) === '1');
+  check('prestige home: hero slider moves to the next photo', fsCount === 7 && !!fsBefore && !!fsAfter && fsBefore !== fsAfter, `${fsCount} photos: ${fsBefore} → ${fsAfter}`);
+  check('prestige home: next photo slides in from the right', (await page.locator('.pf-hero .pf-show').getAttribute('data-dir')) === '1');
   await page.locator('.pf-hero .pf-show-dots button').first().click();
   await page.waitForTimeout(400);
-  check('prestige home: slider lines go straight to a car', (await page.locator('.pf-hero .pf-slide.on .pf-slide-title').innerText()).trim() === fsBefore);
+  check('prestige home: slider lines go straight to a photo', (await page.locator('.pf-hero .pf-slide.on .pf-slide-title').innerText()).trim() === fsBefore);
   check('prestige home: going back slides in from the left', (await page.locator('.pf-hero .pf-show').getAttribute('data-dir')) === '-1');
   await page.waitForTimeout(900);
   await page.locator('.pf-hero .pf-slide.on').click();
-  await page.waitForURL(/\/vehicle\//, { timeout: 8000 }).catch(() => {});
-  check('prestige home: slider photo opens the car', /\/vehicle\//.test(page.url()), page.url());
+  await page.waitForURL(/\/cars/, { timeout: 8000 }).catch(() => {});
+  check('prestige home: first slider photo opens the stock list', /\/cars/.test(page.url()), page.url());
   await page.evaluate(() => scrollTo(0, 0));
   await go('/cars');
   check('theme: kept on the next page', (await theme()) === 'prestige');
   await page.reload({ waitUntil: 'networkidle' });
   check('theme: kept after reload (no flash: set before Angular starts)', (await theme()) === 'prestige');
-  // Forecourt: third theme with its own home page (photo film, showroom grid, details panel)
+  // Forecourt: third theme with its own home page (photo film, showroom grid, details panel). Kept in
+  // the code for later: from the theme menu when there is one, else with the preview key.
   await go('/');
-  await page.getByRole('button', { name: 'Change website theme' }).click();
-  await page.locator('[data-theme-picker]').getByRole('button', { name: /Forecourt/ }).click();
-  check('theme: Forecourt applies at once', (await theme()) === 'forecourt');
-  await page.keyboard.press('Escape');
+  if (choice) {
+    await page.getByRole('button', { name: 'Change website theme' }).click();
+    await page.locator('[data-theme-picker]').getByRole('button', { name: /Forecourt/ }).click();
+    await page.keyboard.press('Escape');
+  } else {
+    await useTheme('forecourt');
+    await page.reload({ waitUntil: 'networkidle' });
+  }
+  check('theme: Forecourt applies', (await theme()) === 'forecourt');
   await page.locator('app-forecourt-home .fc-hero').waitFor({ timeout: 15000 }).catch(() => {});
   check('forecourt home: hero loads', (await page.locator('app-forecourt-home .fc-hero').count()) === 1);
   check('theme: Forecourt fonts load (not Prestige ones)', await page.evaluate(() => !!document.getElementById('dl-forecourt-fonts')));
@@ -588,9 +640,14 @@ await step('theme switch', async () => {
   await page.waitForURL(/\/cars\?/, { timeout: 8000 }).catch(() => {});
   check('forecourt home: search goes to the stock list with the make', page.url().includes('/cars') && decodeURIComponent(page.url()).includes(`make=${fcMake}`), page.url());
   check('theme: Forecourt kept on the next page', (await theme()) === 'forecourt');
-  await page.getByRole('button', { name: 'Change website theme' }).click();
-  await page.locator('[data-theme-picker]').getByRole('button', { name: /Classic/ }).click();
-  check('theme: back to Classic', (await theme()) === null && (await page.evaluate(() => localStorage.getItem('dlTheme'))) === 'default');
+  if (choice) {
+    await page.getByRole('button', { name: 'Change website theme' }).click();
+    await page.locator('[data-theme-picker]').getByRole('button', { name: /Classic/ }).click();
+  } else {
+    await useTheme('default');
+    await page.reload({ waitUntil: 'networkidle' });
+  }
+  check('theme: back to Classic', (await theme()) === null);
   await siteDefault(false);
 });
 await step('cookie banner', async () => {
