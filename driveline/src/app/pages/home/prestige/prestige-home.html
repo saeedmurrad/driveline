@@ -1,7 +1,18 @@
-<!-- ================= 1. HERO: headline + photo slider (DriveLine showroom; other dealers: their dearest cars) ================= -->
+<!-- ================= 1. HERO: headline over the photos (DriveLine showroom; other dealers: their dearest cars) ================= -->
 <section #hero class="pf-hero" prestigeSpotlight [attr.aria-label]="dealer.isTenant ? dealer.dealerName() : 'DriveLine Car Sales'">
-  <div class="pf-hero-glow" aria-hidden="true"></div>
-  <div class="pf-ghost" aria-hidden="true" [style.font-size.vw]="ghostSizeVw()">{{ ghostWord() }}</div>
+  <!-- The photos fill the hero behind the words, as on Classic (the dealer's choice, 3 Dec 2026). Only the
+       current, next and outgoing photos are in the page, so the others load when their turn comes. -->
+  <div class="pf-hero-bg" aria-hidden="true">
+    @for (s of slides(); track s.id; let i = $index) {
+      @if (slideNear(i)) {
+        <picture class="pf-bg" [class.on]="slide() === i" [class.out]="lastSlide() === i && slide() !== i">
+          @if (s.webp) { <source type="image/webp" [attr.srcset]="s.webp" sizes="100vw" /> }
+          <img [src]="s.src" [attr.srcset]="s.srcset" [attr.sizes]="s.srcset ? '100vw' : null" alt="" [attr.fetchpriority]="i === 0 ? 'high' : null" decoding="async" [attr.width]="s.width" [attr.height]="s.height" />
+        </picture>
+      }
+    }
+  </div>
+  <div class="pf-hero-veil" aria-hidden="true"></div>
 
   <div class="pf-wrap pf-hero-grid">
     <div class="pf-hero-copy">
@@ -27,24 +38,18 @@
     </div>
 
     @if (slides().length) {
-      <div #show class="pf-show" [attr.data-dir]="slideDir()" (mouseenter)="pauseShow(true)" (mouseleave)="pauseShow(false)" (focusin)="pauseShow(true)" (focusout)="pauseShow(false)" aria-roledescription="carousel" [attr.aria-label]="dealer.isTenant ? 'Featured cars' : 'Our showroom'">
+      <div class="pf-show" [attr.data-dir]="slideDir()" (mouseenter)="pauseShow(true)" (mouseleave)="pauseShow(false)" (focusin)="pauseShow(true)" (focusout)="pauseShow(false)" aria-roledescription="carousel" [attr.aria-label]="dealer.isTenant ? 'Featured cars' : 'Our showroom'">
         <div class="pf-show-stage">
           @for (s of slides(); track s.id; let i = $index) {
-            <!-- No aria-label: the link is named by its photo and caption, so its visible text is part of its name (as on Forecourt) -->
-            <a [routerLink]="s.link" class="pf-slide" [class.on]="slide() === i" [class.out]="lastSlide() === i && slide() !== i" [attr.aria-hidden]="slide() !== i" [attr.tabindex]="slide() === i ? null : -1" aria-roledescription="slide">
-              <picture>
-                @if (s.webp) { <source type="image/webp" [attr.srcset]="s.webp" [attr.sizes]="showSizes" /> }
-                <img [src]="s.src" [attr.srcset]="s.srcset" [attr.sizes]="s.srcset ? showSizes : null" [alt]="s.alt" [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="i === 0 ? 'high' : null" decoding="async" [attr.width]="s.width" [attr.height]="s.height" />
-              </picture>
-              <span class="pf-slide-cap">
-                <span class="pf-slide-kicker">{{ s.kicker }}</span>
-                <span class="pf-slide-title">{{ s.title }}</span>
-                @if (s.price !== null) {
-                  <span class="pf-slide-price">{{ formatPrice(s.price) }}@if (s.monthly; as m) {<small>or {{ formatPrice(m) }}/mo*</small>}</span>
-                } @else {
-                  <span class="pf-slide-price pf-slide-go">{{ s.go }} <i aria-hidden="true">→</i></span>
-                }
-              </span>
+            <!-- No aria-label: the link is named by its caption, so its visible text is its name (as on Forecourt) -->
+            <a [routerLink]="s.link" class="pf-slide" [class.on]="slide() === i" [attr.aria-hidden]="slide() !== i" [attr.tabindex]="slide() === i ? null : -1" aria-roledescription="slide">
+              <span class="pf-slide-kicker">{{ s.kicker }}</span>
+              <span class="pf-slide-title">{{ s.title }}</span>
+              @if (s.price !== null) {
+                <span class="pf-slide-price">{{ formatPrice(s.price) }}@if (s.monthly; as m) {<small>or {{ formatPrice(m) }}/mo*</small>}</span>
+              } @else {
+                <span class="pf-slide-price pf-slide-go">{{ s.go }} <i aria-hidden="true">→</i></span>
+              }
             </a>
           }
           <span class="pf-show-count" aria-hidden="true">{{ slide() + 1 < 10 ? '0' : '' }}{{ slide() + 1 }} / {{ slides().length < 10 ? '0' : '' }}{{ slides().length }}</span>
@@ -115,60 +120,27 @@
 
     <div class="pf-car">
       <span class="pf-car-speed"></span>
+      <!-- DriveLine's own car: the side-on studio photo of the Audi SQ7 (stock 10441, photo 04), cut out of its
+           background (public/road/). The rims are separate discs so they turn; the tyres stay put. Photo
+           units: 0.71 drawing units per photo pixel, ground at y 198. -->
       <svg class="pf-car-svg" viewBox="0 0 640 210" focusable="false">
         <defs>
-          <linearGradient id="pfCarPaint" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f7f3ea" /><stop offset="0.55" stop-color="#ddd5c6" /><stop offset="1" stop-color="#9e9586" />
-          </linearGradient>
-          <linearGradient id="pfCarGlass" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#30343b" /><stop offset="0.5" stop-color="#101216" /><stop offset="1" stop-color="#3b4048" />
-          </linearGradient>
           <linearGradient id="pfCarBeam" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stop-color="#fff2cc" stop-opacity="0.5" /><stop offset="1" stop-color="#fff2cc" stop-opacity="0" />
           </linearGradient>
-          <radialGradient id="pfCarRim" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stop-color="#e2ddd3" /><stop offset="0.72" stop-color="#9a948a" /><stop offset="1" stop-color="#4c4840" />
-          </radialGradient>
-          <clipPath id="pfCarBodyClip">
-            <path d="M44 150 C42 132 46 120 60 114 L128 104 C168 98 204 74 244 62 C270 55 308 52 348 52 C390 52 420 58 448 76 L482 94 C518 98 556 104 574 114 C588 122 592 134 590 146 L586 158 C584 166 576 170 564 170 L58 170 C48 170 44 162 44 150 Z" />
-          </clipPath>
           <filter id="pfCarSoft" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="6" /></filter>
           <filter id="pfCarGlow" x="-60%" y="-300%" width="220%" height="700%"><feGaussianBlur stdDeviation="3" /></filter>
         </defs>
-        <path class="pf-car-beam" d="M588 128 L800 100 L800 184 Z" fill="url(#pfCarBeam)" />
-        <ellipse cx="318" cy="198" rx="272" ry="11" fill="#000" opacity="0.6" filter="url(#pfCarSoft)" />
+        <path class="pf-car-beam" d="M576 84 L800 52 L800 140 Z" fill="url(#pfCarBeam)" />
+        <ellipse cx="324" cy="199" rx="282" ry="10" fill="#000" opacity="0.6" filter="url(#pfCarSoft)" />
         <g class="pf-car-body">
-          <path d="M44 150 C42 132 46 120 60 114 L128 104 C168 98 204 74 244 62 C270 55 308 52 348 52 C390 52 420 58 448 76 L482 94 C518 98 556 104 574 114 C588 122 592 134 590 146 L586 158 C584 166 576 170 564 170 L58 170 C48 170 44 162 44 150 Z" fill="url(#pfCarPaint)" />
-          <path d="M206 96 C234 78 264 66 306 64 L350 64 C384 64 408 70 432 86 L446 96 Z" fill="url(#pfCarGlass)" />
-          <path d="M226 92 C250 80 270 74 296 72" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round" />
-          <path d="M336 64 L330 96" stroke="#e7e0d3" stroke-width="6" />
-          <path d="M206 96 L446 96" stroke="#b8925a" stroke-width="2" />
-          <path d="M64 118 C200 108 420 106 572 118" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="2" />
-          <path d="M232 98 L226 158 M336 98 L334 158" stroke="#8f877a" stroke-width="1.2" opacity="0.6" />
-          <path d="M296 114 L314 114 M404 114 L422 114" stroke="#5c5854" stroke-width="3" stroke-linecap="round" />
-          <path d="M440 92 C446 84 458 84 462 92 L456 99 L442 99 Z" fill="#1b1c20" />
-          <path d="M70 160 L562 160 L558 170 L66 170 Z" fill="#26262b" />
-          <path d="M120 151 L522 151" stroke="#b8925a" stroke-width="2.5" stroke-linecap="round" />
-          <text class="pf-car-name" x="316" y="141" text-anchor="middle">@if (dealer.isTenant) { {{ dealer.dealerName() }} } @else { <tspan>Drive</tspan><tspan class="pf-car-name-gold">Line</tspan> }</text>
-          <path class="pf-car-head-glow" d="M556 108 L587 121" stroke="#ffe7a3" stroke-width="12" stroke-linecap="round" filter="url(#pfCarGlow)" />
-          <path d="M556 108 L587 121" stroke="#fff8e6" stroke-width="4" stroke-linecap="round" />
-          <path class="pf-car-tail-glow" d="M46 123 L67 116" stroke="#ff3a3a" stroke-width="12" stroke-linecap="round" filter="url(#pfCarGlow)" />
-          <path d="M46 123 L67 116" stroke="#ff5a4f" stroke-width="4" stroke-linecap="round" />
-          <g clip-path="url(#pfCarBodyClip)" fill="#0c0c0f"><circle cx="150" cy="160" r="46" /><circle cx="482" cy="160" r="46" /></g>
+          <image class="pf-car-photo" href="road/driveline-suv.webp" x="50.58" y="-5.77" width="546.7" height="208.03" preserveAspectRatio="none" />
+          <g transform="translate(160.63 152.56)"><g class="pf-wheel"><image class="pf-car-photo" href="road/driveline-suv-rim-rear.webp" x="-37.63" y="-37.63" width="75.26" height="75.26" /></g></g>
+          <g transform="translate(511.02 149.01)"><g class="pf-wheel"><image class="pf-car-photo" href="road/driveline-suv-rim-front.webp" x="-37.63" y="-37.63" width="75.26" height="75.26" /></g></g>
+          <text class="pf-car-name" x="336" y="124" text-anchor="middle">@if (dealer.isTenant) { {{ dealer.dealerName() }} } @else { <tspan>Drive</tspan><tspan class="pf-car-name-gold">Line</tspan> }</text>
+          <path class="pf-car-head-glow" d="M558 79 L578 86" stroke="#ffe7a3" stroke-width="10" stroke-linecap="round" filter="url(#pfCarGlow)" />
+          <path class="pf-car-tail-glow" d="M70 74 L86 71" stroke="#ff3a3a" stroke-width="10" stroke-linecap="round" filter="url(#pfCarGlow)" />
         </g>
-        @for (wx of [150, 482]; track wx) {
-          <g [attr.transform]="'translate(' + wx + ' 160)'">
-            <g class="pf-wheel">
-              <circle r="38" fill="#111114" />
-              <circle r="36" fill="none" stroke="#2c2c31" stroke-width="3" />
-              <circle r="27" fill="url(#pfCarRim)" />
-              <g fill="#2f2d29">
-                <path d="M-3.5 -25 L3.5 -25 L5.5 -7 L-5.5 -7 Z" /><path d="M-3.5 -25 L3.5 -25 L5.5 -7 L-5.5 -7 Z" transform="rotate(72)" /><path d="M-3.5 -25 L3.5 -25 L5.5 -7 L-5.5 -7 Z" transform="rotate(144)" /><path d="M-3.5 -25 L3.5 -25 L5.5 -7 L-5.5 -7 Z" transform="rotate(216)" /><path d="M-3.5 -25 L3.5 -25 L5.5 -7 L-5.5 -7 Z" transform="rotate(288)" />
-              </g>
-              <circle r="7.5" fill="#1a1a1d" /><circle r="3" fill="#b8925a" />
-            </g>
-          </g>
-        }
       </svg>
     </div>
   </div>

@@ -58,7 +58,7 @@ type HeroSlide = {
  * of a registration (made by ~/StudioProjects/tools/iopaint/hero_plates.py from the original
  * photos, which show real registrations and so are kept in that folder's hero-originals/, not in
  * the website; hero-04 has no plate). The wording is the site's own, from the hero film that
- * was here before 2 Dec 2026. Photo 05 is not used: it is a portrait photo and the stage is 4:3.
+ * was here before 2 Dec 2026. Photo 05 is not used: it is a portrait photo and the hero is wide.
  */
 const SHOWROOM: { photo: string; alt: string; kicker: string; title: string; go: string; link: string }[] = [
   { photo: 'showroom-01', alt: 'Grey Audi SUV in the DriveLine showroom', kicker: 'Our stock', title: 'Every car inspected', go: 'Browse our cars', link: '/cars' },
@@ -92,8 +92,8 @@ const SLIDE_MS = 9000;
 const COUNT_MS = 2200;
 /** Share of the remaining distance the DriveLine car covers each frame: it glides behind the scrolling. */
 const CAR_GLIDE = 0.075;
-/** Wheel radius in the car drawing's own units (viewBox 640 wide), for turning the wheels by distance. */
-const CAR_WHEEL_R = 38;
+/** Tyre radius of the road-band car (the SQ7 photo) in the picture's own units (viewBox 640 wide), for turning the rims by distance. */
+const CAR_WHEEL_R = 45;
 const CAR_VIEW_W = 640;
 
 /**
@@ -193,13 +193,11 @@ export class PrestigeHomeComponent {
   private readonly reduceMotion = signal(false);
   /** True while the slider moves by itself; it drives the progress line under the current photo. */
   readonly showRunning = computed(() => !this.showPaused() && this.showInView() && !this.reduceMotion());
-  /** The outlined word behind the hero: DRIVELINE, or the dealer's name on other dealers' sites. */
-  readonly ghostWord = computed(() => (this.dealer.isTenant ? this.dealer.dealerName() : 'DRIVELINE').toUpperCase());
-  /** Font size in vw that makes the word span 90% of the screen (one letter is about 0.745em wide
-   *  in this font), so a long dealer name is never cut off at the edges and a short one is not huge. */
-  readonly ghostSizeVw = computed(() => Math.min(16, 90 / (0.745 * Math.max(4, this.ghostWord().length))));
-  readonly showSizes = '(min-width: 2800px) 1400px, (min-width: 1600px) 1000px, (min-width: 1280px) 740px, (min-width: 1024px) 56vw, 100vw';
-  private readonly showEl = viewChild<ElementRef<HTMLElement>>('show');
+  /** The hero photos in the page: the current one, the next (so it is ready) and the one fading out. */
+  slideNear(i: number): boolean {
+    const cur = this.slide();
+    return i === cur || i === (cur + 1) % this.slides().length || i === this.lastSlide();
+  }
   private showTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** Shows photo i. Going forward (arrow, dot further on, or the timer) slides in from the right. */
@@ -372,11 +370,11 @@ export class PrestigeHomeComponent {
   }
 
   constructor() {
-    // Hero slider: it only moves while it is on screen (otherwise visitors scrolling back up
+    // Hero slider: it only moves while the hero is on screen (otherwise visitors scrolling back up
     // would arrive half-way through the photos).
     let showObserver: IntersectionObserver | null = null;
     effect(() => {
-      const el = this.showEl()?.nativeElement;
+      const el = this.hero()?.nativeElement;
       if (!el || typeof IntersectionObserver === 'undefined') return;
       showObserver?.disconnect();
       showObserver = new IntersectionObserver(

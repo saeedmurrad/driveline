@@ -55,39 +55,57 @@
 .pf-btn-dark { background: var(--pf-ink); color: var(--pf-bg); }
 .pf-btn-dark:hover { opacity: 0.88; }
 
-/* ---------- 1. Hero: headline + car slider ----------
-   Dark charcoal under the see-through header (the page starts 4rem / 5rem higher, behind it),
-   so the copy starts right below the header: no empty band at the top on phones. */
+/* ---------- 1. Hero: headline over the photos ----------
+   The photos fill the hero behind the words, as on Classic (the dealer's choice, 3 Dec 2026): each one
+   fades in over the last, then settles slowly. A veil keeps the words readable: charcoal in dark mode,
+   cream in light mode (--veil), strongest behind the words (the left half on big screens, all over on
+   phones and tablets), with a band at the top for the see-through header and a fade into the page at
+   the bottom. The page starts 4rem / 5rem higher, behind the header, so the copy starts right below it. */
 .pf-hero {
+  --veil: 14 14 17;
   position: relative; overflow: hidden; background: #0e0e11; color: #f6f3ee;
   margin-top: -4rem; padding: calc(4rem + 1.25rem) 0 5.75rem;
 }
 @media (min-width: 768px) { .pf-hero { margin-top: -5rem; padding-top: calc(5rem + 2rem); padding-bottom: 6.5rem; } }
 @media (min-width: 1024px) { .pf-hero { min-height: min(100svh, 58rem); display: flex; align-items: center; } }
 .pf-hero > .pf-wrap { width: 100%; }
-.pf-hero-glow {
-  position: absolute; inset: -25%; pointer-events: none;
+.pf-hero-bg, .pf-hero-veil, .pf-bg { position: absolute; inset: 0; pointer-events: none; }
+.pf-hero-bg { z-index: 0; overflow: hidden; }
+.pf-hero-veil {
+  z-index: 1;
   background:
-    radial-gradient(38% 46% at 72% 42%, rgb(184 146 90 / 0.24), transparent 70%),
-    radial-gradient(30% 40% at 12% 88%, rgb(184 146 90 / 0.14), transparent 70%);
-  animation: pf-glow-drift 22s ease-in-out infinite alternate;
+    linear-gradient(rgb(var(--veil) / 0.75), rgb(var(--veil) / 0) 9rem),
+    linear-gradient(0deg, var(--pf-bg), rgb(var(--veil) / 0) 8rem),
+    linear-gradient(rgb(var(--veil) / 0.6), rgb(var(--veil) / 0.82));
 }
-@keyframes pf-glow-drift { from { transform: translate3d(-4%, -2%, 0) scale(1); } to { transform: translate3d(4%, 3%, 0) scale(1.1); } }
-/* The outlined DRIVELINE word behind the hero. The word is about 6.7em wide in this font, so
-   13.4vw makes it span 90% of the screen at every size: always the whole word, centred, never cut
-   off at the edges. prestige-home.ts sets the exact size from the word's length (ghostSizeVw), so a
-   dealer's own, longer name fits too; 13.4vw here is the size for DRIVELINE. Its baseline (about 0.24em above the bottom of its box) sits just above the
-   search bar, which overlaps the hero by 3.2rem, so the letters are never hidden behind the bar.
-   It glows slowly instead of sliding sideways. */
-.pf-ghost {
-  position: absolute; left: 50%; bottom: calc(3.8rem - 0.24em); white-space: nowrap; pointer-events: none; user-select: none;
-  font-family: var(--pf-display); font-stretch: 125%; font-weight: 800; line-height: 1;
-  font-size: 13.4vw; letter-spacing: -0.03em; color: transparent;
-  -webkit-text-stroke: 1.5px rgb(246 243 238 / 0.1);
-  transform: translateX(-50%);
-  animation: pf-ghost-glow 7s ease-in-out infinite alternate;
+@media (min-width: 1024px) {
+  .pf-hero-veil {
+    background:
+      linear-gradient(rgb(var(--veil) / 0.75), rgb(var(--veil) / 0) 9rem),
+      linear-gradient(0deg, var(--pf-bg), rgb(var(--veil) / 0) 8rem),
+      linear-gradient(90deg, rgb(var(--veil) / 0.9) 0%, rgb(var(--veil) / 0.78) 34%, rgb(var(--veil) / 0.25) 60%, rgb(var(--veil) / 0) 80%);
+  }
 }
-@keyframes pf-ghost-glow { from { opacity: 0.55; } to { opacity: 1; } }
+.pf-bg { opacity: 0; }
+.pf-bg.out { opacity: 1; z-index: 1; }
+.pf-bg.on { opacity: 1; z-index: 2; animation: pf-bg-in 1.8s ease-in-out both; }
+@keyframes pf-bg-in { from { opacity: 0; } }
+.pf-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+/* The photo settles slowly while it waits; the outgoing one keeps its zoom while the next fades in over it */
+.pf-bg:is(.on, .out) img { animation: pf-bg-zoom 12s ease-out both; }
+@keyframes pf-bg-zoom { from { transform: scale(1.12); } to { transform: scale(1.01); } }
+/* Phones: the whole photo across the top, so the DRIVELINE CAR SALES sign on the wall shows (the dealer's
+   request, 3 Dec 2026; the sign is a quarter to two fifths of the way down every photo, at the left, middle
+   or right). The box has the photos' shape (1402 x 1122), and the words start where the photo fades out. */
+@media (max-width: 639px) {
+  .pf-hero { padding-top: calc(80vw - 1.25rem); }
+  .pf-hero-bg { bottom: auto; height: 80vw; }
+  .pf-hero-veil {
+    background:
+      linear-gradient(rgb(var(--veil) / 0.8), rgb(var(--veil) / 0) 4.5rem),
+      linear-gradient(rgb(var(--veil) / 0) calc(80vw - 4rem), rgb(var(--veil)) 80vw);
+  }
+}
 .pf-hero-grid { position: relative; z-index: 2; display: grid; gap: clamp(1.75rem, 4vw, 3.5rem); align-items: center; }
 @media (min-width: 1024px) { .pf-hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
 .pf-hero-copy { min-width: 0; }
@@ -109,7 +127,7 @@
 .pf-stats dd { font-family: var(--pf-display); font-weight: 600; font-size: clamp(1.6rem, 2.4vw, 2.1rem); line-height: 1; margin: 0; font-variant-numeric: tabular-nums; }
 .pf-stats dt { font-family: var(--pf-mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(246 243 238 / 0.6); margin-top: 0.45rem; }
 
-/* Landing: the words rise in one after another, the slider glides in from the right */
+/* Landing: the words rise in one after another, the caption card glides in from the right */
 .pf-hero-copy > * { animation: pf-rise 1.3s var(--pf-ease) both; }
 .pf-hero-copy > :nth-child(2) { animation-delay: 0.18s; }
 .pf-hero-copy > :nth-child(3) { animation-delay: 0.36s; }
@@ -308,7 +326,6 @@
     background: linear-gradient(180deg, #0e0e11 0%, #0e0e11 38%, rgb(14 14 17 / 0.6) 47%, rgb(14 14 17 / 0) 62%, rgb(14 14 17 / 0) 78%, rgb(14 14 17 / 0.85) 100%);
   }
   .pf-ch { top: 5.25rem; transform: none; }
-  .pf-ghost { bottom: 15%; -webkit-text-stroke-color: rgb(246 243 238 / 0.13); }
 }
 
 /* Free vehicle check band between the stock grid and the statement */
@@ -325,53 +342,30 @@
   .pf-wrap, .pf-inner { max-width: 120rem; }
 }
 
-/* ---------------- Hero car slider: Forecourt's showcase mechanism in Prestige's look ----------------
-   One photo at a time on a 4:3 stage (DriveLine's showroom photos; other dealers' sites show cars
-   from stock). Going forward the next photo slides in from the right and pushes the current one
-   out to the left; going back it is the other way round. The caption slides in over the photo, the gold line under the current one
-   fills while it waits, and the slider pauses on hover/focus. Nothing moves for visitors who
-   prefer less motion. */
-.pf-show { position: relative; min-width: 0; }
-.pf-show-stage {
-  position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 1.25rem; background: #1c1c21;
-  box-shadow: 0 44px 90px -40px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(246 243 238 / 0.08);
+/* ---------------- Hero slider: the caption card ----------------
+   The photos are the hero's background (above). This card says what the current one is about and links
+   to that page (other dealers' sites: the car and its price). It sits over the photo at the bottom right
+   on big screens and under the words on phones and tablets, in dark glass in both modes, like the other
+   small accent panels. Going forward the caption slides in from the right, going back from the left; the
+   gold line under the current photo fills while it waits; the slider pauses on hover/focus and only moves
+   while the hero is on screen. Nothing moves for visitors who prefer less motion. */
+.pf-show {
+  position: relative; min-width: 0; width: 100%; max-width: 26rem; padding: 1.1rem 1.25rem 0.7rem; border-radius: 1.1rem;
+  background: rgb(14 14 17 / 0.66); color: #f6f3ee;
+  box-shadow: 0 30px 70px -34px rgb(0 0 0 / 0.75), inset 0 0 0 1px rgb(246 243 238 / 0.12);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
 }
-.pf-slide { position: absolute; inset: 0; display: block; overflow: hidden; visibility: hidden; }
-.pf-slide.on, .pf-slide.out { visibility: visible; }
-.pf-slide.on { z-index: 2; animation: pf-slide-in-r 1.5s var(--pf-ease) both; }
-.pf-slide.out { z-index: 1; animation: pf-slide-out-l 1.5s var(--pf-ease) both; }
-.pf-show[data-dir='-1'] .pf-slide.on { animation-name: pf-slide-in-l; }
-.pf-show[data-dir='-1'] .pf-slide.out { animation-name: pf-slide-out-r; }
-@keyframes pf-slide-in-r { from { transform: translateX(100%); } to { transform: none; } }
-@keyframes pf-slide-in-l { from { transform: translateX(-100%); } to { transform: none; } }
-@keyframes pf-slide-out-l { from { transform: none; filter: none; } to { transform: translateX(-32%); filter: brightness(0.45); } }
-@keyframes pf-slide-out-r { from { transform: none; filter: none; } to { transform: translateX(32%); filter: brightness(0.45); } }
-.pf-slide picture { display: contents; }
-.pf-slide img { width: 100%; height: 100%; object-fit: cover; }
-/* The photo settles as it arrives, then keeps a slow drift while it waits */
-.pf-slide.on img { animation: pf-photo-in 2s var(--pf-ease) both, pf-photo-drift 10s ease-out 2s both; }
-@keyframes pf-photo-in { from { transform: scale(1.14); } to { transform: scale(1.04); } }
-@keyframes pf-photo-drift { from { transform: scale(1.04); } to { transform: scale(1); } }
-/* A gold line sweeps across the top as the car arrives */
-.pf-slide::after {
-  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 3; background: var(--pf-gold);
-  transform: scaleX(0); transform-origin: left; pointer-events: none;
-}
-.pf-slide.on::after { animation: pf-sweep 1.8s var(--pf-ease) 0.6s both; }
-.pf-show[data-dir='-1'] .pf-slide.on::after { transform-origin: right; }
-@keyframes pf-sweep { 0% { transform: scaleX(0); opacity: 1; } 60% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
-.pf-slide:focus-visible { outline: 3px solid var(--pf-gold); outline-offset: -3px; }
-
-.pf-slide-cap {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: 0.3rem;
-  padding: 4rem clamp(1rem, 2.4vw, 1.6rem) clamp(1rem, 2.2vw, 1.4rem);
-  background: linear-gradient(to top, rgb(10 10 12 / 0.9), rgb(10 10 12 / 0.55) 55%, transparent);
-  color: #f6f3ee;
-}
-.pf-slide-kicker { font-family: var(--pf-mono); font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: #d6ba8c; }
+@media (min-width: 1024px) { .pf-show { align-self: end; justify-self: end; } }
+/* All captions share one cell, so the card keeps the height of the longest: the label stays at the top,
+   the title and its link sit at the bottom */
+.pf-show-stage { position: relative; display: grid; }
+.pf-slide { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 0.3rem; visibility: hidden; border-radius: 0.4rem; }
+.pf-slide.on { visibility: visible; }
+.pf-slide:focus-visible { outline: 2px solid var(--pf-gold); outline-offset: 4px; }
+.pf-slide-kicker { padding-right: 4.5rem; font-family: var(--pf-mono); font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: #d6ba8c; }
 .pf-slide-title {
   font-family: var(--pf-display); font-stretch: 112%; font-weight: 700; text-transform: uppercase;
-  font-size: clamp(1.3rem, 2.5vw, 2.2rem); line-height: 1; letter-spacing: -0.02em; overflow-wrap: anywhere;
+  font-size: clamp(1.25rem, 2vw, 1.65rem); line-height: 1.02; letter-spacing: -0.02em; overflow-wrap: anywhere; margin-top: auto;
 }
 .pf-slide-price {
   align-self: flex-start; margin-top: 0.45rem; display: inline-flex; align-items: baseline; gap: 0.5rem;
@@ -383,21 +377,16 @@
 .pf-slide-go { font-size: 0.92rem; }
 .pf-slide-go i { font-style: normal; transition: transform 0.35s var(--pf-ease); }
 .pf-slide:hover .pf-slide-go i, .pf-slide:focus-visible .pf-slide-go i { transform: translateX(4px); }
-/* Name and price slide in after the photo, from the side the car came from */
-.pf-slide.on .pf-slide-cap > * { animation: pf-cap-in-r 1.1s var(--pf-ease) both; }
-.pf-slide.on .pf-slide-cap > :nth-child(1) { animation-delay: 0.7s; }
-.pf-slide.on .pf-slide-cap > :nth-child(2) { animation-delay: 0.85s; }
-.pf-slide.on .pf-slide-cap > :nth-child(3) { animation-delay: 1s; }
-.pf-show[data-dir='-1'] .pf-slide.on .pf-slide-cap > * { animation-name: pf-cap-in-l; }
-@keyframes pf-cap-in-r { from { opacity: 0; transform: translateX(46px); } to { opacity: 1; transform: none; } }
-@keyframes pf-cap-in-l { from { opacity: 0; transform: translateX(-46px); } to { opacity: 1; transform: none; } }
-.pf-show-count {
-  position: absolute; top: 0.9rem; right: 0.9rem; z-index: 4; padding: 0.35rem 0.7rem; border-radius: 999px;
-  background: rgb(14 14 17 / 0.62); color: #f6f3ee; font-family: var(--pf-mono); font-size: 0.68rem; letter-spacing: 0.12em;
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-}
+/* The caption slides in from the side the photo came from */
+.pf-slide.on > * { animation: pf-cap-in-r 1s var(--pf-ease) both; }
+.pf-slide.on > :nth-child(2) { animation-delay: 0.1s; }
+.pf-slide.on > :nth-child(3) { animation-delay: 0.2s; }
+.pf-show[data-dir='-1'] .pf-slide.on > * { animation-name: pf-cap-in-l; }
+@keyframes pf-cap-in-r { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+@keyframes pf-cap-in-l { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+.pf-show-count { position: absolute; top: 0; right: 0; font-family: var(--pf-mono); font-size: 0.66rem; letter-spacing: 0.12em; color: rgb(246 243 238 / 0.6); }
 
-.pf-show-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+.pf-show-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.9rem; padding-top: 0.45rem; border-top: 1px solid rgb(246 243 238 / 0.12); }
 /* The lines are 0.45rem apart, but the buttons touch (each line is inset by half that gap), so every
    line stays a 24px+ tap target with 7 photos on a 360px phone; the negative margin keeps the first
    and last line where they were. */
@@ -412,7 +401,7 @@
 .pf-show-dots button:focus-visible { outline: 2px solid var(--pf-gold); outline-offset: 2px; }
 .pf-show-nav { display: flex; gap: 0.5rem; }
 .pf-show-nav button {
-  display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 999px;
   border: 1px solid rgb(246 243 238 / 0.28); background: transparent; color: #f6f3ee; font-size: 1.1rem; cursor: pointer;
   transition: background-color 0.25s, border-color 0.25s, color 0.25s, transform 0.35s var(--pf-ease);
 }
@@ -420,7 +409,7 @@
 .pf-show-nav button:first-child:hover { transform: translateX(-3px); }
 .pf-show-nav button:last-child:hover { transform: translateX(3px); }
 .pf-show-nav button:focus-visible { outline: 2px solid var(--pf-gold); outline-offset: 2px; }
-.pf-show-fine { margin: 0.75rem 0 0; font-size: 0.7rem; line-height: 1.5; color: rgb(246 243 238 / 0.6); }
+.pf-show-fine { margin: 0.55rem 0 0.35rem; font-size: 0.7rem; line-height: 1.5; color: rgb(246 243 238 / 0.6); }
 
 /* Search bar rises in just after the hero */
 .pf-search-wrap { animation: pf-rise 1.3s var(--pf-ease) 0.8s both; }
@@ -457,8 +446,8 @@
 .pf-car-body { animation: pf-car-idle 2.4s ease-in-out infinite; }
 @keyframes pf-car-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
 .pf-wheel { transform: rotate(var(--wheel, 0deg)); }
-.pf-car-name { font-family: var(--pf-display); font-stretch: 112%; font-weight: 800; font-size: 30px; letter-spacing: -0.5px; fill: #1a1a1e; }
-.pf-car-name-gold { fill: #9c7743; }
+.pf-car-name { font-family: var(--pf-display); font-stretch: 112%; font-weight: 800; font-size: 30px; letter-spacing: -0.5px; fill: #f1ede4; }
+.pf-car-name-gold { fill: #d2b27c; }
 .pf-car-beam { opacity: 0.55; transition: opacity 0.4s; }
 .pf-car-head-glow, .pf-car-tail-glow { opacity: 0.55; animation: pf-glow 3.2s ease-in-out infinite; }
 @keyframes pf-glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.85; } }
@@ -478,13 +467,9 @@
    section were charcoal in both. Now light mode has a cream hero, a daytime road and a sand split
    section; dark mode keeps the charcoal stage above. Small accent panels (finance quote, find-me-a-car)
    stay dark in both. */
-:host-context(html:not(.dark)) .pf-hero { background: linear-gradient(180deg, #ebe4d7 0%, #f2ede5 62%, #f6f3ee 100%); color: var(--pf-ink); }
-:host-context(html:not(.dark)) .pf-hero-glow {
-  background:
-    radial-gradient(38% 46% at 72% 42%, rgb(184 146 90 / 0.3), transparent 70%),
-    radial-gradient(30% 40% at 12% 88%, rgb(184 146 90 / 0.2), transparent 70%);
-}
-:host-context(html:not(.dark)) .pf-ghost { -webkit-text-stroke-color: rgb(20 20 22 / 0.09); }
+/* the caption card stays dark: solid enough over the cream veil not to turn grey */
+:host-context(html:not(.dark)) .pf-show { background: rgb(20 20 22 / 0.86); }
+:host-context(html:not(.dark)) .pf-hero { --veil: 246 243 238; background: linear-gradient(180deg, #ebe4d7 0%, #f2ede5 62%, #f6f3ee 100%); color: var(--pf-ink); }
 :host-context(html:not(.dark)) .pf-pill { color: var(--pf-ink); border-color: rgb(154 118 66 / 0.75); }
 :host-context(html:not(.dark)) .pf-title { color: var(--pf-ink); }
 /* deeper gold: 3:1 on the cream hero for these large words */
@@ -494,12 +479,6 @@
 :host-context(html:not(.dark)) .pf-stats dt { color: var(--pf-muted); }
 :host-context(html:not(.dark)) .pf-hero .pf-btn-ghost { border-color: rgb(20 20 22 / 0.55); color: var(--pf-ink); }
 :host-context(html:not(.dark)) .pf-hero .pf-btn-ghost:hover { background: var(--pf-ink); border-color: var(--pf-ink); color: #f6f3ee; }
-:host-context(html:not(.dark)) .pf-show-stage { background: #e2dbce; box-shadow: 0 44px 90px -46px rgb(70 50 20 / 0.6), 0 0 0 1px rgb(20 20 22 / 0.08); }
-:host-context(html:not(.dark)) .pf-show-dots button::before { background: rgb(20 20 22 / 0.18); }
-:host-context(html:not(.dark)) .pf-show-dots button:hover::before { background: rgb(20 20 22 / 0.4); }
-:host-context(html:not(.dark)) .pf-show-dots button.on::before { background: rgb(154 118 66 / 0.35); }
-:host-context(html:not(.dark)) .pf-show-nav button { border-color: rgb(20 20 22 / 0.28); color: var(--pf-ink); }
-:host-context(html:not(.dark)) .pf-show-fine { color: var(--pf-muted); }
 
 /* The road by day: pale sky with a low sun, taupe buildings with unlit windows, grey asphalt with
    white lines, headlights dipped. The car keeps a soft shadow so it stands out from the sky. */
@@ -574,6 +553,9 @@
 :host-context(html:not(.dark)) :is(.pf-hero, .pf-road, .pf-dark)::after {
   background: radial-gradient(36rem circle at var(--mx, 50%) var(--my, 50%), rgb(255 244 222 / 0.85), transparent 62%);
 }
+:host-context(html:not(.dark)) .pf-hero::after {
+  background: radial-gradient(36rem circle at var(--mx, 50%) var(--my, 50%), rgb(255 244 222 / 0.4), transparent 62%);
+}
 
 /* Gold foil: a slow sheen runs through "honestly priced." every few seconds. The selector must outrank
    `.pf-title .pf-w + .pf-w` (the second word's 0.3s delay), or that single delay starts the foil too. */
@@ -621,10 +603,12 @@
        the content: fading only the content let the big DRIVELINE lettering show through the photo. */
     .pf-hero { view-timeline: --pf-hero; animation: pf-hero-dim 1ms linear both; animation-timeline: --pf-hero; animation-range: exit; }
     .pf-hero-grid { transform-origin: center; animation: pf-hero-out 1ms linear both; animation-timeline: --pf-hero; animation-range: exit; }
+    .pf-hero-bg { transform-origin: center; animation: pf-hero-bg-out 1ms linear both; animation-timeline: --pf-hero; animation-range: exit; }
   }
 }
 @keyframes pf-parallax { from { transform: translateY(-5%) scale(1.12); } to { transform: translateY(5%) scale(1.12); } }
 @keyframes pf-hero-out { to { transform: translateY(12%); } }
+@keyframes pf-hero-bg-out { to { transform: translateY(18%); } }
 @keyframes pf-hero-dim { to { opacity: 0.45; } }
 
 /* Showroom light: a sheen sweeps across a car photo when the mouse comes onto the card */
@@ -657,10 +641,9 @@
 
 /* Less motion: nothing slides, the slider stays on a car until the visitor moves it, the car is parked */
 @media (prefers-reduced-motion: reduce) {
-  .pf-hero-glow, .pf-ghost, .pf-pill i, .pf-hero-copy > *, .pf-title .pf-w, .pf-hero .pf-show, .pf-search-wrap,
-  .pf-slide.on, .pf-slide.out, .pf-slide.on img, .pf-slide.on::after, .pf-slide.on .pf-slide-cap > *, .pf-fill.run,
+  .pf-pill i, .pf-hero-copy > *, .pf-title .pf-w, .pf-hero .pf-show, .pf-search-wrap, .pf-hero-bg,
+  .pf-bg.on, .pf-bg:is(.on, .out) img, .pf-slide.on > *, .pf-fill.run,
   .pf-car-body, .pf-car-head-glow, .pf-car-tail-glow, .pf-step.reveal-visible .pf-num { animation: none !important; }
-  .pf-slide.out { visibility: hidden; }
   [data-reveal].reveal-init { transform: none !important; transition: none !important; }
   .pf-feature-img.reveal-init img, .pf-split-img.reveal-init img, .pf-types.reveal-init .pf-type img { transform: none; transition: none; }
   .pf-h2 .pf-gold { transition: none; }

@@ -553,10 +553,11 @@ await step('theme switch', async () => {
   // Prestige has its own home page (hero car slider, the DriveLine car, stock grid with chips, finance panel)
   await page.locator('app-prestige-home .pf-hero .pf-show').waitFor({ timeout: 15000 }).catch(() => {});
   check('prestige home: hero slider loads', await page.locator('app-prestige-home .pf-hero .pf-slide').count() >= 2);
-  check('prestige home: slider shows one photo at a time', await page.evaluate(() => { const on = document.querySelectorAll('.pf-hero .pf-slide.on'); const img = on[0]?.querySelector('img'); return on.length === 1 && !!img?.getAttribute('src'); }));
-  // Since 3 Dec 2026 the slider shows the DriveLine showroom, with the DriveLine logo on the number plates
-  const shots = await page.evaluate(() => [...document.querySelectorAll('.pf-hero .pf-slide img')].map((i) => i.getAttribute('src') || ''));
-  check('prestige home: slider shows the showroom photos with logo plates', shots.length === 7 && shots.every((u) => /hero\/(showroom-0\d|hero-04)-1600\.webp$/.test(u)), shots.join(' '));
+  check('prestige home: slider shows one photo at a time', await page.evaluate(() => { const img = document.querySelectorAll('.pf-hero-bg .pf-bg.on img'); return document.querySelectorAll('.pf-hero .pf-slide.on').length === 1 && img.length === 1 && !!img[0].getAttribute('src'); }));
+  // Since 3 Dec 2026 the slider shows the DriveLine showroom, with the DriveLine logo on the number plates,
+  // full width behind the words; only the current and next photos are in the page at first
+  const shots = await page.evaluate(() => [...document.querySelectorAll('.pf-hero-bg img')].map((i) => i.getAttribute('src') || ''));
+  check('prestige home: slider shows the showroom photos with logo plates', shots.length === 2 && shots.every((u) => /hero\/(showroom-0\d|hero-04)-1600\.webp$/.test(u)), shots.join(' '));
   check('prestige home: DriveLine car band shows', await page.locator('app-prestige-home .pf-road .pf-car svg').count() === 1);
   const cardsAll = await page.locator('.pf-card').count();
   await page.locator('.pf-chip', { hasText: 'SUV' }).click();
