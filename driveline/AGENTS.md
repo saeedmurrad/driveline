@@ -219,11 +219,13 @@ After pushing, watch the deploy with `gh run watch`, then check the live site (f
 - **Keep load low on the Mac:** at most two test streams at once and no multi-agent swarms. Heavy parallel runs have frozen it before. Shut down any iOS simulator you boot.
 - **Saeed writes in Hindi/Urdu/English.** Reply in plain English with short progress updates during long work; long silence annoys him.
 - **Deposit amounts, refund terms, finance wording, price promises or guarantees** must be approved by the dealer before going live (FCA and consumer-law sensitive).
+- **Home page figures are worked out from data** (years since 2006, stock on sale, the average of the reviews on the site). Never hard-code a sales count, rating or "100%" claim. A "was" price must be a real earlier price held for at least 28 days (`scripts/stock-history.mjs`). Phone links use `telHref()` (tel:+44…).
 
 ## 8. Open items and ideas (not built)
 
 - **Paid reservation with a refundable deposit:** needs a Stripe account plus the owner's amount and refund terms.
 - **Finance eligibility (soft search):** needs the dealer's finance broker tool and FCA number. The FCA number is still missing from the site.
+- **Developer fix list, 4 Dec 2026** (Claude Doc https://claude.ai/artifact/XFYTfbLzTjPHUHV5nwquXf): still waiting on the dealer for a full finance representative example with the lender's name, the FCA firm reference number and broker statement, real Facebook/Instagram/X profile links (icons stay hidden until then), confirmation of nationwide delivery and of the finance-partner logos.
 - **Instant part-exchange price:** needs a paid valuation data service.
 - **Live Google review score:** needs a Google API key.
 - **Automatic stock sync on a timer,** which could also run `alerts:send` automatically.

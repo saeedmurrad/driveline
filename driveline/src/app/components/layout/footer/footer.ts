@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DealerContextService } from '../../../services/dealer-context.service';
+import { DealerContextService, telHref } from '../../../services/dealer-context.service';
 import { InstallAppComponent } from '../../shared/install-app/install-app';
 
 @Component({
@@ -14,6 +14,8 @@ export class FooterComponent {
   private readonly dealerContext = inject(DealerContextService);
 
   business = computed(() => this.dealerContext.businessInfo());
+  /** Phone link that dials from any phone (tel:+44…, no spaces). */
+  protected readonly tel = telHref;
   salesMailtoHref = computed(
     () => `mailto:${this.dealerContext.salesEmail()}`,
   );

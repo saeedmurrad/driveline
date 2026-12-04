@@ -11,7 +11,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { VehicleService } from '../../../services/vehicle.service';
-import { DealerContextService } from '../../../services/dealer-context.service';
+import { DealerContextService, telHref } from '../../../services/dealer-context.service';
 import { Vehicle } from '../../../models/vehicle.model';
 import { webpAt, webpSrcset, IMG_SIZES } from '../../../utils/stock-image';
 import { ThumbPipe } from '../../../pipes/thumb.pipe';
@@ -245,7 +245,7 @@ export class ForecourtHomeComponent {
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
   }
   tel(n: string | undefined): string {
-    return 'tel:' + (n ?? '').replace(/\s+/g, '');
+    return telHref(n ?? '');
   }
 
   constructor() {

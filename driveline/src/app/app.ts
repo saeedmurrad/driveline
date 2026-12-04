@@ -17,7 +17,7 @@ import { CompareTrayComponent } from './components/shared/compare-tray/compare-t
 import { VehicleCheckBandComponent } from './components/shared/vehicle-check-band/vehicle-check-band';
 import { OfflineNoticeComponent } from './components/layout/offline-notice/offline-notice';
 import { SeoService } from './services/seo.service';
-import { DealerContextService } from './services/dealer-context.service';
+import { DealerContextService, telHref } from './services/dealer-context.service';
 
 @Component({
   selector: 'app-root',
@@ -40,8 +40,8 @@ export class App implements OnInit, OnDestroy {
   private readonly dealerContext = inject(DealerContextService);
 
   readonly phoneTel = computed(() => {
-    const phone = this.dealerContext.businessInfo()?.phone?.replace(/\D/g, '');
-    return phone ? `tel:${phone}` : '';
+    const phone = this.dealerContext.businessInfo()?.phone;
+    return phone ? telHref(phone) : '';
   });
 
   private navSub: Subscription | null = null;

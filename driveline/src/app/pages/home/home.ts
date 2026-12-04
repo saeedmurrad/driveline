@@ -1,8 +1,9 @@
-import { isPlatformBrowser, NgClass } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser, NgClass } from '@angular/common';
 import {
   afterNextRender,
   Component,
   DestroyRef,
+  effect,
   inject,
   PLATFORM_ID,
   signal,
@@ -14,13 +15,14 @@ import { SearchWidgetComponent } from '../../components/search/search-widget/sea
 import { TestimonialCardComponent } from '../../components/shared/testimonial-card/testimonial-card';
 import { RevealOnScrollDirective } from '../../directives/reveal-on-scroll.directive';
 import { computed } from '@angular/core';
-import { DealerContextService } from '../../services/dealer-context.service';
+import { DealerContextService, telHref } from '../../services/dealer-context.service';
 import { FindMeACarComponent } from '../../components/shared/find-me-a-car/find-me-a-car';
 import { GarageService } from '../../services/garage.service';
 import { meetsUlezStandard } from '../../utils/vehicle-insights';
 import { makeSlug } from '../../utils/make-slug';
 import { FINANCE_DISCLAIMER_SHORT } from '../../utils/finance-display';
 import { ThemeService } from '../../services/theme.service';
+import { DEALER_SCHEMA_ID, dealerSchema } from '../../utils/dealer-schema';
 import { PrestigeHomeComponent } from './prestige/prestige-home';
 import { ForecourtHomeComponent } from './forecourt/forecourt-home';
 import { VehicleCheckBandComponent } from '../../components/shared/vehicle-check-band/vehicle-check-band';
@@ -103,6 +105,8 @@ export class HomeComponent {
   );
   reviews = computed(() => this.dealerContext.reviews().slice(0, 3));
   business = this.dealerContext.businessInfo;
+  /** Phone link that dials from any phone (tel:+44…, no spaces). */
+  protected readonly tel = telHref;
   dealerName = this.dealerContext.dealerName;
 
   /**
@@ -123,23 +127,46 @@ export class HomeComponent {
   heroActiveIndex = signal(0);
   private heroRotateTimer: number | undefined;
 
+  private readonly document = inject(DOCUMENT);
+
   constructor() {
     this.destroyRef.onDestroy(() => {
       if (this.heroRotateTimer !== undefined) clearInterval(this.heroRotateTimer);
+      this.document.getElementById(DEALER_SCHEMA_ID)?.remove();
+    });
+    // The dealer's details for Google (schema.org AutoDealer). Also written while prerendering,
+    // so it is in the home page HTML.
+    effect(() => {
+      const b = this.business();
+      if (!b) return;
+      const domain = this.dealerContext.dealer()?.customDomains?.[0];
+      const base = domain ? `https://${domain}` : isPlatformBrowser(this.platformId) ? window.location.origin : '';
+      let script = this.document.getElementById(DEALER_SCHEMA_ID) as HTMLScriptElement | null;
+      if (!script) {
+        script = this.document.createElement('script');
+        script.type = 'application/ld+json';
+        script.id = DEALER_SCHEMA_ID;
+        this.document.head.appendChild(script);
+      }
+      script.textContent = JSON.stringify(dealerSchema(b, this.dealerName(), base));
     });
     afterNextRender(() => {
       if (!isPlatformBrowser(this.platformId)) return;
       this.heroRotateTimer = window.setInterval(() => {
+        this.heroMoved.set(true);
         this.heroActiveIndex.update((i) => (i + 1) % this.heroSlides.length);
       }, 8000);
     });
   }
 
+  /** True once the slides have moved, so there is a previous slide fading out. */
+  private readonly heroMoved = signal(false);
+
   /** Slide on show, the next one (preloading) and the previous one (still fading out). */
   heroNear(idx: number): boolean {
     const n = this.heroSlides.length;
     const a = this.heroActiveIndex();
-    return idx === a || idx === (a + 1) % n || idx === (a - 1 + n) % n;
+    return idx === a || idx === (a + 1) % n || (this.heroMoved() && idx === (a - 1 + n) % n);
   }
 
   heroSrcset(src: string): string {
@@ -150,13 +177,29 @@ export class HomeComponent {
   setHeroSlide(index: number): void {
     const n = this.heroSlides.length;
     if (n === 0) return;
+    this.heroMoved.set(true);
     this.heroActiveIndex.set(((index % n) + n) % n);
   }
 
-  stats = [
-    { value: '500+', label: 'Cars Sold', icon: 'car' },
-    { value: '18+', label: 'Years Experience', icon: 'clock' },
-    { value: '5★', label: 'Average Rating', icon: 'star' },
-    { value: '100%', label: 'Warranty Cover', icon: 'shield' },
-  ];
+  /** Average of the reviews on the site, or null when there are none. */
+  readonly rating = computed(() => {
+    const r = this.dealerContext.reviews();
+    if (!r.length) return null;
+    return { avg: (r.reduce((s, x) => s + x.rating, 0) / r.length).toFixed(1), count: r.length };
+  });
+
+  /**
+   * Only figures the site can work out itself (fix list, 4 Dec 2026): no "cars sold" count or
+   * other claims the dealer has not confirmed. Years count from 2006, when DriveLine started.
+   */
+  readonly stats = computed(() => {
+    const c = this.stockCounts();
+    const r = this.rating();
+    return [
+      ...(this.site.isTenant ? [] : [{ value: String(new Date().getFullYear() - 2006), label: 'Years trading' }]),
+      { value: String(c.car + c.van), label: 'In stock now' },
+      ...(r ? [{ value: r.avg, label: `Average of ${r.count} reviews` }] : []),
+      { value: 'Included', label: 'Warranty on every car' },
+    ];
+  });
 }

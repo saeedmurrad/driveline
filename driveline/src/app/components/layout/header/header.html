@@ -20,8 +20,8 @@
         @if (dealerSite.logoUrl(); as logo) {
           <img [src]="logo" [alt]="dealerName()" class="logo-mark h-10 max-w-[9rem] shrink-0 rounded-lg object-contain md:h-11" data-dealer-logo />
         } @else if (!dealerSite.isTenant) {
-          <img src="brand/driveline-mark.svg" alt="" width="44" height="44" data-theme-hide="prestige" class="logo-mark h-10 w-10 shrink-0 rounded-xl shadow-md shadow-rose-950/25 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105 md:h-11 md:w-11" />
-          <img src="brand/driveline-mark-prestige.svg" alt="" width="44" height="44" data-theme-only="prestige" class="logo-mark h-10 w-10 shrink-0 rounded-xl shadow-md shadow-black/25 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105 md:h-11 md:w-11" />
+          <span aria-hidden="true" data-theme-hide="prestige" class="dl-mark dl-mark-classic logo-mark h-10 w-10 shrink-0 rounded-xl shadow-md shadow-rose-950/25 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105 md:h-11 md:w-11"></span>
+          <span aria-hidden="true" data-theme-only="prestige" class="dl-mark dl-mark-prestige logo-mark h-10 w-10 shrink-0 rounded-xl shadow-md shadow-black/25 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105 md:h-11 md:w-11"></span>
         }
         <span class="logo-wordmark flex flex-col leading-none" [class.logo-wordmark-with-logo]="!!dealerSite.logoUrl()">
           <span class="text-base sm:text-lg md:text-xl font-bold font-display tracking-tight">{{ dealerName() }}</span>

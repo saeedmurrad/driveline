@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { isPlatformBrowser } from '@angular/common';
-import { DealerContextService } from '../../services/dealer-context.service';
+import { DealerContextService, telHref } from '../../services/dealer-context.service';
 import { EnquirySubmitService } from '../../services/enquiry-submit.service';
 import { validateEnquiryFields } from '../../utils/enquiry-validation';
 import { scrollFormAlertIntoView } from '../../utils/scroll-form-alert';
@@ -22,6 +22,8 @@ export class ContactComponent {
   private dealerContext = inject(DealerContextService);
 
   business = this.dealerContext.businessInfo;
+  /** Phone link that dials from any phone (tel:+44…, no spaces). */
+  protected readonly tel = telHref;
   dealerName = this.dealerContext.dealerName;
   salesMailtoHref = computed(
     () => `mailto:${this.dealerContext.salesEmail()}`,

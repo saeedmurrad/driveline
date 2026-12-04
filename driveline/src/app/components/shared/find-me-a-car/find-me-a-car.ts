@@ -37,7 +37,7 @@ import { scrollFormAlertIntoView } from '../../../utils/scroll-form-alert';
               <input id="fm-want" name="want" [(ngModel)]="form.want" placeholder="e.g. Nissan Qashqai" class="form-input py-2.5 text-sm" />
             </div>
             <div class="col-span-2 sm:col-span-1">
-              <label class="form-label text-xs" for="fm-budget">Budget up to</label>
+              <label class="form-label text-xs" for="fm-budget">Budget</label>
               <select id="fm-budget" name="budget" [(ngModel)]="form.budget" class="form-input py-2.5 text-sm">
                 @for (b of budgets; track b) { <option [value]="b">{{ b }}</option> }
               </select>
@@ -76,6 +76,7 @@ import { scrollFormAlertIntoView } from '../../../utils/scroll-form-alert';
             <button type="submit" class="btn-primary col-span-2 justify-center py-3 disabled:opacity-60" [disabled]="submitting()">
               {{ submitting() ? 'Sending…' : 'Find it for me' }}
             </button>
+            <p class="col-span-2 text-center text-[11px] text-stone-500 dark:text-slate-400">We use your details only to reply about this request. See our <a href="/legal/privacy-policy" class="underline">privacy policy</a>.</p>
           </form>
         }
       </div>
@@ -91,11 +92,11 @@ export class FindMeACarComponent {
   readonly submitting = signal(false);
   readonly error = signal<string | null>(null);
 
-  readonly budgets = ['£5,000', '£8,000', '£10,000', '£12,000', '£15,000', '£20,000', '£25,000+'];
+  readonly budgets = ['Up to £5,000', 'Up to £8,000', 'Up to £10,000', 'Up to £12,000', 'Up to £15,000', 'Up to £20,000', 'Up to £25,000', '£25,000 or more'];
   readonly fuels = ['Any', 'Petrol', 'Diesel', 'Hybrid', 'Electric'];
   readonly gearboxes = ['Any', 'Automatic', 'Manual'];
 
-  form = { want: '', budget: '£10,000', fuel: 'Any', gearbox: 'Any', firstName: '', lastName: '', phone: '', email: '' };
+  form = { want: '', budget: 'Up to £10,000', fuel: 'Any', gearbox: 'Any', firstName: '', lastName: '', phone: '', email: '' };
 
   submit(): void {
     const f = this.form;
@@ -109,7 +110,7 @@ export class FindMeACarComponent {
       'Find me a car',
       '',
       `Looking for: ${f.want || 'Open to suggestions'}`,
-      `Budget up to: ${f.budget}`,
+      `Budget: ${f.budget}`,
       `Fuel: ${f.fuel} · Gearbox: ${f.gearbox}`,
       '',
       `Name: ${f.firstName} ${f.lastName}`,

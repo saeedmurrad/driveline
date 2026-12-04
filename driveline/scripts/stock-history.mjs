@@ -5,7 +5,9 @@
  *   scripts/stock-history.json. When the current price is lower than the price it had
  *   in the previous snapshot, the car gets `previousPrice` + `priceReducedAt`. The site
  *   shows "Reduced" for PRICE_DROP_DAYS after that, and only when the old price was a
- *   real published price (seen in an earlier sync), so "was/now" claims stay genuine.
+ *   real published price (seen in an earlier sync) that stood for at least MIN_HELD_DAYS,
+ *   so "was/now" claims stay genuine (UK pricing guidance: a reference price must have been
+ *   charged for a reasonable period, commonly taken as 28 days).
  * - Sold: a car that was on the site last time but has left the Fengate feed (or is
  *   flagged sold) stays for SOLD_KEEP_DAYS with `status: 'sold'`, taken from the last
  *   committed copy of vehicles.data.ts, so buyers see stock moving and shared links
@@ -21,6 +23,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const PRICE_DROP_DAYS = 30;
+/** The old price must have been advertised this long before the cut to count as a "was" price. */
+export const MIN_HELD_DAYS = 28;
 export const SOLD_KEEP_DAYS = 7;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -94,7 +98,8 @@ for (const v of current.vehicles) {
   const latest = runs.at(-1);
   const before = runs.at(-2);
   const age = now.getTime() - new Date(latest.since).getTime();
-  if (latest.price === v.price && before.price > v.price && age <= PRICE_DROP_DAYS * DAY) {
+  const held = new Date(latest.since).getTime() - new Date(before.since).getTime();
+  if (latest.price === v.price && before.price > v.price && age <= PRICE_DROP_DAYS * DAY && held >= MIN_HELD_DAYS * DAY) {
     v.previousPrice = before.price;
     v.priceReducedAt = latest.since.slice(0, 10);
     reduced++;

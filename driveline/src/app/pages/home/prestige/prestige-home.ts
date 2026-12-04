@@ -270,7 +270,7 @@ export class PrestigeHomeComponent {
   badge(v: Vehicle): string | null {
     if (priceReduction(v)) return 'Reduced';
     if (v.isNew) return 'New in';
-    if (meetsUlezStandard(v)) return 'ULEZ';
+    if (meetsUlezStandard(v)) return 'London ULEZ';
     return null;
   }
 

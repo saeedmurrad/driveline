@@ -1014,6 +1014,14 @@ html.dark[data-theme='prestige'] .text-rose-700 { color: rgb(var(--p-rose-300));
 html.dark[data-theme='prestige'] .text-orange-700 { color: rgb(var(--p-orange-300)); }
 
 /* Elements that only exist in one theme */
+/* DriveLine logo mark (header, footer) as a CSS background, so only the theme on show downloads its
+   file: with two <img>s, Chrome downloaded the hidden one too, even with loading="lazy". Each file
+   sits behind its theme's selector because the first-paint CSS does not hide the other theme's
+   mark yet (the prerendered page has no data-theme). */
+.dl-mark { background: center / contain no-repeat; }
+html:not([data-theme='prestige']) .dl-mark-classic { background-image: url('/brand/driveline-mark.svg'); }
+html[data-theme='prestige'] .dl-mark-prestige { background-image: url('/brand/driveline-mark-prestige.svg'); }
+
 /* Values are space-separated lists, e.g. data-theme-hide="prestige forecourt" */
 html:not([data-theme='prestige']) [data-theme-only~='prestige'] { display: none !important; }
 html[data-theme='prestige'] [data-theme-hide~='prestige'] { display: none !important; }

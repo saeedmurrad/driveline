@@ -358,8 +358,8 @@ export class VehicleDetailComponent implements OnDestroy {
     canonical.href = url;
   }
 
+  /** Google's car listing data (schema.org Car + Offer). Also written while prerendering, so it is in the page HTML. */
   private upsertVehicleSchema(v: Vehicle, canonical: string): void {
-    if (!isPlatformBrowser(this.platformId)) return;
     const head = this.document.head;
     const id = 'vehicle-schema-jsonld';
     let script = this.document.getElementById(id) as HTMLScriptElement | null;
@@ -372,7 +372,7 @@ export class VehicleDetailComponent implements OnDestroy {
 
     const schema = {
       '@context': 'https://schema.org',
-      '@type': 'Vehicle',
+      '@type': v.category === 'van' ? 'Vehicle' : 'Car',
       name: `${v.year} ${v.make} ${v.model} ${v.derivative}`.trim(),
       brand: { '@type': 'Brand', name: v.make },
       model: `${v.model} ${v.derivative}`.trim(),
@@ -396,7 +396,7 @@ export class VehicleDetailComponent implements OnDestroy {
         '@type': 'Offer',
         priceCurrency: 'GBP',
         price: v.price,
-        availability: 'https://schema.org/InStock',
+        availability: v.status === 'sold' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
         itemCondition: 'https://schema.org/UsedCondition',
         url: canonical,
         seller: {

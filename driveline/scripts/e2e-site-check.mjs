@@ -549,7 +549,7 @@ await step('theme switch', async () => {
     await go('/');
   }
   check('theme: Prestige fonts load', await page.evaluate(() => !!document.getElementById('dl-prestige-fonts')));
-  check('theme: gold logo shows', await page.locator('img[src$="driveline-mark-prestige.svg"]').first().isVisible());
+  check('theme: gold logo shows', await page.locator('.dl-mark-prestige').first().isVisible());
   // Prestige has its own home page (hero car slider, the DriveLine car, stock grid with chips, finance panel)
   await page.locator('app-prestige-home .pf-hero .pf-show').waitFor({ timeout: 15000 }).catch(() => {});
   check('prestige home: hero slider loads', await page.locator('app-prestige-home .pf-hero .pf-slide').count() >= 2);

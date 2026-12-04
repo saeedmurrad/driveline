@@ -32,6 +32,12 @@ export function whatsAppDigits(number: string): string {
   return d.length >= 10 ? d : '';
 }
 
+/** A phone link that dials from any phone: tel:+441733563559 (no spaces, international). */
+export function telHref(number: string): string {
+  const d = whatsAppDigits(number);
+  return d ? `tel:+${d}` : 'tel:' + (number ?? '').replace(/[^\d+]/g, '');
+}
+
 /** A dealer's Hub settings in the shape the public pages already read. */
 export function dealerRecordFromSite(site: DealerSite): DealerRecord {
   const stamp = (site.updatedAt ?? new Date()).toISOString();
@@ -152,7 +158,7 @@ export class DealerContextService {
 
   /** Main phone number as shown to customers. */
   readonly phone = computed(() => (this.isTenant ? (this.site()?.phone ?? '') : DRIVELINE_PHONE));
-  readonly telHref = computed(() => 'tel:' + this.phone().replace(/[^\d+]/g, ''));
+  readonly telHref = computed(() => telHref(this.phone()));
   readonly callLabel = computed(() =>
     this.isTenant ? `Call ${this.dealerName()} on ${this.phone()}` : `Call DriveLine on ${DRIVELINE_PHONE}`,
   );
