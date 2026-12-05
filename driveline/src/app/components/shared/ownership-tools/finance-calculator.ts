@@ -54,17 +54,21 @@ import { financeIllustration, formatGbp } from '../../../utils/vehicle-insights'
       <p class="text-xs leading-relaxed text-stone-500 dark:text-slate-400">
         Illustrative Hire Purchase example at {{ apr }}% APR representative. Your actual rate depends on your circumstances and is subject to status and a credit check. Finance is arranged through third-party lenders. Over-18s and UK residents only.
       </p>
-      <a routerLink="/finance" class="btn-primary w-full justify-center">Apply for this quote</a>
+      <a routerLink="/finance" [queryParams]="{ vehicle: vehicle.id, car: carLabel, deposit: deposit(), term: term() }"
+        class="btn-primary w-full justify-center">Apply for this quote</a>
     </div>
   `,
 })
 export class FinanceCalculatorComponent {
   @Input({ required: true }) set vehicleInput(v: Vehicle) {
     this.vehicle = v;
+    this.carLabel = [v.year, v.make, v.model, v.derivative].filter(Boolean).join(' ');
     this.price.set(v.price);
     this.deposit.set(0);
   }
   vehicle!: Vehicle;
+  /** The car's name on the finance form, where "Apply for this quote" takes the car, deposit and term. */
+  carLabel = '';
 
   readonly apr = FINANCE_ILLUSTRATIVE_PARAMS.representativeApr;
   readonly terms = [24, 36, 48, 60];

@@ -201,6 +201,10 @@
             <input [(ngModel)]="enquiry.vehicleOfInterest" name="vehicleOfInterest" type="text" placeholder="e.g. BMW 3 Series" class="form-input">
           </div>
           <div>
+            <label class="form-label" for="finance-deposit">Deposit (£)</label>
+            <input id="finance-deposit" [(ngModel)]="enquiry.depositAmount" name="depositAmount" type="number" min="0" inputmode="numeric" placeholder="Optional, e.g. 1000" class="form-input">
+          </div>
+          <div>
             <label class="form-label">Preferred Loan Term</label>
             <div class="relative">
               <select aria-label="Preferred loan term" [(ngModel)]="enquiry.loanTerm" name="loanTerm" class="form-select pr-10">

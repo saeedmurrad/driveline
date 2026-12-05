@@ -9,7 +9,7 @@
         <h1 class="fc-kinetic"><span class="fc-line"><span data-home-headline>{{ dealer.homeHeadline() || 'Used cars from ' + dealer.dealerName() }}</span></span></h1>
         <p class="fc-hero-lead" data-home-intro>{{ dealer.homeIntro() || counts().car + counts().van + ' vehicles on the forecourt today.' }}</p>
       } @else {
-      <p class="fc-tag-red">Est. {{ since }} · Fengate, Peterborough</p>
+      <p class="fc-tag-red">Est. {{ since }} · Peterborough</p>
       <h1 class="fc-kinetic">
         <span class="fc-line"><span>Quality</span></span>
         <span class="fc-line"><span>used cars,</span></span>
@@ -62,7 +62,7 @@
     <dl class="fc-counters" [class.on]="countersOn()">
       <div><dd>{{ counterValues()[0] }}</dd><dt>Vehicles in stock</dt></div>
       <div><dd>{{ counterValues()[1] }}</dd><dt>Makes on the forecourt</dt></div>
-      <div><dd>{{ counterValues()[2] }}</dd><dt>Years on Fengate</dt></div>
+      <div><dd>{{ counterValues()[2] }}</dd><dt>Years in Peterborough</dt></div>
       <div><dd>{{ counterValues()[3] }}</dd><dt>Days a week open</dt></div>
     </dl>
   </div>

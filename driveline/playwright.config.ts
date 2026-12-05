@@ -24,18 +24,22 @@ const EVIDENCE = `tmp/e2e-evidence/${process.env.DL_RUN_ID}-${TARGET}`;
 process.env.DL_EVIDENCE = EVIDENCE;
 // DL_VIDEO=failures keeps video and trace only for failed tests (smaller runs); default: every test.
 const KEEP = process.env.DL_VIDEO === 'failures' ? 'retain-on-failure' : 'on';
+// A local run takes only the @writes cases, unless DL_ALL=1: then the look-only cases run on the local build
+// too (to check a fix before it goes live).
+const LOCAL_ALL = TARGET === 'local' && process.env.DL_ALL === '1';
 
 /**
  * Which tests a project runs, from the tags each test carries:
  *   @desktop / @phone   the sheet's "Devices" column
  *   @writes             sends a form or changes data: local build + emulators only, never live
+ *                       (a local run takes only these, unless DL_ALL=1)
  *   @stagehand          driven by Stagehand, which only drives Chrome
  */
 function pick(device: 'desktop' | 'phone', engine: 'chrome' | 'webkit'): RegExp {
   const must = [`(?=.*@${device}\\b)`];
   const mustNot: string[] = [];
   if (TARGET === 'live') mustNot.push('@writes');
-  else must.push('(?=.*@writes\\b)');
+  else if (!LOCAL_ALL) must.push('(?=.*@writes\\b)');
   if (engine === 'webkit') mustNot.push('@stagehand');
   return new RegExp(`^${must.join('')}${mustNot.map((t) => `(?!.*${t}\\b)`).join('')}`);
 }

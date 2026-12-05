@@ -15,12 +15,19 @@ test('CAR-07 Apply for this quote', { tag: tagsFor('CAR-07') }, async ({ page, s
     await expect(page, 'The finance page opens').toHaveURL(/\/finance/);
   });
 
-  await test.step('The finance page has this car as the Vehicle of Interest', async () => {
+  await test.step('The finance page has this car, the deposit and the term filled in', async () => {
     const field = page.locator('[name="vehicleOfInterest"]');
+    const deposit = page.getByLabel('Deposit (£)');
+    const term = page.getByRole('combobox', { name: 'Preferred loan term' });
     await expect(field, 'The Vehicle of Interest box is on the page').toBeVisible();
+    const read = (box: typeof field) => box.inputValue({ timeout: 2_000 }).catch(() => '(no box)');
     const value = await field.inputValue();
-    test.info().annotations.push({ type: 'measured', description: `Vehicle of Interest: “${value}” · address: ${page.url()}` });
-    expect(value, 'Vehicle of Interest is filled in with this car (Audi A6 Avant)').toMatch(/Audi.*A6/i);
-    // "Ideally with the chosen deposit and term too": recorded above (the address), not counted.
+    test.info().annotations.push({
+      type: 'measured',
+      description: `Vehicle of Interest: “${value}” · deposit: “${await read(deposit)}” · term: “${await read(term)}” · address: ${page.url()}`,
+    });
+    expect.soft(value, 'Vehicle of Interest is filled in with this car (Audi A6 Avant)').toMatch(/Audi.*A6/i);
+    await expect.soft(deposit, 'Deposit is the £1,000 chosen in the calculator').toHaveValue('1000');
+    await expect.soft(term, 'Loan term is the 36 months chosen in the calculator').toHaveValue('36');
   });
 });

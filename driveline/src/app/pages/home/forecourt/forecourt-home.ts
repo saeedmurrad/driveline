@@ -188,7 +188,7 @@ export class ForecourtHomeComponent {
 
   // ---------------- Timeline (draws itself while you scroll through it) ----------------
   readonly steps = [
-    { t: 'Choose', d: 'Browse online or walk the forecourt on Fengate, seven days a week.' },
+    { t: 'Choose', d: 'Browse online or walk our Peterborough forecourt, seven days a week.' },
     { t: 'Check', d: 'Test drive it, or ask for a live video walkaround. Full history and MOT shown.' },
     { t: 'Reserve', d: 'Call or message to hold it. We sort finance and part exchange.' },
     { t: 'Drive away', d: 'Collect it from the forecourt, or we deliver anywhere in the UK.' },

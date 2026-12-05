@@ -112,6 +112,9 @@ export const test = base.extend<Fixtures>({
         const url = TARGET === 'local' ? `${path}${path.includes('?') ? '&' : '?'}emulators=1` : path;
         await page.goto(url, { waitUntil: 'load' });
         await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {});
+        // A prerendered page only works once Angular has taken it over, removing each component's `ngh` marker as
+        // it goes. Text typed before that is wiped (seen in STK-03 on a busy machine), so wait for the markers to go.
+        await page.waitForFunction(() => !document.querySelector('[ngh]'), undefined, { timeout: 10_000 }).catch(() => {});
       },
       text: () => page.locator('body').innerText(),
     });

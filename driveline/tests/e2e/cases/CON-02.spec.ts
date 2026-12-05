@@ -26,9 +26,13 @@ test('CON-02 No old Fengate Car Sales brand', { tag: tagsFor('CON-02') }, async 
       const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
       const lines = ['page,text mentions,links to fengatecarsales.co.uk'];
       let pages = 0;
+      let photoPages = 0;
       for (const url of urls) {
-        const html = await (await request.get(url)).text();
-        // Text a visitor (or a search engine) reads: no scripts, no inline styles (a CSS class is named search-widget--fengate).
+        // The sitemap lists live addresses: fetch the same page from the site under test (live, or a local build).
+        const { pathname, search } = new URL(url);
+        const html = await (await request.get(pathname + search)).text();
+        if (html.includes('/stock/fengate/')) photoPages++;
+        // Text a visitor (or a search engine) reads: no scripts, no inline styles.
         const text = html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ');
         const mentions = brandMentions(text).length;
         const links = (html.match(/href="https?:\/\/(www\.)?fengatecarsales\.co\.uk[^"]*"/g) ?? []).length;
@@ -39,6 +43,8 @@ test('CON-02 No old Fengate Car Sales brand', { tag: tagsFor('CON-02') }, async 
       }
       await testInfo.attach('fengate-by-page.csv', { body: lines.join('\n'), contentType: 'text/csv' });
       testInfo.annotations.push({ type: 'measured', description: `Sitemap sweep: ${pages} of ${urls.length} pages mention Fengate or link to fengatecarsales.co.uk` });
+      // Not shown on the page, so not counted above; recorded so the photo file names are not forgotten.
+      testInfo.annotations.push({ type: 'note', description: `Photo file addresses with /stock/fengate/ in them: ${photoPages} of ${urls.length} pages (not visible text)` });
       expect.soft(pages, `Pages in the sitemap that mention the old brand (of ${urls.length})`).toBe(0);
     }
   });
@@ -51,6 +57,8 @@ test('CON-02 No old Fengate Car Sales brand', { tag: tagsFor('CON-02') }, async 
       testInfo.annotations.push({ type: 'measured', description: `View full advert → ${href}` });
       // Checked by its address rather than opened: the link leaves the site.
       expect.soft(href, '‘View full advert’ does not lead to the old Fengate Car Sales site').not.toMatch(/fengatecarsales\.co\.uk/i);
+    } else {
+      testInfo.annotations.push({ type: 'measured', description: 'No ‘View full advert’ link on the car page' });
     }
   });
 

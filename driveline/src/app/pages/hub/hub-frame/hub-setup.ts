@@ -18,7 +18,7 @@ import { LEGACY_DEALER_ID, PLAN_LABELS, type DealerPlan } from '../../../models/
         <p class="mt-2 text-sm text-stone-600">Switch it on to add cars, photos and website details for {{ name() }}.</p>
         @if (isDriveLine()) {
           <p class="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200" data-hub-setup-driveline>
-            Cars added here will not show on drivelinecarsales.co.uk yet. That site still lists the stock copied from Fengate.
+            Cars added here will not show on drivelinecarsales.co.uk yet. That site still lists the stock copied from the old website.
             To try the Hub with another dealer instead, use <a routerLink="/hub/dealers" class="font-semibold underline">Dealers</a>.
           </p>
         }

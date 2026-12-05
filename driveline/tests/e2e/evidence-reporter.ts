@@ -122,7 +122,8 @@ class EvidenceReporter implements Reporter {
       errors: result.errors.map((e) => clean(e.message ?? String(e.value ?? '')).split('\n').slice(0, 6).join('\n')),
       files,
       ai,
-      annotations: test.annotations.concat(result.annotations ?? []),
+      // Notes added while a test runs show up on both the test and the result: keep one of each.
+      annotations: [...new Map(test.annotations.concat(result.annotations ?? []).map((a) => [`${a.type}\n${a.description ?? ''}`, a])).values()],
     });
   }
 

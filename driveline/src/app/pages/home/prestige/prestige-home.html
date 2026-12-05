@@ -20,7 +20,7 @@
         <h1 class="pf-title"><span class="pf-w" data-home-headline>{{ dealer.homeHeadline() || 'Used cars from ' + dealer.dealerName() }}</span></h1>
         <p class="pf-lead" data-home-intro>{{ dealer.homeIntro() || counts().car + counts().van + ' vehicles in stock.' }}</p>
       } @else {
-        <p class="pf-pill">Used cars · Fengate, Peterborough <i></i></p>
+        <p class="pf-pill">Used cars · Peterborough <i></i></p>
         <h1 class="pf-title"><span class="pf-w">Quality cars,</span> <span class="pf-w pf-gold">honestly priced.</span></h1>
         <p class="pf-lead">{{ counts().car }} cars and {{ counts().van }} vans in stock. Every one inspected, with our own warranty and finance available.</p>
       }
@@ -254,7 +254,7 @@
   <div class="pf-steps">
     @for (s of [
       { t: 'Choose your car', d: 'Browse, compare side by side and save favourites. Every price is the price you pay.' },
-      { t: 'See it your way', d: 'Test drive at our Fengate showroom, or ask for a live video walkaround.' },
+      { t: 'See it your way', d: 'Test drive at our Peterborough showroom, or ask for a live video walkaround.' },
       { t: 'Drive away', d: 'Pay, finance or part exchange, then collect it or have it delivered.' },
     ]; track s.t; let i = $index) {
       <div class="pf-step" appReveal data-reveal="zoom" [style.--d]="i * 140 + 'ms'">

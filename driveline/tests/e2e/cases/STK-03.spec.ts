@@ -7,9 +7,9 @@ import { startStagehand } from '../stagehand';
 /**
  * On /cars the search box is the "Model" field of the search panel (placeholder "Any Model"). It filters on
  * make, model, trim, colour and description. The "Search by make, model or keyword" box is the home page's.
- * The field has no label a screen reader can read, so it is found by its placeholder.
+ * It is found by its label, the name a screen reader reads out.
  */
-const modelBox = (page: Page) => page.locator('app-search-widget').getByPlaceholder('Any Model');
+const modelBox = (page: Page) => page.locator('app-search-widget').getByLabel('Model', { exact: true });
 const BOX_XPATH = '//app-search-widget//input[@placeholder="Any Model"]';
 
 async function totalShown(page: Page): Promise<number> {
@@ -35,7 +35,7 @@ test('STK-03 Keyword search', { tag: tagsFor('STK-03') }, async ({ page, site })
   });
 
   await test.step('1. Type Qashqai in the search box', async () => {
-    test.info().annotations.push({ type: 'note', description: 'On /cars the search box is the Model field (placeholder “Any Model”); it has no label for screen readers' });
+    test.info().annotations.push({ type: 'note', description: 'On /cars the search box is the Model field (placeholder “Any Model”), found by its label “Model”' });
     await search(page, 'Qashqai');
     const titles = await page.locator('app-vehicle-card h3').allInnerTexts();
     test.info().annotations.push({ type: 'measured', description: `Qashqai → ${titles.length} shown: ${titles.join(' | ')}` });

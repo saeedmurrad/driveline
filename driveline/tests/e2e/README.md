@@ -11,9 +11,11 @@ DL_TARGET=local npx playwright test               # cases that send forms: local
 npx playwright test --grep @CAR-06                # one case
 npx playwright test --project chrome-desktop      # one browser
 DL_VIDEO=failures npx playwright test             # keep video and trace for failed tests only
+DL_TARGET=local DL_ALL=1 npx playwright test --grep @CAR-07   # look-only case on a local build (check a fix before it goes live)
 ```
 
-A local run needs the site served (`node scripts/serve-dist.mjs`, port 4310) and the emulators:
+A local run needs the site served (`node scripts/serve-dist.mjs`, port 4310; `DIST=<folder> PORT=<port>` serve another
+build, with `BASE_URL=http://127.0.0.1:<port>` for the tests) and the emulators:
 
 ```bash
 export JAVA_HOME=/opt/homebrew/opt/openjdk@21 PATH="/opt/homebrew/opt/openjdk@21/bin:$PATH"
