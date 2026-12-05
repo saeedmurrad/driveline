@@ -228,6 +228,7 @@ export class PrestigeHomeComponent {
   }
 
   // ---------------- Stock grid + finance panel ----------------
+  // No "Reduced" chip here (Saeed, 5 Dec 2026); the price-drop data stays.
   readonly chips: Chip[] = [
     { id: 'all', label: 'All', test: (v) => v.category !== 'van' },
     { id: 'suv', label: 'SUV', test: (v) => v.category !== 'van' && /suv|4x4/i.test(v.bodyType) },
@@ -235,7 +236,6 @@ export class PrestigeHomeComponent {
     { id: 'estate', label: 'Estate', test: (v) => v.category !== 'van' && /estate/i.test(v.bodyType) },
     { id: 'auto', label: 'Automatic', test: (v) => v.category !== 'van' && v.transmission === 'Automatic' },
     { id: 'u10', label: 'Under £10k', test: (v) => v.category !== 'van' && v.price < 10000 },
-    { id: 'reduced', label: 'Reduced', test: (v) => priceReduction(v) > 0 },
     { id: 'vans', label: 'Vans', test: (v) => v.category === 'van' },
   ];
   readonly chip = signal('all');
