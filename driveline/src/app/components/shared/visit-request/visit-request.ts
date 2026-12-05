@@ -72,15 +72,18 @@ export class VisitRequestComponent implements OnInit {
 
   ngOnInit(): void {
     this.form.message = this.initialNote;
+    // The visitor's own calendar day (toISOString would give the UTC day, which is yesterday just after
+    // midnight in British Summer Time)
+    const day = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const today = new Date();
-    this.minDate = today.toISOString().slice(0, 10);
-    const tomorrow = new Date(today.getTime() + 86_400_000);
-    this.form.date = tomorrow.toISOString().slice(0, 10);
+    this.minDate = day(today);
+    this.form.date = day(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1));
   }
 
   submit(): void {
     const f = this.form;
-    const invalid = validateEnquiryFields(f);
+    // A typed date skips the date picker's own limit, so check it here too
+    const invalid = validateEnquiryFields(f) ?? (f.date && f.date < this.minDate ? 'Please pick today or a later day.' : null);
     if (invalid) {
       this.error.set(invalid);
       scrollFormAlertIntoView(this.platformId, 'visit-request-alert');

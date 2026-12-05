@@ -25,6 +25,8 @@ export class EnquirySubmitService {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly leads = inject(LeadsService);
   private readonly alerts = inject(AlertsService);
+  /** Enquiries being sent right now: a second press of Send (a double-click) is ignored, not saved twice. */
+  private readonly inFlight = new Set<string>();
 
   async submit(
     enquiry: PlatformEnquiryPayload,
@@ -39,6 +41,18 @@ export class EnquirySubmitService {
       return;
     }
 
+    const key = `${enquiry.type}\n${enquiry.mailtoBody}`;
+    if (this.inFlight.has(key)) return;
+
+    // With no connection, say so and keep the form as typed. Trying anyway would queue the write inside
+    // Firestore, which sends it on its own once the connection is back: the customer, told it failed, sends
+    // again and the dealer gets it twice.
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      callbacks.onError(`You seem to be offline, so this was not sent. What you typed is still here: press Send again when you are back online, or call us on ${this.dealerContext.phone()}.`);
+      return;
+    }
+
+    this.inFlight.add(key);
     callbacks.setSubmitting(true);
 
     // Static site: store the enquiry in Firestore so it shows up in /hub.
@@ -60,6 +74,7 @@ export class EnquirySubmitService {
       } catch {
         this.fallbackToEmail(enquiry, callbacks);
       } finally {
+        this.inFlight.delete(key);
         callbacks.setSubmitting(false);
       }
       return;
@@ -78,6 +93,7 @@ export class EnquirySubmitService {
     } catch {
       this.fallbackToEmail(enquiry, callbacks);
     } finally {
+      this.inFlight.delete(key);
       callbacks.setSubmitting(false);
     }
   }

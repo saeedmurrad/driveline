@@ -21,6 +21,11 @@ import { summariseMot, type MotHistory, type MotSummary } from '../../../models/
 import { Vehicle } from '../../../models/vehicle.model';
 import type { DvlaVehicleDetails } from '../../../models/dvla-vehicle.model';
 import { DvlaVehicleService } from '../../../services/dvla-vehicle.service';
+import { DealerContextService } from '../../../services/dealer-context.service';
+
+/** Most photos a customer can add, and the largest size of each. */
+export const PX_MAX_PHOTOS = 10;
+const PX_MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
 @Component({
   selector: 'app-part-exchange-form',
@@ -34,6 +39,16 @@ export class PartExchangeFormComponent {
   /** Hide the Look up button when this build has no lookup service. */
   readonly lookupAvailable = this.dvlaVehicle.isAvailable();
   private enquirySubmit = inject(EnquirySubmitService);
+  private dealerContext = inject(DealerContextService);
+
+  /**
+   * Photos of the customer's car. The website cannot store customer photos (only staff may upload files), so they
+   * stay on the customer's device: previews here, then after sending the form a button shares them to the
+   * dealer on WhatsApp (the phone's share sheet where it can share files, otherwise a WhatsApp chat to attach them).
+   */
+  readonly photos = signal<{ file: File; url: string }[]>([]);
+  readonly photoNotice = signal<string | null>(null);
+  readonly maxPhotos = PX_MAX_PHOTOS;
 
   /** Full sell-your-car page vs compact modal on vehicle detail */
   @Input() variant: 'page' | 'modal' = 'page';
@@ -256,6 +271,13 @@ export class PartExchangeFormComponent {
   }
 
   submitForm() {
+    // Step 3 (your details) is checked like every other form: without it an empty form "sent" nothing useful
+    const invalid = validateEnquiryFields(this.contact);
+    if (invalid) {
+      this.submitError.set(invalid);
+      scrollFormAlertIntoView(this.platformId, 'part-exchange-submit-alert');
+      return;
+    }
     const vo = this.vehicleOfInterest;
     const v = this.vehicle;
     const c = this.contact;
@@ -298,6 +320,7 @@ export class PartExchangeFormComponent {
       `Transported animals: ${v.transportedAnimals ? 'Yes' : 'No'}`,
       `Used by smoker: ${v.usedBySmoker ? 'Yes' : 'No'}`,
       v.additionalDetails ? `Additional details:\n${v.additionalDetails}` : '',
+      this.photos().length ? `Photos: ${this.photos().length} chosen; the customer is asked to send them on WhatsApp` : '',
       '',
       '--- Contact ---',
       `Name: ${c.firstName} ${c.lastName}`,
@@ -331,6 +354,49 @@ export class PartExchangeFormComponent {
         setSubmitting: (v) => this.submitSending.set(v),
       },
     );
+  }
+
+  addPhotos(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const picked = [...(input.files ?? [])];
+    input.value = ''; // picking the same photo again after removing it still works
+    const images = picked.filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
+    const small = images.filter((f) => f.size <= PX_MAX_PHOTO_BYTES);
+    const room = PX_MAX_PHOTOS - this.photos().length;
+    const taken = small.slice(0, Math.max(room, 0));
+    const notes: string[] = [];
+    if (images.length < picked.length) notes.push('Only photos can be added.');
+    if (small.length < images.length) notes.push('Photos over 10 MB were left out.');
+    if (small.length > taken.length) notes.push(`You can add up to ${PX_MAX_PHOTOS} photos, so ${small.length - taken.length} ${small.length - taken.length === 1 ? 'was' : 'were'} not added.`);
+    this.photoNotice.set(notes.length ? notes.join(' ') : null);
+    if (!taken.length) return;
+    this.photos.update((list) => [...list, ...taken.map((file) => ({ file, url: URL.createObjectURL(file) }))]);
+  }
+
+  removePhoto(index: number): void {
+    const list = [...this.photos()];
+    const [gone] = list.splice(index, 1);
+    if (gone) URL.revokeObjectURL(gone.url);
+    this.photos.set(list);
+    this.photoNotice.set(null);
+  }
+
+  /** After sending: share the photos to the dealer (share sheet with the files, or a WhatsApp chat). */
+  async sendPhotos(): Promise<void> {
+    const files = this.photos().map((p) => p.file);
+    const v = this.vehicle;
+    const car = [v.registration, v.make, v.model].filter(Boolean).join(' ').trim() || 'my car';
+    const text = `Hi, here are ${files.length === 1 ? 'the photo' : `the ${files.length} photos`} of ${car} for my ${this.vehicleOfInterest ? 'part exchange' : 'valuation'} request.`;
+    const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+    if (files.length && nav.share && nav.canShare?.({ files, text })) {
+      try {
+        await nav.share({ files, text });
+        return;
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') return;
+      }
+    }
+    window.open(this.dealerContext.whatsAppUrl(text), '_blank', 'noopener');
   }
 
   onModalDone() {
