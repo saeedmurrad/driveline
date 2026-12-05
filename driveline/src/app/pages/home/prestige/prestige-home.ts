@@ -14,7 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { VehicleService } from '../../../services/vehicle.service';
 import { DealerContextService } from '../../../services/dealer-context.service';
 import { Vehicle } from '../../../models/vehicle.model';
-import { meetsUlezStandard, priceReduction } from '../../../utils/vehicle-insights';
+import { meetsUlezStandard } from '../../../utils/vehicle-insights';
 import { webpSrcset, IMG_SIZES } from '../../../utils/stock-image';
 import { ThumbPipe } from '../../../pipes/thumb.pipe';
 import {
@@ -228,7 +228,7 @@ export class PrestigeHomeComponent {
   }
 
   // ---------------- Stock grid + finance panel ----------------
-  // No "Reduced" chip here (Saeed, 5 Dec 2026); the price-drop data stays.
+  // No "Reduced" chip or badge on this page (Saeed, 5 Dec 2026); the price-drop data stays.
   readonly chips: Chip[] = [
     { id: 'all', label: 'All', test: (v) => v.category !== 'van' },
     { id: 'suv', label: 'SUV', test: (v) => v.category !== 'van' && /suv|4x4/i.test(v.bodyType) },
@@ -268,7 +268,6 @@ export class PrestigeHomeComponent {
   }
 
   badge(v: Vehicle): string | null {
-    if (priceReduction(v)) return 'Reduced';
     if (v.isNew) return 'New in';
     if (meetsUlezStandard(v)) return 'London ULEZ';
     return null;
