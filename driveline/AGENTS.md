@@ -197,7 +197,10 @@ After pushing, watch the deploy with `gh run watch`, then check the live site (f
   - Its secrets are `DVLA_API_KEY`, `MOT_CLIENT_ID`, `MOT_CLIENT_SECRET`, `MOT_TOKEN_URL`, `MOT_API_KEY`, `VAPID_PRIVATE_JWK` and `PUSH_ADMIN_KEY`. They live only on Cloudflare; never put them in the repo or print them.
   - Check it with `curl -H "Origin: https://drivelinecarsales.co.uk" https://driveline-dvla-ves-proxy.snatechltd.workers.dev/health`, which should return `{"dvla":true,"mot":true,"push":true}`.
   - The DVSA MOT key must be used at least every 90 days; the live car pages do that.
-- **Firestore rules:** `npm run deploy:rules`. The Firebase account is saeedmurrad@gmail.com.
+- **Firestore and Storage rules: do not deploy them from this repo.** Since 5 December 2026 the project's live rules are a combined file (this site's rules plus SNA Hub's), built and deployed from the private SNA Hub repo. Deploying `firestore.rules` or `storage.rules` from here would put the website-only rules back and lock every SNA Hub login out, so `npm run deploy:rules` now stops with a message.
+  - To change a rule: edit it here and run `npm run test:rules`. Then the SNA Hub repo takes a copy of the file, rebuilds the combined rules, runs both rule tests and deploys them. That deploy needs Saeed's yes.
+  - The website's automatic deploy (`.github/workflows/deploy-website.yml`) publishes pages only, never rules.
+  - The Firebase account is saeedmurrad@gmail.com.
 - **Local secret files** (git-ignored; **never delete them**):
   - `.env.push-admin.local`: the admin key for `alerts:send`.
   - `workers/dvla-ves-proxy/.env.vapid-private.local`: the alert signing key. Making a new pair switches off alerts for everyone who signed up.
