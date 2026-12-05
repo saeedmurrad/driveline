@@ -27,7 +27,7 @@ interface PostcodeResult {
     }
     @if (miles() != null) {
       <div class="mt-3 rounded-xl bg-sky-50 p-3 text-sm text-sky-900 ring-1 ring-sky-100 dark:bg-sky-950/40 dark:text-sky-100 dark:ring-sky-900" role="status">
-        <p><strong class="tabular-nums">About {{ miles() }} miles</strong> from our Peterborough forecourt{{ place() ? ' to ' + place() : '' }} (as the crow flies).</p>
+        <p><strong class="tabular-nums">About {{ miles() }} {{ miles() === 1 ? 'mile' : 'miles' }}</strong> from our Peterborough forecourt{{ place() ? ' to ' + place() : '' }} (as the crow flies).</p>
         <p class="mt-1 text-xs opacity-80">{{ (miles() ?? 0) <= 30 ? 'You’re local — pop in any day, or we can bring it to you.' : 'We deliver across the UK. Ask for a delivery quote.' }}</p>
         <a [href]="whatsAppQuote()" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex text-xs font-bold text-emerald-700 underline underline-offset-2 dark:text-emerald-300">Get a delivery quote on WhatsApp →</a>
       </div>

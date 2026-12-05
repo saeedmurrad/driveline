@@ -1,6 +1,7 @@
 import { BootFitComponent } from '../../components/shared/boot-fit/boot-fit';
 import { ThumbPipe } from '../../pipes/thumb.pipe';
 import { webpAt } from '../../utils/stock-image';
+import { lockPageScroll, unlockPageScroll } from '../../utils/scroll-lock';
 import {
   effect,
   ElementRef,
@@ -249,7 +250,18 @@ export class VehicleDetailComponent implements OnDestroy {
    */
   readonly printImagesReady = signal(false);
 
+  /** True while this page holds the page-scroll lock for a booking or part-exchange pop-up. */
+  private popupLocked = false;
+
   constructor() {
+    // The page behind a booking or part-exchange pop-up must not scroll
+    effect(() => {
+      const open = !!this.visitKind() || this.partExchangeOpen();
+      if (!isPlatformBrowser(this.platformId) || open === this.popupLocked) return;
+      this.popupLocked = open;
+      if (open) lockPageScroll(this.document);
+      else unlockPageScroll(this.document);
+    });
     afterNextRender(() => {
       const ready = () => this.printImagesReady.set(true);
       // Ctrl/Cmd+P without the button: the photos are already there by then
@@ -295,11 +307,15 @@ export class VehicleDetailComponent implements OnDestroy {
   @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.visitKind()) this.closeVisit();
+    if (this.partExchangeOpen()) this.closePartExchange();
   }
 
   ngOnDestroy(): void {
     this.summaryObserver?.disconnect();
-    if (isPlatformBrowser(this.platformId)) this.document.body.style.overflow = '';
+    if (isPlatformBrowser(this.platformId) && this.popupLocked) {
+      this.popupLocked = false;
+      unlockPageScroll(this.document);
+    }
     this.stopGalleryAutoplay();
     this.clearVehicleSchema();
   }

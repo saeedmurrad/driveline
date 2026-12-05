@@ -1,3 +1,4 @@
+import { lockPageScroll, unlockPageScroll } from '../../../utils/scroll-lock';
 import {
   Component,
   DOCUMENT,
@@ -152,7 +153,7 @@ export class VehicleGalleryComponent {
     this.resetZoom();
     this.open.set(true);
     if (this.browser) {
-      this.document.body.style.overflow = 'hidden';
+      lockPageScroll(this.document);
       setTimeout(() => this.viewerEl()?.nativeElement.focus(), 0);
     }
   }
@@ -162,7 +163,7 @@ export class VehicleGalleryComponent {
     this.open.set(false);
     this.gridMode.set(false);
     if (this.browser) {
-      this.document.body.style.overflow = '';
+      unlockPageScroll(this.document);
       if (restoreFocus) this.returnFocus?.focus?.();
     }
   }
