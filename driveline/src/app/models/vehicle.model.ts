@@ -31,8 +31,6 @@ export interface Vehicle {
   isFeatured?: boolean;
   dateAdded: string;
 
-  /** Canonical advert on fengatecarsales.co.uk (built from stock API slugs) */
-  sourceListingUrl?: string;
   seats?: number;
   /** UK annual road tax (£), 12-month rate when provided by stock feed */
   taxRate12Month?: number;

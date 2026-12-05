@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const OUT = join(ROOT, 'src/app/data/vehicles.data.ts');
-const IMAGE_OUT_DIR = join(ROOT, 'public/stock/fengate');
+const IMAGE_OUT_DIR = join(ROOT, 'public/stock/driveline');
 /** DriveLine-branded photos and the source photo each was made from (scripts/brand-stock-photos.mjs). */
 const BRANDING = join(ROOT, 'scripts/stock-photo-branding.json');
 const branded = existsSync(BRANDING) ? (JSON.parse(readFileSync(BRANDING, 'utf8')).photos ?? {}) : {};
@@ -61,7 +61,7 @@ function imageExtFromUrl(url) {
 
 function buildLocalImagePath(stockId, index, remoteUrl) {
   const ext = imageExtFromUrl(remoteUrl);
-  return `stock/fengate/${stockId}-${String(index + 1).padStart(2, '0')}${ext}`;
+  return `stock/driveline/${stockId}-${String(index + 1).padStart(2, '0')}${ext}`;
 }
 
 async function downloadImageToPublic(remoteUrl, localRelativePath) {
@@ -142,10 +142,6 @@ function mapToVehicle(api, localImages) {
   const doors = typeof api.doors === 'number' && api.doors > 0 ? api.doors : 5;
   const owners = typeof api.owner_count === 'number' ? api.owner_count : 0;
 
-  const seg = api.vehicle_type === 'van' ? 'vans' : 'cars';
-  const slug = `${api.manufacturer}-${api.model}-${api.derivative}-${api.id}`;
-  const sourceListingUrl = `${ORIGIN}/used/${seg}/${slug}/`;
-
   const v = {
     id: String(api.id),
     make: api.manufacturer_display || capitalize(api.manufacturer || 'Unknown'),
@@ -174,7 +170,6 @@ function mapToVehicle(api, localImages) {
     bhp: api.bhp != null ? Math.round(api.bhp) : undefined,
     topSpeedMph: api.max_speed != null ? Math.round(api.max_speed) : undefined,
     dateAdded: formatDateAdded(api),
-    sourceListingUrl,
   };
   if (api.reserved === true) v.status = 'reserved';
   if (typeof api.youtube_link === 'string' && /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(api.youtube_link.trim())) {
@@ -298,7 +293,7 @@ async function main() {
   const file = `import { Vehicle } from '../models/vehicle.model';
 
 /**
- * Live stock mirrored from Fengate Car Sales (fengatecarsales.co.uk).
+ * Live stock, synced from the dealer's stock feed.
  * Regenerate: \`npm run sync:stock\`
  */
 export const VEHICLES: Vehicle[] = ${json};

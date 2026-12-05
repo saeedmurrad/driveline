@@ -8,7 +8,7 @@
  * Vehicles left without photos get `photosPending: true` and show a branded
  * "photos coming soon" panel instead. Featured slots go to the newest cars with photos.
  *
- * Files in public/stock/fengate that no vehicle uses any more (the dropped banners)
+ * Files in public/stock/driveline that no vehicle uses any more (the dropped banners)
  * are deleted, so they are not published with the site.
  *
  * Usage: node scripts/filter-stock-images.mjs   (runs after `npm run sync:stock`)
@@ -77,7 +77,7 @@ const pending = vehicles.filter((v) => v.photosPending).map((v) => v.id);
 console.log(`Removed ${dropped} non-photo images. ${pending.length} vehicles awaiting photos: ${pending.join(', ') || 'none'}`);
 
 // Delete stock image files that no vehicle references.
-const STOCK_DIR = join(PUBLIC, 'stock/fengate');
+const STOCK_DIR = join(PUBLIC, 'stock/driveline');
 // Keep each used photo and its WebP copies (X-480.webp, X-800.webp, X-1600.webp).
 const used = new Set(
   vehicles.flatMap((v) => v.images ?? []).filter((p) => !/^https?:/.test(p)).map((p) => p.replace(/\.(jpe?g|png|webp)$/i, '')),
@@ -85,11 +85,11 @@ const used = new Set(
 let removed = 0;
 if (existsSync(STOCK_DIR)) {
   for (const f of readdirSync(STOCK_DIR)) {
-    const fileBase = `stock/fengate/${f}`.replace(/-(480|800|1600)\.webp$/i, '').replace(/\.(jpe?g|png|webp)$/i, '');
+    const fileBase = `stock/driveline/${f}`.replace(/-(480|800|1600)\.webp$/i, '').replace(/\.(jpe?g|png|webp)$/i, '');
     if (!used.has(fileBase)) {
       unlinkSync(join(STOCK_DIR, f));
       removed++;
     }
   }
 }
-console.log(`Deleted ${removed} unused image files from public/stock/fengate.`);
+console.log(`Deleted ${removed} unused image files from public/stock/driveline.`);

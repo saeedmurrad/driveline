@@ -43,8 +43,9 @@ test('CON-02 No old Fengate Car Sales brand', { tag: tagsFor('CON-02') }, async 
       }
       await testInfo.attach('fengate-by-page.csv', { body: lines.join('\n'), contentType: 'text/csv' });
       testInfo.annotations.push({ type: 'measured', description: `Sitemap sweep: ${pages} of ${urls.length} pages mention Fengate or link to fengatecarsales.co.uk` });
-      // Not shown on the page, so not counted above; recorded so the photo file names are not forgotten.
-      testInfo.annotations.push({ type: 'note', description: `Photo file addresses with /stock/fengate/ in them: ${photoPages} of ${urls.length} pages (not visible text)` });
+      // Photo file addresses are not visible text, but the old name must not be in them either.
+      testInfo.annotations.push({ type: 'measured', description: `Photo file addresses with /stock/fengate/ in them: ${photoPages} of ${urls.length} pages` });
+      expect.soft(photoPages, `Pages whose photo addresses still use /stock/fengate/ (of ${urls.length})`).toBe(0);
       expect.soft(pages, `Pages in the sitemap that mention the old brand (of ${urls.length})`).toBe(0);
     }
   });
