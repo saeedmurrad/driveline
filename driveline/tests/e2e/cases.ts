@@ -37,6 +37,8 @@ export interface SheetCase {
   knownIssue?: string;
 }
 
+import { MORE } from './more-cases';
+
 const rows: SheetCase[] = [
   {
     id: 'GEN-01',
@@ -175,7 +177,7 @@ const rows: SheetCase[] = [
   },
 ];
 
-export const CASES: Record<string, SheetCase> = Object.fromEntries(rows.map((r) => [r.id, r]));
+export const CASES: Record<string, SheetCase> = Object.fromEntries([...rows, ...MORE].map((r) => [r.id, r]));
 
 /** Tags for a case's "Devices" column (see pick() in playwright.config.ts). */
 export function deviceTags(id: string): string[] {

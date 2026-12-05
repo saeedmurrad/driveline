@@ -152,7 +152,9 @@ export async function prepareContext(context: BrowserContext, blocked: string[])
   else await context.route(REAL_SERVICES, block);
   await context.addInitScript(() => {
     try {
-      localStorage.setItem('cookieConsent', 'rejected');
+      // A test that needs a first visit (GEN-07) sets the dl_first_visit cookie first; every other test starts
+      // with the cookie notice already answered, so it does not cover the page.
+      if (!document.cookie.includes('dl_first_visit=1') && !localStorage.getItem('cookieConsent')) localStorage.setItem('cookieConsent', 'rejected');
     } catch {}
   });
 }
