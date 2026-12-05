@@ -24,6 +24,8 @@
     "filter:images": "node scripts/filter-stock-images.mjs",
     "serve:dist": "node scripts/serve-dist.mjs",
     "test:e2e": "node scripts/e2e-site-check.mjs",
+    "test:cases": "playwright test",
+    "test:cases:local": "DL_TARGET=local playwright test",
     "test:a11y": "node scripts/a11y-check.mjs",
     "verify:stock": "node scripts/verify-stock.mjs",
     "test:layout": "node scripts/layout-audit.mjs && ENGINE=webkit node scripts/layout-audit.mjs",
@@ -53,6 +55,9 @@
     "@angular/build": "^21.2.2",
     "@angular/cli": "^21.2.2",
     "@angular/compiler-cli": "^21.2.0",
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@browserbasehq/stagehand": "^3.7.4",
+    "@playwright/test": "^1.65.0",
     "@types/express": "^5.0.1",
     "@types/node": "^20.17.19",
     "autoprefixer": "^10.4.27",
@@ -65,6 +70,7 @@
     "sharp": "^0.34.5",
     "tailwindcss": "^3.4.19",
     "typescript": "~5.9.2",
-    "vitest": "^4.0.8"
+    "vitest": "^4.0.8",
+    "zod": "^4.6.7"
   }
 }
