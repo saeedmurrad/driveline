@@ -143,25 +143,25 @@
           <form (ngSubmit)="submitEnquiry()" class="space-y-4">
             <div class="grid grid-cols-2 gap-4">
               <div>
-                <label class="form-label">First Name*</label>
-                <input [(ngModel)]="enquiry.firstName" name="firstName" required type="text" placeholder="John" class="form-input">
+                <label for="contact-firstName" class="form-label">First Name*</label>
+                <input id="contact-firstName" [(ngModel)]="enquiry.firstName" name="firstName" required type="text" placeholder="John" class="form-input">
               </div>
               <div>
-                <label class="form-label">Last Name*</label>
-                <input [(ngModel)]="enquiry.lastName" name="lastName" required type="text" placeholder="Smith" class="form-input">
+                <label for="contact-lastName" class="form-label">Last Name*</label>
+                <input id="contact-lastName" [(ngModel)]="enquiry.lastName" name="lastName" required type="text" placeholder="Smith" class="form-input">
               </div>
             </div>
             <div>
-              <label class="form-label">Email*</label>
-              <input [(ngModel)]="enquiry.email" name="email" required type="email" placeholder="john@example.com" class="form-input">
+              <label for="contact-email" class="form-label">Email*</label>
+              <input id="contact-email" [(ngModel)]="enquiry.email" name="email" required type="email" placeholder="john@example.com" class="form-input">
             </div>
             <div>
-              <label class="form-label">Phone*</label>
-              <input [(ngModel)]="enquiry.phone" name="phone" required type="tel" maxlength="22" inputmode="tel" autocomplete="tel" placeholder="07xxx xxxxxx" class="form-input">
+              <label for="contact-phone" class="form-label">Phone*</label>
+              <input id="contact-phone" [(ngModel)]="enquiry.phone" name="phone" required type="tel" maxlength="22" inputmode="tel" autocomplete="tel" placeholder="07xxx xxxxxx" class="form-input">
             </div>
             <div>
-              <label class="form-label">Message*</label>
-              <textarea [(ngModel)]="enquiry.message" name="message" required rows="5" placeholder="How can we help you?" class="form-input resize-none"></textarea>
+              <label for="contact-message" class="form-label">Message*</label>
+              <textarea id="contact-message" [(ngModel)]="enquiry.message" name="message" required rows="5" placeholder="How can we help you?" class="form-input resize-none"></textarea>
             </div>
             <label class="flex items-start gap-2.5 cursor-pointer">
               <input [(ngModel)]="enquiry.newsletterOptIn" name="newsletter" type="checkbox" class="mt-0.5 rounded text-rose-700">

@@ -26,6 +26,7 @@ import { DealerContextService } from '../../../services/dealer-context.service';
 /** Most photos a customer can add, and the largest size of each. */
 export const PX_MAX_PHOTOS = 10;
 const PX_MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+let pxFormCount = 0;
 
 @Component({
   selector: 'app-part-exchange-form',
@@ -34,6 +35,8 @@ const PX_MAX_PHOTO_BYTES = 10 * 1024 * 1024;
   styleUrl: './part-exchange-form.css',
 })
 export class PartExchangeFormComponent {
+  /** Unique per form on the page, so each label points at its own field. */
+  readonly uid = `px${++pxFormCount}`;
   private platformId = inject(PLATFORM_ID);
   private dvlaVehicle = inject(DvlaVehicleService);
   /** Hide the Look up button when this build has no lookup service. */

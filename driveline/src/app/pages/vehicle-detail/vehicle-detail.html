@@ -443,25 +443,25 @@
               <form (ngSubmit)="submitEnquiry()" class="space-y-3">
                 <div class="grid grid-cols-2 gap-3">
                   <div>
-                    <label class="form-label text-xs">First Name*</label>
-                    <input [(ngModel)]="enquiry.firstName" name="firstName" required type="text" placeholder="John" class="form-input text-sm py-2.5">
+                    <label for="car-enq-firstName" class="form-label text-xs">First Name*</label>
+                    <input id="car-enq-firstName" [(ngModel)]="enquiry.firstName" name="firstName" required type="text" placeholder="John" class="form-input text-sm py-2.5">
                   </div>
                   <div>
-                    <label class="form-label text-xs">Last Name*</label>
-                    <input [(ngModel)]="enquiry.lastName" name="lastName" required type="text" placeholder="Smith" class="form-input text-sm py-2.5">
+                    <label for="car-enq-lastName" class="form-label text-xs">Last Name*</label>
+                    <input id="car-enq-lastName" [(ngModel)]="enquiry.lastName" name="lastName" required type="text" placeholder="Smith" class="form-input text-sm py-2.5">
                   </div>
                 </div>
                 <div>
-                  <label class="form-label text-xs">Email*</label>
-                  <input [(ngModel)]="enquiry.email" name="email" required type="email" placeholder="john@example.com" class="form-input text-sm py-2.5">
+                  <label for="car-enq-email" class="form-label text-xs">Email*</label>
+                  <input id="car-enq-email" [(ngModel)]="enquiry.email" name="email" required type="email" placeholder="john@example.com" class="form-input text-sm py-2.5">
                 </div>
                 <div>
-                  <label class="form-label text-xs">Phone*</label>
-                  <input [(ngModel)]="enquiry.phone" name="phone" required type="tel" placeholder="07xxx xxxxxx" class="form-input text-sm py-2.5">
+                  <label for="car-enq-phone" class="form-label text-xs">Phone*</label>
+                  <input id="car-enq-phone" [(ngModel)]="enquiry.phone" name="phone" required type="tel" placeholder="07xxx xxxxxx" class="form-input text-sm py-2.5">
                 </div>
                 <div>
-                  <label class="form-label text-xs">Message</label>
-                  <textarea [(ngModel)]="enquiry.message" name="message" rows="3" placeholder="Any questions about this vehicle..." class="form-input text-sm py-2.5 resize-none"></textarea>
+                  <label for="car-enq-message" class="form-label text-xs">Message</label>
+                  <textarea id="car-enq-message" [(ngModel)]="enquiry.message" name="message" rows="3" placeholder="Any questions about this vehicle..." class="form-input text-sm py-2.5 resize-none"></textarea>
                 </div>
                 <label class="flex items-start gap-2.5 cursor-pointer">
                   <input [(ngModel)]="enquiry.newsletterOptIn" name="newsletter" type="checkbox" class="mt-0.5 rounded text-rose-700">

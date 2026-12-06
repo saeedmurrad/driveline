@@ -88,9 +88,9 @@
     @if (currentStep() === 1) {
       <div class="p-4 sm:p-6">
         <div class="mb-6">
-          <label class="form-label">Vehicle Registration</label>
+          <label [attr.for]="uid + '-peRegistration'" class="form-label">Vehicle Registration</label>
           <div class="flex flex-col sm:flex-row gap-3">
-            <input
+            <input [id]="uid + '-peRegistration'"
               [(ngModel)]="vehicle.registration"
               name="peRegistration"
               type="text"
@@ -260,23 +260,23 @@
           }
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="form-label">Mileage (miles)*</label>
-              <input [(ngModel)]="vehicle.mileage" name="peMileage" type="number" min="0" placeholder="e.g. 35000" class="form-input" />
+              <label [attr.for]="uid + '-peMileage'" class="form-label">Mileage (miles)*</label>
+              <input [id]="uid + '-peMileage'" [(ngModel)]="vehicle.mileage" name="peMileage" type="number" min="0" placeholder="e.g. 35000" class="form-input" />
             </div>
             <div>
-              <label class="form-label">Model*</label>
-              <input [(ngModel)]="vehicle.model" name="peModel" type="text" placeholder="e.g. C4 Picasso" class="form-input" />
+              <label [attr.for]="uid + '-peModel'" class="form-label">Model*</label>
+              <input [id]="uid + '-peModel'" [(ngModel)]="vehicle.model" name="peModel" type="text" placeholder="e.g. C4 Picasso" class="form-input" />
             </div>
             <div class="sm:col-span-2">
-              <label class="form-label">Trim / specification <span class="font-normal text-gray-500 dark:text-slate-400">(optional)</span></label>
-              <input [(ngModel)]="vehicle.derivative" name="peDerivative" type="text" placeholder="e.g. Exclusive, engine badge, pack name" class="form-input" />
+              <label [attr.for]="uid + '-peDerivative'" class="form-label">Trim / specification <span class="font-normal text-gray-500 dark:text-slate-400">(optional)</span></label>
+              <input [id]="uid + '-peDerivative'" [(ngModel)]="vehicle.derivative" name="peDerivative" type="text" placeholder="e.g. Exclusive, engine badge, pack name" class="form-input" />
               <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">
                 After Look up, engine size and fuel are in the DVLA summary; use this field for trim, pack, or badge names.
               </p>
             </div>
             <div class="relative">
-              <label class="form-label">Gearbox*</label>
-              <select aria-label="Gearbox" [(ngModel)]="vehicle.gearbox" name="peGearbox" class="form-select pr-10">
+              <label [attr.for]="uid + '-peGearbox'" class="form-label">Gearbox*</label>
+              <select [id]="uid + '-peGearbox'" aria-label="Gearbox" [(ngModel)]="vehicle.gearbox" name="peGearbox" class="form-select pr-10">
                 <option value="">Select gearbox</option>
                 @for (gb of gearboxOptions; track gb) {
                   <option [value]="gb">{{ gb }}</option>
@@ -285,8 +285,8 @@
               <svg class="absolute right-3 top-10 w-4 h-4 text-gray-500 dark:text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </div>
             <div>
-              <label class="form-label">Number of previous keepers <span class="font-normal text-gray-500 dark:text-slate-400">(optional)</span></label>
-              <input [(ngModel)]="vehicle.numberOfOwners" name="peOwners" type="number" min="1" placeholder="e.g. 2" class="form-input" />
+              <label [attr.for]="uid + '-peOwners'" class="form-label">Number of previous keepers <span class="font-normal text-gray-500 dark:text-slate-400">(optional)</span></label>
+              <input [id]="uid + '-peOwners'" [(ngModel)]="vehicle.numberOfOwners" name="peOwners" type="number" min="1" placeholder="e.g. 2" class="form-input" />
             </div>
           </div>
         </div>
@@ -302,16 +302,16 @@
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="form-label">Make*</label>
-              <input [(ngModel)]="vehicle.make" name="peMake" type="text" placeholder="e.g. Citroen" class="form-input" />
+              <label [attr.for]="uid + '-peMake'" class="form-label">Make*</label>
+              <input [id]="uid + '-peMake'" [(ngModel)]="vehicle.make" name="peMake" type="text" placeholder="e.g. Citroen" class="form-input" />
             </div>
             <div>
-              <label class="form-label">Colour</label>
-              <input [(ngModel)]="vehicle.colour" name="peColour" type="text" placeholder="e.g. Red" class="form-input" />
+              <label [attr.for]="uid + '-peColour'" class="form-label">Colour</label>
+              <input [id]="uid + '-peColour'" [(ngModel)]="vehicle.colour" name="peColour" type="text" placeholder="e.g. Red" class="form-input" />
             </div>
             <div class="relative">
-              <label class="form-label">Fuel type*</label>
-              <select aria-label="Fuel type" [(ngModel)]="vehicle.fuel" name="peFuel" class="form-select pr-10">
+              <label [attr.for]="uid + '-peFuel'" class="form-label">Fuel type*</label>
+              <select [id]="uid + '-peFuel'" aria-label="Fuel type" [(ngModel)]="vehicle.fuel" name="peFuel" class="form-select pr-10">
                 <option value="">Select fuel</option>
                 @for (fuel of fuelOptions; track fuel) {
                   <option [value]="fuel">{{ fuel }}</option>
@@ -320,8 +320,8 @@
               <svg class="absolute right-3 top-10 w-4 h-4 text-gray-500 dark:text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </div>
             <div>
-              <label class="form-label">MOT expiry</label>
-              <input [(ngModel)]="vehicle.motExpiry" name="peMot" type="date" class="form-input" aria-label="MOT expiry" />
+              <label [attr.for]="uid + '-peMot'" class="form-label">MOT expiry</label>
+              <input [id]="uid + '-peMot'" [(ngModel)]="vehicle.motExpiry" name="peMot" type="date" class="form-input" aria-label="MOT expiry" />
             </div>
           </div>
         </div>
@@ -330,8 +330,8 @@
           <h3 class="text-base font-bold text-gray-900 dark:text-white mb-1">Service history</h3>
           <p class="text-sm text-gray-600 dark:text-slate-400 mb-4">Not held by DVLA — tell us what applies.</p>
           <div class="relative max-w-xl">
-            <label class="form-label">Service history</label>
-            <select aria-label="Service history" [(ngModel)]="vehicle.serviceHistory" name="peSh" class="form-select pr-10">
+            <label [attr.for]="uid + '-peSh'" class="form-label">Service history</label>
+            <select [id]="uid + '-peSh'" aria-label="Service history" [(ngModel)]="vehicle.serviceHistory" name="peSh" class="form-select pr-10">
               <option value="">Select</option>
               @for (sh of serviceHistoryOptions; track sh) {
                 <option [value]="sh">{{ sh }}</option>
@@ -469,8 +469,8 @@
         </div>
 
         <div class="mb-6">
-          <label class="form-label">Additional Details</label>
-          <textarea [(ngModel)]="vehicle.additionalDetails" name="peDetails" rows="4" placeholder="Describe any damage, modifications, or other relevant information..." class="form-input resize-none"></textarea>
+          <label [attr.for]="uid + '-peDetails'" class="form-label">Additional Details</label>
+          <textarea [id]="uid + '-peDetails'" [(ngModel)]="vehicle.additionalDetails" name="peDetails" rows="4" placeholder="Describe any damage, modifications, or other relevant information..." class="form-input resize-none"></textarea>
         </div>
 
         <div class="mb-6">
@@ -525,24 +525,24 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="form-label">First Name*</label>
-            <input [(ngModel)]="contact.firstName" name="peFn" required type="text" placeholder="John" class="form-input" />
+            <label [attr.for]="uid + '-peFn'" class="form-label">First Name*</label>
+            <input [id]="uid + '-peFn'" [(ngModel)]="contact.firstName" name="peFn" required type="text" placeholder="John" class="form-input" />
           </div>
           <div>
-            <label class="form-label">Last Name*</label>
-            <input [(ngModel)]="contact.lastName" name="peLn" required type="text" placeholder="Smith" class="form-input" />
+            <label [attr.for]="uid + '-peLn'" class="form-label">Last Name*</label>
+            <input [id]="uid + '-peLn'" [(ngModel)]="contact.lastName" name="peLn" required type="text" placeholder="Smith" class="form-input" />
           </div>
           <div>
-            <label class="form-label">Email*</label>
-            <input [(ngModel)]="contact.email" name="peEm" required type="email" placeholder="john@example.com" class="form-input" />
+            <label [attr.for]="uid + '-peEm'" class="form-label">Email*</label>
+            <input [id]="uid + '-peEm'" [(ngModel)]="contact.email" name="peEm" required type="email" placeholder="john@example.com" class="form-input" />
           </div>
           <div>
-            <label class="form-label">Phone*</label>
-            <input [(ngModel)]="contact.phone" name="pePh" required type="tel" maxlength="22" inputmode="tel" autocomplete="tel" placeholder="07xxx xxxxxx" class="form-input" />
+            <label [attr.for]="uid + '-pePh'" class="form-label">Phone*</label>
+            <input [id]="uid + '-pePh'" [(ngModel)]="contact.phone" name="pePh" required type="tel" maxlength="22" inputmode="tel" autocomplete="tel" placeholder="07xxx xxxxxx" class="form-input" />
           </div>
           <div class="sm:col-span-2">
-            <label class="form-label">Postcode</label>
-            <input [(ngModel)]="contact.postcode" name="pePc" type="text" placeholder="PE1 5BH" class="form-input" />
+            <label [attr.for]="uid + '-pePc'" class="form-label">Postcode</label>
+            <input [id]="uid + '-pePc'" [(ngModel)]="contact.postcode" name="pePc" type="text" placeholder="PE1 5BH" class="form-input" />
           </div>
         </div>
 
