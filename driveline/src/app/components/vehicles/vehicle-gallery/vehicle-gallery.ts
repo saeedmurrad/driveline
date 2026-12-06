@@ -8,6 +8,7 @@ import {
   Input,
   Output,
   PLATFORM_ID,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -105,6 +106,9 @@ export class VehicleGalleryComponent {
   readonly stripIndex = signal(0);
   /** Furthest photo reached in the phone strip: photos load two ahead of it, not all at once. */
   readonly stripReach = signal(0);
+  /** Until the page has loaded, the phone strip holds only the photo on screen (the next ones would
+   * compete with it for the connection); after that it keeps two photos ready ahead. */
+  readonly stripAhead = signal(0);
   readonly resumeAt = signal(0);
 
   // Zoom and pan inside the viewer
@@ -123,6 +127,11 @@ export class VehicleGalleryComponent {
   private lastTap = 0;
 
   constructor() {
+    afterNextRender(() => {
+      const ahead = () => this.stripAhead.set(2);
+      if (this.document.readyState === 'complete') ahead();
+      else window.addEventListener('load', ahead, { once: true });
+    });
     // Keep the active thumbnail in view and remember the photo for "continue viewing".
     effect(() => {
       const i = this.index();

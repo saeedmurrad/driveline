@@ -198,6 +198,8 @@ test('CAR-08 Same monthly price everywhere', { tag: tagsFor('CAR-08') }, async (
   await site.go('/vehicle/' + id);
   const pc = /Finance from\s*£([\d,]+)\/mo/i.exec((await priceCard(page).innerText()).replace(/\s+/g, ' '));
   await tab(page, 'Finance').click();
+  // The calculator's code loads just after the page (a @defer block): wait for its figures
+  await expect(page.locator('app-finance-calculator'), 'The finance calculator shows its figures').toContainText(/60 payments/i);
   const fin = /£([\d,]+)\/mo\s*60 payments/i.exec((await page.locator('app-finance-calculator').innerText()).replace(/\s+/g, ' '));
   // Stock card on /cars
   await site.go(`/cars?make=${encodeURIComponent(v.make)}`);

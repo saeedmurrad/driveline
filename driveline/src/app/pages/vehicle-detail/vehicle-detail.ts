@@ -31,7 +31,8 @@ import { VehicleService } from '../../services/vehicle.service';
 import { Vehicle } from '../../models/vehicle.model';
 import { PartExchangeFormComponent } from '../../components/shared/part-exchange-form/part-exchange-form';
 import { VehicleCardComponent } from '../../components/vehicles/vehicle-card/vehicle-card';
-import { VisitRequestComponent, type VisitRequestKind } from '../../components/shared/visit-request/visit-request';
+import { VisitRequestComponent } from '../../components/shared/visit-request/visit-request';
+import type { VisitRequestKind } from '../../components/shared/visit-request/visit-request';
 import { FinanceCalculatorComponent } from '../../components/shared/ownership-tools/finance-calculator';
 import { RunningCostsComponent } from '../../components/shared/ownership-tools/running-costs';
 import { DeliveryCheckComponent } from '../../components/shared/ownership-tools/delivery-check';
@@ -269,6 +270,19 @@ export class VehicleDetailComponent implements OnDestroy {
       const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
       if (idle) idle(ready, { timeout: 4000 });
       else setTimeout(ready, 2500);
+      // The pop-up forms and the finance, running-cost and MOT tabs are @defer blocks (not needed
+      // for the first paint): fetch their code once the page has loaded, so they open at once.
+      const warm = () => {
+        void import('../../components/shared/visit-request/visit-request');
+        void import('../../components/shared/part-exchange-form/part-exchange-form');
+        void import('../../components/shared/ownership-tools/finance-calculator');
+        void import('../../components/shared/ownership-tools/running-costs');
+        void import('../../components/vehicles/mot-history/mot-history');
+      };
+      // Safari has no requestIdleCallback: a short pause after load is enough there
+      const afterLoad = () => (idle ? idle(warm, { timeout: 1500 }) : setTimeout(warm, 200));
+      if (this.document.readyState === 'complete') afterLoad();
+      else window.addEventListener('load', afterLoad, { once: true });
       window.addEventListener('beforeprint', ready);
       this.destroyRef.onDestroy(() => window.removeEventListener('beforeprint', ready));
     });

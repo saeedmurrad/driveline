@@ -495,21 +495,21 @@
                 <div>
                   <h2 class="mb-1 font-bold text-gray-900 dark:text-white">Make it yours on finance</h2>
                   <p class="mb-5 text-sm text-gray-600 dark:text-slate-300">Move the deposit and pick a term. Payments update as you go.</p>
-                  <app-finance-calculator [vehicleInput]="vehicle()!" />
+                  @defer (on immediate) { <app-finance-calculator [vehicleInput]="vehicle()!" /> } @placeholder (minimum 0ms) { <div class="flex min-h-[16rem] items-center justify-center" role="status"><span class="h-7 w-7 animate-spin rounded-full border-2 border-gray-300 border-t-gray-700 dark:border-slate-600 dark:border-t-slate-200" aria-hidden="true"></span><span class="sr-only">Loading…</span></div> }
                 </div>
               }
               @if (activeTab() === 'costs') {
                 <div>
                   <h2 class="mb-1 font-bold text-gray-900 dark:text-white">What it costs to run</h2>
                   <p class="mb-5 text-sm text-gray-600 dark:text-slate-300">Set your yearly mileage to see fuel and road tax.</p>
-                  <app-running-costs [vehicleInput]="vehicle()!" />
+                  @defer (on immediate) { <app-running-costs [vehicleInput]="vehicle()!" /> } @placeholder (minimum 0ms) { <div class="flex min-h-[16rem] items-center justify-center" role="status"><span class="h-7 w-7 animate-spin rounded-full border-2 border-gray-300 border-t-gray-700 dark:border-slate-600 dark:border-t-slate-200" aria-hidden="true"></span><span class="sr-only">Loading…</span></div> }
                 </div>
               }
               @if (activeTab() === 'mot' && vehicle()!.registration) {
                 <div>
                   <h2 class="mb-1 font-bold text-gray-900 dark:text-white">MOT history</h2>
                   <p class="mb-5 text-sm text-gray-600 dark:text-slate-300">Every MOT this {{ vehicle()!.make }} has had, with the mileage and anything the tester noted.</p>
-                  <app-mot-history [registration]="vehicle()!.registration!" />
+                  @defer (on immediate) { <app-mot-history [registration]="vehicle()!.registration!" /> } @placeholder (minimum 0ms) { <div class="flex min-h-[16rem] items-center justify-center" role="status"><span class="h-7 w-7 animate-spin rounded-full border-2 border-gray-300 border-t-gray-700 dark:border-slate-600 dark:border-t-slate-200" aria-hidden="true"></span><span class="sr-only">Loading…</span></div> }
                 </div>
               }
             </div>
@@ -735,7 +735,7 @@
               <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           </div>
-          <app-visit-request [vehicle]="vehicle()!" [kind]="kind" [initialNote]="visitNote()" (dismiss)="closeVisit()" />
+          @defer (on immediate) { <app-visit-request [vehicle]="vehicle()!" [kind]="kind" [initialNote]="visitNote()" (dismiss)="closeVisit()" /> } @placeholder (minimum 0ms) { <div class="flex min-h-[16rem] items-center justify-center" role="status"><span class="h-7 w-7 animate-spin rounded-full border-2 border-gray-300 border-t-gray-700 dark:border-slate-600 dark:border-t-slate-200" aria-hidden="true"></span><span class="sr-only">Loading…</span></div> }
         </div>
       </div>
     }
@@ -775,11 +775,14 @@
             </button>
           </div>
           <div class="p-2 sm:p-4 overflow-y-auto">
-            <app-part-exchange-form
-              variant="modal"
-              [vehicleOfInterest]="vehicle()!"
-              (dismiss)="onPartExchangeDismiss()"
-            />
+            <!-- Pop-ups and tabs below are @defer blocks: their code loads after the page (see the constructor) -->
+            @defer (on immediate) {
+              <app-part-exchange-form
+                variant="modal"
+                [vehicleOfInterest]="vehicle()!"
+                (dismiss)="onPartExchangeDismiss()"
+              />
+            } @placeholder (minimum 0ms) { <div class="flex min-h-[16rem] items-center justify-center" role="status"><span class="h-7 w-7 animate-spin rounded-full border-2 border-gray-300 border-t-gray-700 dark:border-slate-600 dark:border-t-slate-200" aria-hidden="true"></span><span class="sr-only">Loading…</span></div> }
           </div>
         </div>
       </div>
