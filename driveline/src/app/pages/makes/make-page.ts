@@ -20,6 +20,7 @@ import { makeSlug } from '../../utils/make-slug';
 
     <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       @if (cars().length) {
+        <h2 class="sr-only">Cars for sale</h2>
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           @for (v of cars(); track v.id) {
             <app-vehicle-card [vehicle]="v" />

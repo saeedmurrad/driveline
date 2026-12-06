@@ -38,7 +38,7 @@
             </svg>
           </div>
           <div>
-            <h3 class="font-semibold text-gray-900 dark:text-gray-100 mb-1">Visit Us</h3>
+            <h2 class="font-semibold text-gray-900 dark:text-gray-100 mb-1">Visit Us</h2>
             <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">
               {{ business.address.line1 }}, {{ business.address.line2 }}<br>
               {{ business.address.town }}, {{ business.address.county }}<br>
@@ -55,7 +55,7 @@
             </svg>
           </div>
           <div>
-            <h3 class="font-semibold text-gray-900 dark:text-gray-100 mb-1">Call Us</h3>
+            <h2 class="font-semibold text-gray-900 dark:text-gray-100 mb-1">Call Us</h2>
             <div class="space-y-1">
               <a [href]="tel(business.phone)" class="block text-gray-600 dark:text-gray-300 text-sm hover:text-rose-700 transition-colors">
                 Sales: {{ business.phone }}
@@ -74,7 +74,7 @@
             </svg>
           </div>
           <div>
-            <h3 class="font-semibold text-gray-900 dark:text-gray-100 mb-1">WhatsApp</h3>
+            <h2 class="font-semibold text-gray-900 dark:text-gray-100 mb-1">WhatsApp</h2>
             <p class="text-gray-600 dark:text-gray-300 text-sm">Chat with us instantly</p>
             <p class="text-green-700 text-sm font-medium mt-1">{{ dealerSite.whatsAppDisplay() }}</p>
           </div>
@@ -87,7 +87,7 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <h3 class="font-semibold text-gray-900 dark:text-gray-100 mb-1">Email Us</h3>
+            <h2 class="font-semibold text-gray-900 dark:text-gray-100 mb-1">Email Us</h2>
             <a [href]="salesMailtoHref()" class="break-all text-gray-600 dark:text-gray-300 text-sm hover:text-rose-700 transition-colors">
               {{ business.email }}
             </a>
@@ -97,7 +97,7 @@
 
       <!-- Opening Hours -->
       <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 p-6">
-        <h3 class="font-bold text-gray-900 dark:text-gray-100 mb-4">Opening Hours</h3>
+        <h2 class="font-bold text-gray-900 dark:text-gray-100 mb-4">Opening Hours</h2>
         <div class="space-y-2.5">
           @for (hour of business.openingHours; track hour.day) {
             <div class="flex items-center justify-between">
@@ -127,7 +127,7 @@
     <div>
       <!-- Get In Touch Form -->
       <div class="form-panel bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 p-8 mb-6">
-        <h3 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6">Get In Touch</h3>
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6">Get In Touch</h2>
 
         @if (enquirySent()) {
           <div class="text-center py-8">
@@ -136,7 +136,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
               </svg>
             </div>
-            <h4 class="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2">Message Sent!</h4>
+            <h3 class="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2">Message Sent!</h3>
             <p class="text-gray-500 dark:text-gray-400">Thank you for getting in touch. We'll get back to you very soon.</p>
           </div>
         } @else {

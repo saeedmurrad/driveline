@@ -60,7 +60,8 @@
     </div>
   </div>
 
-  <!-- Reviews Grid -->
+  <!-- Reviews Grid (hidden heading keeps the order h1 > h2 > card h3) -->
+  <h2 class="sr-only">What our customers say</h2>
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
     @for (review of reviews(); track review.id) {
       <app-testimonial-card [review]="review"></app-testimonial-card>
@@ -69,7 +70,7 @@
 
   <!-- CTA -->
   <div class="text-center bg-gray-50 dark:bg-slate-900 rounded-2xl p-10 border border-transparent dark:border-slate-700">
-    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">Ready to Find Your Next Car?</h3>
+    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">Ready to Find Your Next Car?</h2>
     <p class="text-gray-600 dark:text-slate-300 mb-6 max-w-lg mx-auto">Join hundreds of satisfied customers. Browse our quality used car, van and 4x4 selection today.</p>
     <div class="flex flex-wrap justify-center gap-4">
       <a routerLink="/cars" class="btn-primary">Browse All Cars</a>

@@ -1699,7 +1699,7 @@ html[data-theme='prestige'] .contact-card {
 html[data-theme='prestige'] .contact-icon { border: 1px solid #b8925a; border-radius: 999px; background: transparent; }
 html[data-theme='prestige'] .contact-icon svg { color: #8a6a3a; }
 html.dark[data-theme='prestige'] .contact-icon svg { color: #d6ba8c; }
-html[data-theme='prestige'] .contact-card h3 { font-family: var(--dl-font-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
+html[data-theme='prestige'] .contact-card :is(h2, h3) { font-family: var(--dl-font-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
 
 /* Enquiry forms: rounder panel, heading in the wide display face over a gold rule */
 html[data-theme='prestige'] .form-panel { border-radius: 1.5rem; border-color: rgb(226 220 210); }

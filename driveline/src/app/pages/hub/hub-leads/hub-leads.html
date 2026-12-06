@@ -40,12 +40,12 @@
             <p class="text-sm text-emerald-700" role="status">If that email has an account, a reset link is on its way.</p>
           }
           <button type="submit" [disabled]="signingIn()"
-            class="w-full rounded-xl bg-rose-500 py-3 font-semibold text-white transition-colors hover:bg-rose-600 disabled:opacity-60">
+            class="w-full rounded-xl bg-rose-600 py-3 font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60">
             {{ signingIn() ? 'Signing in…' : 'Sign in' }}
           </button>
           <button type="button" (click)="resetPassword()" class="w-full text-center text-sm text-stone-500 hover:text-stone-800">Forgot password?</button>
         </form>
-        <a routerLink="/" class="mt-6 block text-center text-sm text-stone-400 hover:text-stone-700">← Back to the website</a>
+        <a routerLink="/" class="mt-6 block text-center text-sm text-stone-500 hover:text-stone-800">← Back to the website</a>
       </div>
     </div>
   } @else {
@@ -79,7 +79,7 @@
       <nav class="mb-5 inline-flex rounded-xl bg-stone-200/70 p-1" [class.hidden]="!isDriveLine()" aria-label="Hub sections">
         <button type="button" (click)="view.set('leads')" [attr.aria-current]="view() === 'leads' ? 'page' : null"
           class="rounded-lg px-4 py-2 text-sm font-semibold transition-colors" [class]="view() === 'leads' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600 hover:text-stone-900'">
-          Enquiries @if (counts()['new']) { <span class="ml-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[11px] text-white">{{ counts()['new'] }}</span> }
+          Enquiries @if (counts()['new']) { <span class="ml-1 rounded-full bg-rose-600 px-1.5 py-0.5 text-[11px] text-white">{{ counts()['new'] }}</span> }
         </button>
         <button type="button" (click)="view.set('visitors')" [attr.aria-current]="view() === 'visitors' ? 'page' : null"
           class="rounded-lg px-4 py-2 text-sm font-semibold transition-colors" [class]="view() === 'visitors' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600 hover:text-stone-900'">
@@ -236,7 +236,7 @@
               <form (ngSubmit)="addNote(l)" class="mt-2 flex flex-col gap-2 sm:flex-row">
                 <textarea name="note" rows="2" [(ngModel)]="noteText" placeholder="Add a note, e.g. called, no answer, try again Friday"
                   class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 outline-none focus:border-rose-400"></textarea>
-                <button type="submit" [disabled]="busy() || !noteText.trim()" class="shrink-0 rounded-xl bg-rose-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-600 disabled:opacity-50">Add note</button>
+                <button type="submit" [disabled]="busy() || !noteText.trim()" class="shrink-0 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50">Add note</button>
               </form>
               @if (actionError()) {
                 <p class="mt-2 text-sm text-rose-700" role="alert">{{ actionError() }}</p>
