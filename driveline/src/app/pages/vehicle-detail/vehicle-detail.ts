@@ -17,6 +17,7 @@ import {
   DestroyRef,
   HostListener,
   afterNextRender,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -181,6 +182,8 @@ export class VehicleDetailComponent implements OnDestroy {
   });
 
   vehicle = signal<Vehicle | undefined>(undefined);
+  /** A car not in the built list may be new in SNA Hub: say "Checking" until SNA Hub has answered. */
+  readonly hubCheckPending = this.vehicleService.hubCheckPending;
   dealerName = this.dealerContext.dealerName;
   businessInfo = this.dealerContext.businessInfo;
   selectedImageIndex = signal(0);
@@ -256,6 +259,20 @@ export class VehicleDetailComponent implements OnDestroy {
   private popupLocked = false;
 
   constructor() {
+    // SNA Hub's current cars replaced the built list (STOCK_FROM_HUB): show this car as it is now
+    effect(() => {
+      if (!this.vehicleService.stockRevision()) return;
+      untracked(() => {
+        const id = this.route.snapshot.paramMap.get('id');
+        if (!id) return;
+        const was = this.vehicle();
+        const v = this.vehicleService.getVehicleById(id);
+        if (v === was) return;
+        this.vehicle.set(v);
+        this.updateVehicleSeo(v);
+        if (v && !was) this.garage.markViewed(v.id);
+      });
+    });
     // The page behind a booking or part-exchange pop-up must not scroll
     effect(() => {
       const open = !!this.visitKind() || this.partExchangeOpen();

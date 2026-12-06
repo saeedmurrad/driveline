@@ -1,10 +1,12 @@
-import { Injectable, inject, signal, computed, effect } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject, signal, computed, effect } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { Vehicle, SearchFilters } from '../models/vehicle.model';
 import { PlatformApiService } from './platform-api.service';
 import { DealerContextService } from './dealer-context.service';
 import { environment } from '../../environments/environment';
 import { VEHICLES } from '../data/vehicles.data';
+import { STOCK_FROM_HUB } from '../data/stock-source';
 import { firestore } from './firebase-client';
 import { monthlyPaymentForVehicle } from '../utils/finance-display';
 
@@ -15,7 +17,12 @@ export class VehicleService {
   private readonly api = inject(PlatformApiService);
   private readonly dealerContext = inject(DealerContextService);
 
+  private readonly platformId = inject(PLATFORM_ID);
   readonly stockLoading = signal(false);
+  /** True while the static site asks SNA Hub for changes made since the build (STOCK_FROM_HUB on). */
+  readonly hubCheckPending = signal(false);
+  /** Goes up each time SNA Hub's current cars replaced the list the page was built with. */
+  readonly stockRevision = signal(0);
   private allVehicles = signal<Vehicle[]>([]);
   private filters = signal<SearchFilters>({});
   private sortBy = signal<string>('dateAdded-desc');
@@ -165,6 +172,7 @@ export class VehicleService {
   constructor() {
     if (environment.useStaticData) {
       this.allVehicles.set(VEHICLES);
+      if (isPlatformBrowser(this.platformId)) this.checkHubAfterLoad();
       return;
     }
 
@@ -174,6 +182,37 @@ export class VehicleService {
       if (environment.firestoreTenant) void this.loadFromHub(dealer.id);
       else void this.reloadFromPlatform();
     });
+  }
+
+  /**
+   * Static site with STOCK_FROM_HUB on: the page was built with SNA Hub's cars; once it has loaded,
+   * one look at SNA Hub picks up price, status and stock changes made since. If SNA Hub can't be
+   * reached the built list stays. Browser tests on this computer turn it on with
+   * `localStorage.hubStockEmulator` (see hub-stock.ts).
+   */
+  private checkHubAfterLoad(): void {
+    let test: string | null = null;
+    try {
+      if (['localhost', '127.0.0.1'].includes(location.hostname)) test = localStorage.getItem('hubStockEmulator');
+    } catch {
+      /* no storage */
+    }
+    if (!STOCK_FROM_HUB && !test) return;
+    this.hubCheckPending.set(true);
+    const check = () =>
+      import('./hub-stock')
+        .then((m) => m.hubStock(this.allVehicles(), test))
+        .then((list) => {
+          if (!list) return;
+          this.allVehicles.set(list);
+          this.stockRevision.update((n) => n + 1);
+        })
+        .catch(() => undefined)
+        .finally(() => this.hubCheckPending.set(false));
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    const soon = () => (idle ? idle(check, { timeout: 1500 }) : setTimeout(check, 200));
+    if (document.readyState === 'complete') soon();
+    else window.addEventListener('load', soon, { once: true });
   }
 
   /** Tenant builds: the dealer's stock from the Hub. Drafts are never sent to the public. */

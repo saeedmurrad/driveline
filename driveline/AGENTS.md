@@ -90,7 +90,14 @@ How themes are switched:
 - **Customer alerts only go out when someone runs `npm run alerts:send`** after a stock sync has been committed and deployed. It compares the last two commits of `vehicles.data.ts`, and the worker never announces the same sync twice.
 - On iPhone and iPad, alerts work only when the site is installed to the Home Screen.
 
-**Stock sync:** `npm run sync:stock` runs fetch, then price history (genuine "Reduced" labels), DVLA/DVSA verification, photo filtering, tagging, DriveLine photo branding, optimising, share images and the sitemap. It is manual. Then commit and push.
+**Stock sync:** `npm run sync:stock` runs fetch, then price history (genuine "Reduced" labels), DVLA/DVSA verification, photo filtering, tagging, DriveLine photo branding, optimising, share images and the sitemap. It is manual. Then commit and push. (Since 6 Dec 2026 the 65 cars on the site and their photos are the truth: no re-sync from fengatecarsales.co.uk unless the dealer asks.)
+
+**Cars from SNA Hub (built 6 Dec 2026; switch OFF until Saeed says yes):** the switch is `STOCK_FROM_HUB` in `src/app/data/stock-source.ts`. While it is `false` nothing changes: the site uses `vehicles.data.ts` as committed. When it is `true`:
+- **Each deploy** first runs `scripts/stock-from-hub.mjs --if-on`, which writes `vehicles.data.ts` from SNA Hub's public cars (`dealers/driveline/vehicles`: on sale, reserved, or sold in the last 7 days; never drafts). It reads with no key, like any visitor. Photos the repo holds are written in the site's own form (`stock/driveline/…jpg`); photos added in SNA Hub keep their storage address. Fields, field order and car order follow the current file, so today's 65 cars give exactly today's file. It refuses an empty answer, and if SNA Hub can't be read, the build uses the committed list. The deploy then makes share images for new cars and changed prices.
+- **Every hour** (06:07–21:07 UTC) the workflow compares SNA Hub's stock with the deployed `stock-version.json` and rebuilds only when it differs.
+- **Open pages** check SNA Hub once after load (`src/app/services/hub-stock.ts`, a small lazy chunk, cached for 5 minutes per tab), so prices and statuses update before the next build. A car page not in the build shows "Checking" until SNA Hub answers.
+- `npm run stock:hub:check` lists what would change without writing anything.
+- Customer alerts (`alerts:send`) compare commits of `vehicles.data.ts`, so they do not see SNA Hub's changes yet.
 
 **Photo branding** (`scripts/brand-stock-photos.mjs`, since 2 Dec 2026): the source photos were taken in front of the old Fengate Car Sales banner. Every new photo goes through the photo tool on Saeed's Mac (`~/StudioProjects/tools/iopaint`, see its README): old signs are removed, outside shots of the whole car go on the DriveLine studio background, and every other shot gets a small DriveLine badge (top right). `scripts/stock-photo-branding.json` records each branded photo and the source photo it came from, so the fetcher keeps branded photos and only new or changed photos are processed. Unbranded originals are kept in `~/StudioProjects/tools/iopaint/originals/driveline/`. Without the tool (another computer) the step is skipped with a warning and the photos stay unbranded. The stock photo cache in the installable app (`ngsw-config.json`, data group `stock-photos`) has `"version": 2` so installed copies dropped the old photos; raise it again if all photos are ever replaced at the same addresses.
 - 29 adverts show a mileage lower than the last MOT reading. The owner is fixing them at source; the site shows the official reading as information.
@@ -151,6 +158,8 @@ npm ci
 npx ng serve                                  # dev server
 npx ng test --watch=false                     # unit tests (47)
 npm run test:worker                           # Cloudflare worker tests (21)
+npm run test:stock-hub                        # cars from SNA Hub: export checks on a local emulator (47; Java 21+)
+npm run stock:hub:check                       # what SNA Hub's cars would change in vehicles.data.ts (writes nothing)
 npm run build:gh-pages && cp dist/driveline/browser/index.csr.html dist/driveline/browser/404.html
 node scripts/serve-dist.mjs                   # serve the build like the live host on :4310
 ```
@@ -172,6 +181,7 @@ Build, serve on port 4310, then run the checks that apply. Use Chrome **and** We
     "FIRESTORE_EMULATOR_HOST=127.0.0.1:8380 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9399 node scripts/e2e-site-check.mjs"
   ```
   Use `firebase.alt-ports.json` when ports 8080 or 9099 are taken by another project's emulators. Never stop those emulators.
+- **Cars from SNA Hub:** `npm run test:stock-hub` (47 checks), and for the browser side `DIST=<build> node scripts/stock-from-hub-browser.mjs` under the same emulator command (26 checks, Chrome and WebKit). The build needs a `404.html`. Both use test copies of the cars on the emulator and never touch the real car file or switch. The emulator needs Java 21+; Android Studio's runtime works: `export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`.
 - **Installable app:** `npm run test:pwa` (42 checks: install, offline, update). Every other script blocks the service worker on purpose.
 - **Classic unchanged:** take `THEME=default OUT=before.json node scripts/style-snapshot.mjs` on a build of the commit before your change, then the same on your build, and `node scripts/style-snapshot.mjs --diff before.json after.json` proves Classic looks the same. Compare two local builds (or the live site with itself): the live build has the MOT lookup parts that a local build lacks, so live-vs-local reports false differences.
 - **Alerts:** `scripts/alerts-check.mjs` sends real notifications in a visible Chrome window against a local copy of the worker (`scripts/local-push-worker.mjs`, which reads `workers/dvla-ves-proxy/.dev.vars`). After a deploy, `scripts/alerts-live-check.mjs` checks the live site and removes its own test sign-up.
@@ -231,7 +241,7 @@ After pushing, watch the deploy with `gh run watch`, then check the live site (f
 - **Developer fix list, 4 Dec 2026** (Claude Doc https://claude.ai/artifact/XFYTfbLzTjPHUHV5nwquXf): still waiting on the dealer for a full finance representative example with the lender's name, the FCA firm reference number and broker statement, real Facebook/Instagram/X profile links (icons stay hidden until then), confirmation of nationwide delivery and of the finance-partner logos.
 - **Instant part-exchange price:** needs a paid valuation data service.
 - **Live Google review score:** needs a Google API key.
-- **Automatic stock sync on a timer,** which could also run `alerts:send` automatically.
+- **Automatic stock sync on a timer:** built as "cars from SNA Hub" (section 3, switch off). Still to do: run `alerts:send` from SNA Hub's changes, and let SNA Hub start a rebuild the moment stock changes, instead of the hourly check.
 - **Buying guides and a blog** for local search traffic, plus pages for paint protection, extended warranty and sale-or-return if the dealer offers them.
 - **Email alerts for enquiries** (staff get push notifications only today); this would need an email-sending account.
 - **Presentation plan for the owner:** a Claude artifact at https://claude.ai/artifact/McqWAFQQKMyDomMAQRmTh3 (private to Saeed).

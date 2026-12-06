@@ -8,7 +8,7 @@
  * Usage: node scripts/generate-share-images.mjs
  */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -89,20 +89,45 @@ function soldSvg() {
 mkdirSync(OUT_DIR, { recursive: true });
 let made = 0;
 const keep = new Set();
+/** Photos a car added in SNA Hub keeps in the project's storage (or on the site itself): fetched. */
+const REMOTE_PHOTO = /^https:\/\/(?:firebasestorage\.googleapis\.com\/v0\/b\/driveline-car-sales[.\w-]*\/|(?:www\.)?drivelinecarsales\.co\.uk\/|driveline-car-sales\.web\.app\/)/;
+
 for (const v of vehicles) {
   const main = v.images?.[0];
-  if (!main || /^https?:/.test(main)) continue;
-  const hi = main.replace(/\.(jpe?g|png)$/i, '-1600.webp');
-  const photoPath = join(PUBLIC, v.mainHiRes && existsSync(join(PUBLIC, hi)) ? hi : main);
-  if (!existsSync(photoPath)) continue;
+  if (!main) continue;
+  const remote = REMOTE_PHOTO.test(main);
+  if (/^https?:/.test(main) && !remote) continue;
+  let photoPath = main;
+  if (!remote) {
+    const hi = main.replace(/\.(jpe?g|png)$/i, '-1600.webp');
+    photoPath = join(PUBLIC, v.mainHiRes && existsSync(join(PUBLIC, hi)) ? hi : main);
+    if (!existsSync(photoPath)) continue;
+  }
   const out = join(OUT_DIR, `${v.id}.jpg`);
   keep.add(`${v.id}.jpg`);
-  // Rebuild only when what is drawn changed.
-  const key = createHash('md5').update(JSON.stringify([v.year, v.make, v.model, v.derivative, v.price, v.previousPrice, v.status, v.mileage, v.fuelType, v.transmission, photoPath, statSync(photoPath).mtimeMs, 6])).digest('hex');
+  // Rebuild only when what is drawn changed. The photo counts by its place in public/ and its size
+  // (not its full path or file time, which differ on the deploy's computer); a stored SNA Hub photo
+  // never changes (a new one gets a new address).
+  const photoId = remote ? main : photoPath.slice(PUBLIC.length + 1);
+  const key = createHash('md5').update(JSON.stringify([v.year, v.make, v.model, v.derivative, v.price, v.previousPrice, v.status, v.mileage, v.fuelType, v.transmission, photoId, remote ? 0 : statSync(photoPath).size, 7])).digest('hex');
   const stamp = out.replace(/\.jpg$/, '.key');
   if (existsSync(out) && existsSync(stamp) && readFileSync(stamp, 'utf8') === key) continue;
 
-  const photo = await sharp(photoPath).resize(PHOTO_W, H, { fit: 'cover', position: 'attention' }).toBuffer();
+  let source = photoPath;
+  if (remote) {
+    try {
+      const r = await fetch(main, { signal: AbortSignal.timeout(20_000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      source = Buffer.from(await r.arrayBuffer());
+    } catch (e) {
+      // The car page names og/{id}.jpg: the general share image stands in until the photo can be fetched.
+      console.warn(`Share image for ${v.id}: photo not reachable (${e.message}); the general image stands in.`);
+      copyFileSync(join(PUBLIC, 'og-image.jpg'), out);
+      if (existsSync(stamp)) unlinkSync(stamp);
+      continue;
+    }
+  }
+  const photo = await sharp(source).resize(PHOTO_W, H, { fit: 'cover', position: 'attention' }).toBuffer();
   const layers = [
     { input: photo, left: 0, top: 0 },
     { input: Buffer.from(panelSvg(v)), left: PHOTO_W, top: 0 },
