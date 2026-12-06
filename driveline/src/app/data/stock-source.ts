@@ -6,6 +6,7 @@
  *        (scripts/stock-from-hub.mjs), a scheduled check rebuilds the site when stock changes,
  *        and an open page picks up price and status changes made since the last build.
  *
- * Switching this on is Saeed's decision: leave it false until he says yes.
+ * Switched on 6 Dec 2026 on Saeed's yes. Turning it off again (false) puts the site back on the
+ * committed list at the next deploy.
  */
-export const STOCK_FROM_HUB = false;
+export const STOCK_FROM_HUB = true;
