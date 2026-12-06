@@ -90,6 +90,8 @@ const SHOWROOM_SLIDES: HeroSlide[] = SHOWROOM.map((s) => ({
 const SLIDE_MS = 9000;
 /** How long the hero numbers take to count up. */
 const COUNT_MS = 2200;
+/** Set once the home page has been shown in this tab (later visits are in-app moves, not prerendered pages). */
+let prestigeHomeShown = false;
 /** Share of the remaining distance the DriveLine car covers each frame: it glides behind the scrolling. */
 const CAR_GLIDE = 0.075;
 /** Tyre radius of the road-band car (the SQ7 photo) in the picture's own units (viewBox 640 wide), for turning the rims by distance. */
@@ -126,7 +128,8 @@ export class PrestigeHomeComponent {
   // ---------------- Hero ----------------
   private readonly hero = viewChild<ElementRef<HTMLElement>>('hero');
   /** 0 → 1 once, as the page opens: the hero numbers count up from 0. */
-  private readonly statProgress = signal(0);
+  /** 1 = the real numbers. They are in the prerendered page; the count-up replays them in the browser. */
+  private readonly statProgress = signal(1);
   countUp(n: number): number {
     return Math.round(n * this.statProgress());
   }
@@ -396,10 +399,17 @@ export class PrestigeHomeComponent {
       this.scheduleSlide();
 
       // Hero numbers count up from 0 (eased), once.
+      // On the first page load the numbers are already on screen from the prerendered page: count up
+      // only while the hero is still fading in (so a slow phone never sees them jump back to 0).
       let countFrame = 0;
-      if (reduce) {
+      const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+      const landedHere = !prestigeHomeShown && (!nav || new URL(nav.name).pathname === location.pathname);
+      const countUp = !reduce && (!landedHere || performance.now() < 1500);
+      prestigeHomeShown = true;
+      if (!countUp) {
         this.statProgress.set(1);
       } else {
+        this.statProgress.set(0);
         const start = performance.now();
         const tick = (now: number) => {
           const t = Math.min(1, (now - start) / COUNT_MS);

@@ -49,12 +49,14 @@ export class ThemeService {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   /**
-   * Starts as 'default' (Classic) everywhere so the browser's first render matches the prerendered
-   * HTML, which is the Classic markup (Angular hydration; search engines read it). Right after that
-   * first render the theme set by index.html is applied; pages with a Prestige-only layout show a
-   * dark placeholder until then (CSS keyed on html[data-theme]).
+   * Starts as the theme visitors get, the same on the server and in the browser, so the prerendered
+   * HTML is the page people actually see (it paints before any script runs, and search engines read
+   * it) and the browser's first render matches it (Angular hydration). That is Prestige while
+   * visitors have no choice (THEME_CHOICE false); with the choice on it is Classic. Right after the
+   * first render the theme set by index.html is applied (the test scripts' preview key, or a stored
+   * choice); pages with a Prestige-only layout show a dark placeholder until then.
    */
-  readonly theme = signal<SiteTheme>('default');
+  readonly theme = signal<SiteTheme>(THEME_CHOICE ? 'default' : 'prestige');
 
   constructor() {
     if (this.browser) afterNextRender(() => this.theme.set(this.readInitial()));

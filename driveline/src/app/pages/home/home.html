@@ -1,10 +1,6 @@
 @if (themeService.theme() === 'prestige') {
-  <!-- Prestige theme: its own home page, downloaded only when Prestige is chosen -->
-  @defer (on immediate) {
-    <app-prestige-home />
-  } @placeholder {
-    <div class="prestige-boot" aria-hidden="true"></div>
-  }
+  <!-- Prestige theme (what visitors get): its own home page, prerendered so the hero paints before any script runs -->
+  <app-prestige-home />
 } @else if (themeService.theme() === 'forecourt') {
   <!-- Forecourt theme: its own home page, downloaded only when Forecourt is chosen -->
   @defer (on immediate) {
