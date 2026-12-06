@@ -76,7 +76,7 @@ export class LegalComponent implements OnInit {
       sections: [
         {
           heading: 'General Information',
-          body: 'The information contained in this website is for general information purposes only. While we endeavour to keep the information up to date and correct, we make no representations or warranties of any kind, express or implied, about the completeness, accuracy, reliability, suitability or availability.',
+          body: 'The information on the DriveLine website (drivelinecarsales.co.uk) is for general information purposes only. While we endeavour to keep the information up to date and correct, we make no representations or warranties of any kind, express or implied, about the completeness, accuracy, reliability, suitability or availability.',
         },
         {
           heading: 'Limitation of Liability',
@@ -97,7 +97,7 @@ export class LegalComponent implements OnInit {
       sections: [
         {
           heading: 'All Pages',
-          body: '',
+          body: 'Every page on the DriveLine website.',
         },
       ],
     },

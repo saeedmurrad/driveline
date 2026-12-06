@@ -20,6 +20,7 @@
       }
     </div>
   } @else {
+    <p class="mb-8 text-gray-600 dark:text-slate-300">{{ content.sections[0].body }}</p>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
       @for (group of sitemapLinks; track group.section) {
         <div>
