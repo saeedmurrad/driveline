@@ -19,8 +19,16 @@ export async function emulatorsUp(): Promise<void> {
 }
 
 export async function leads(): Promise<Doc[]> {
-  const r = await fetch(`http://${FS}/v1/projects/${PROJECT}/databases/(default)/documents/leads?pageSize=1000`, { headers: { Authorization: 'Bearer owner' } });
-  return ((await r.json()).documents ?? []) as Doc[];
+  // The emulator returns at most a page at a time (150, whatever pageSize asks): read every page
+  const all: Doc[] = [];
+  let token = '';
+  do {
+    const url = `http://${FS}/v1/projects/${PROJECT}/databases/(default)/documents/leads?pageSize=1000${token ? `&pageToken=${encodeURIComponent(token)}` : ''}`;
+    const body = (await (await fetch(url, { headers: { Authorization: 'Bearer owner' } })).json()) as { documents?: Doc[]; nextPageToken?: string };
+    all.push(...(body.documents ?? []));
+    token = body.nextPageToken ?? '';
+  } while (token);
+  return all;
 }
 
 /** Leads whose saved fields contain this test reference. */

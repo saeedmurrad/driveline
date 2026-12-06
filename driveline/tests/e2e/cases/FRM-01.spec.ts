@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures';
 import { tagsFor } from '../cases';
+import { leads } from '../emulator';
 
 // Local build + Firebase emulators only (tag @writes): nothing here can reach the real database.
 const FS = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
@@ -9,11 +10,7 @@ const STAFF = { email: 'driveline@example.test', password: 'test-only-pw' }; // 
 
 const LOCAL = /^(127\.0\.0\.1|localhost):\d+$/;
 
-type Doc = { name: string; createTime: string; fields: Record<string, unknown> };
-async function leads(): Promise<Doc[]> {
-  const r = await fetch(`http://${FS}/v1/projects/${PROJECT}/databases/(default)/documents/leads?pageSize=300`, { headers: { Authorization: 'Bearer owner' } });
-  return ((await r.json()).documents ?? []) as Doc[];
-}
+// leads() reads every page of the emulator's enquiry list (it answers 150 at a time)
 
 /**
  * The made-up DriveLine staff login (scripts/hub-seed-emulator.mjs gives it role admin), added on the emulators
