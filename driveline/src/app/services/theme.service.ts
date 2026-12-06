@@ -37,6 +37,10 @@ export const DISPLAY_THEMES: SiteTheme[] = ['prestige', 'forecourt'];
 export const FORECOURT_FONTS_HREF =
   'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap';
 
+/** Classic's fonts (Forecourt falls back to them). Not downloaded on Prestige. Keep in sync with index.html. */
+export const CLASSIC_FONTS_HREF =
+  'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Poppins:wght@500;600;700;800&display=swap';
+
 /** Extra fonts for Prestige, only downloaded when that theme is used. Keep in sync with index.html. */
 export const PRESTIGE_FONTS_HREF =
   'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap';
@@ -73,6 +77,7 @@ export class ThemeService {
     const root = this.document.documentElement;
     if (theme === 'default') root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', theme);
+    if (theme !== 'prestige') this.loadFonts('dl-classic-fonts', CLASSIC_FONTS_HREF);
     if (theme === 'prestige') this.loadFonts('dl-prestige-fonts', PRESTIGE_FONTS_HREF);
     if (theme === 'forecourt') this.loadFonts('dl-forecourt-fonts', FORECOURT_FONTS_HREF);
     try {

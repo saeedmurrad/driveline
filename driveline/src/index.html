@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="prestige">
 <head>
   <meta charset="utf-8">
   <script>
@@ -16,15 +16,25 @@
       var dlStored = localStorage.getItem(dlChoice ? 'dlTheme' : 'dlThemePreview');
       if (dlStored === 'default' || dlStored === 'forecourt') dlTheme = dlStored;
     } catch (_) {}
-    if (dlTheme !== 'default') {
-      document.documentElement.setAttribute('data-theme', dlTheme);
+    // The page is built with data-theme="prestige" (so the build keeps Prestige's styles in the
+    // first-paint CSS); Classic has no data-theme. Each theme downloads only its own fonts.
+    if (dlTheme === 'default') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', dlTheme);
+    function dlFonts(id, href) {
       var f = document.createElement('link');
-      f.id = 'dl-' + dlTheme + '-fonts';
+      f.id = id;
       f.rel = 'stylesheet';
-      f.href = dlTheme === 'forecourt'
-        ? 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap'
-        : 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap';
+      f.href = href;
       document.head.appendChild(f);
+    }
+    if (dlTheme !== 'prestige') {
+      // Classic's fonts (Forecourt also falls back to them)
+      dlFonts('dl-classic-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Poppins:wght@500;600;700;800&display=swap');
+    }
+    if (dlTheme !== 'default') {
+      dlFonts('dl-' + dlTheme + '-fonts', dlTheme === 'forecourt'
+        ? 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap'
+        : 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
     }
     // Installable app: keep the browser's install offer for our own "Install the app" button
     // (PwaService), and keep its pop-up bar from covering the bars at the bottom of the page.
@@ -67,7 +77,6 @@
   <meta name="twitter:image" content="https://drivelinecarsales.co.uk/og-image.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
   <app-root></app-root>
