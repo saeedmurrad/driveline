@@ -43,8 +43,15 @@ test('blocks other websites', async () => {
   assert.equal(r.status, 403);
 });
 
-test('answers CORS preflight for the DriveLine site and localhost', async () => {
-  for (const o of [SITE, 'http://localhost:4200', 'http://127.0.0.1:4310']) {
+test('blocks look-alike addresses of SNA Hub', async () => {
+  for (const o of ['https://hub.snatech.co.uk.evil.example', 'http://hub.snatech.co.uk', 'https://other-hub.web.app']) {
+    const r = await worker.fetch(req('/mot/LB15WMA', {}, o), env);
+    assert.equal(r.status, 403, o);
+  }
+});
+
+test('answers CORS preflight for the DriveLine site, SNA Hub and localhost', async () => {
+  for (const o of [SITE, 'https://hub.snatech.co.uk', 'https://snatech-hub.web.app', 'http://localhost:4200', 'http://127.0.0.1:4310']) {
     const r = await worker.fetch(req('/', { method: 'OPTIONS' }, o), env);
     assert.equal(r.status, 204);
     assert.equal(r.headers.get('Access-Control-Allow-Origin'), o);

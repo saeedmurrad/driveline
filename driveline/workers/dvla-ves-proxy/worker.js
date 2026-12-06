@@ -19,9 +19,10 @@
  *                                     (https://login.microsoftonline.com/<tenant>/oauth2/v2.0/token)
  *   MOT_API_KEY                       DVSA X-API-Key
  * Optional: MOT_SCOPE (default https://tapi.dvsa.gov.uk/.default),
- *           ALLOWED_ORIGINS (comma list; default the DriveLine site + localhost).
+ *           ALLOWED_ORIGINS (comma list; default the DriveLine site, SNA Hub + localhost).
  *
- * Only the DriveLine website may call it from a browser; other sites get 403.
+ * Only the DriveLine website and SNA Hub (hub.snatech.co.uk, SNA Tech's dealer system) may call it
+ * from a browser; other sites get 403.
  * MOT answers are cached for 12 hours to stay far inside DVSA limits.
  *
  * Spec: dvsa-mot-history-openapi.yml (copied from documentation.history.mot.api.gov.uk).
@@ -35,6 +36,9 @@ const DEFAULT_SCOPE = 'https://tapi.dvsa.gov.uk/.default';
 const DEFAULT_ORIGINS = [
   'https://drivelinecarsales.co.uk',
   'https://www.drivelinecarsales.co.uk',
+  // SNA Hub, SNA Tech's dealer system (its own address and its Firebase address).
+  'https://hub.snatech.co.uk',
+  'https://snatech-hub.web.app',
 ];
 const MOT_CACHE_SECONDS = 12 * 3600;
 
@@ -196,7 +200,7 @@ async function mot(vrmRaw, env, origin, ctx) {
 export default {
   async fetch(request, env, ctx) {
     const origin = allowedOrigin(request, env);
-    if (origin === false) return err(403, 'Forbidden', 'This service is only for drivelinecarsales.co.uk.', null);
+    if (origin === false) return err(403, 'Forbidden', 'This service is only for drivelinecarsales.co.uk and SNA Hub.', null);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) });
 
     const path = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
