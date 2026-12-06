@@ -11,7 +11,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { EnquirySubmitService } from '../../../services/enquiry-submit.service';
 import { validateEnquiryFields } from '../../../utils/enquiry-validation';
 import { scrollFormAlertIntoView } from '../../../utils/scroll-form-alert';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MotHistoryComponent } from '../../vehicles/mot-history/mot-history';
 import { CommonModule } from '@angular/common';
@@ -40,6 +40,13 @@ export class PartExchangeFormComponent {
   readonly lookupAvailable = this.dvlaVehicle.isAvailable();
   private enquirySubmit = inject(EnquirySubmitService);
   private dealerContext = inject(DealerContextService);
+  private route = inject(ActivatedRoute, { optional: true });
+
+  constructor() {
+    // "Value my car" after an MOT check links here as /sell-your-car?reg=…: start with that registration
+    const reg = (this.route?.snapshot.queryParamMap.get('reg') ?? '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').trim();
+    if (/^[A-Z0-9 ]{2,9}$/.test(reg)) this.vehicle.registration = reg;
+  }
 
   /**
    * Photos of the customer's car. The website cannot store customer photos (only staff may upload files), so they

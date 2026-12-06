@@ -130,6 +130,7 @@ test('CAR-04 Photo viewer keyboard and swipe', { tag: tagsFor('CAR-04') }, async
     };
     await swipe(b.x + b.width * 0.8, b.x + b.width * 0.2);
     await expect(counter, 'Swipe left shows the next photo').toContainText(/^2 \//);
+    await page.waitForTimeout(700); // let the slide finish before the next swipe, as a finger would
     await swipe(b.x + b.width * 0.2, b.x + b.width * 0.8);
     await expect(counter, 'Swipe right goes back').toContainText(/^1 \//);
   } else if (isPhone(page)) {

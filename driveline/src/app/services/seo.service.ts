@@ -42,6 +42,9 @@ export class SeoService {
   private resolveFromKey(key: string | undefined, kind: 'title' | 'description'): string {
     const name = this.dealerName();
     const loc = this.location();
+    const town = loc.split(',')[0].trim();
+    const inTown = town ? ` in ${town}` : '';
+    const commaTown = town ? `, ${town}` : '';
     const map: Record<string, { title: string; description: string }> = {
       home: {
         title: `Used Cars & Vans in ${loc} | ${name}`,
@@ -60,23 +63,23 @@ export class SeoService {
         description: `View full used vehicle specifications, images, finance examples, and enquiry options at ${name}.`,
       },
       finance: {
-        title: `Car Finance | ${name}`,
+        title: `Used Car Finance${inTown} | ${name}`,
         description: `Apply for used car and van finance with ${name}. Flexible finance packages and quick decisions.`,
       },
       warranty: {
-        title: `Used Car Warranty | ${name}`,
+        title: `Used Car Warranty${inTown} | ${name}`,
         description: `Learn about warranty cover for used cars and vans from ${name}.`,
       },
       sell: {
-        title: `Sell Your Car | ${name}`,
+        title: `Sell Your Car${inTown} | ${name}`,
         description: `Get a competitive valuation to sell or part-exchange your car with ${name}.`,
       },
       reviews: {
-        title: `Customer Reviews | ${name}`,
+        title: `Customer Reviews of ${name}${commaTown}`,
         description: `Read customer reviews for ${name} and see why buyers recommend us.`,
       },
       contact: {
-        title: `Contact ${name}`,
+        title: `Contact ${name}${commaTown}`,
         description: `Contact ${name} for used car and van enquiries, finance help, and test drives.`,
       },
       legal: {

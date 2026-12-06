@@ -44,9 +44,10 @@
       </div>
 
       <div class="flex flex-wrap justify-between items-start gap-3 px-3 py-2 border-x border-b border-gray-200">
-        <h1 class="text-base font-bold text-gray-900 leading-tight flex-1 min-w-[60%] m-0">
+        <!-- Print sheet only: the page's one h1 is in the price card -->
+        <p class="text-base font-bold text-gray-900 leading-tight flex-1 min-w-[60%] m-0">
           {{ vehicle()!.year }} {{ vehicle()!.make }} {{ vehicle()!.model }} {{ vehicle()!.derivative }}
-        </h1>
+        </p>
         <div class="text-right">
           <p class="text-lg font-bold text-gray-900 m-0">{{ formatPrice(vehicle()!.price) }}</p>
           @if (monthlyFinanceQuote(); as printMo) {

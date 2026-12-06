@@ -239,6 +239,11 @@ export class AlertsService {
   /** The browser's notification address; asks permission when `create` is true. */
   private async subscription(create: boolean, renew = false): Promise<PushSubscriptionJSON | null> {
     if (this.status() === 'unavailable' || this.status() === 'needs-install') return null;
+    // Already blocked in the browser settings: say so at once instead of waiting for the service worker first
+    if (create && typeof Notification !== 'undefined' && Notification.permission === 'denied') {
+      this.status.set('blocked');
+      return null;
+    }
     const registration = await Promise.race([
       navigator.serviceWorker.ready,
       new Promise<null>((resolve) => setTimeout(() => resolve(null), 40_000)),

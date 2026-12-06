@@ -1,4 +1,5 @@
-import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, ErrorHandler, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { AppErrorHandler } from './utils/stale-chunk';
 import { provideRouter, withInMemoryScrolling, withViewTransitions } from '@angular/router';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 
@@ -9,6 +10,8 @@ import { provideServiceWorker } from '@angular/service-worker';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    // A page left open across a deploy reloads once instead of breaking (utils/stale-chunk.ts)
+    { provide: ErrorHandler, useClass: AppErrorHandler },
     provideHttpClient(withFetch()),
     provideRouter(
       routes,

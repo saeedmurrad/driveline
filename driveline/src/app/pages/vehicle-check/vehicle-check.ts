@@ -131,7 +131,7 @@ const titleCase = (s: string | undefined) =>
               <div class="tool-card !p-5">
                 <h2 class="font-bold text-gray-900 dark:text-white">Selling or part-exchanging it?</h2>
                 <p class="mt-1 text-sm text-gray-600 dark:text-slate-300">Get a fair valuation from us. It takes about two minutes.</p>
-                <a routerLink="/sell-your-car" class="btn-primary mt-4 !px-4 !py-2.5 text-sm">Value my car</a>
+                <a routerLink="/sell-your-car" [queryParams]="{ reg: reg() || null }" class="btn-primary mt-4 !px-4 !py-2.5 text-sm">Value my car</a>
               </div>
               <div class="tool-card !p-5">
                 <h2 class="font-bold text-gray-900 dark:text-white">Looking for your next car?</h2>
