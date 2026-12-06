@@ -59,7 +59,7 @@ export class LegalComponent implements OnInit {
         },
         {
           heading: 'How We Use Cookies',
-          body: 'This website does not use advertising or tracking cookies, and our visitor statistics work without cookies. We only store a few small settings in your own browser so features work: vehicles you save or add to compare, recently viewed vehicles, the last photo you looked at, your light or dark mode choice and your cookie notice choice. Staff who sign in to our admin area also get a sign-in record from Google Firebase. These never leave your device, and you can clear them at any time in your browser settings.',
+          body: 'The DriveLine website does not use advertising or tracking cookies, and our visitor statistics work without cookies. We only store a few small settings in your own browser so features work: vehicles you save or add to compare, recently viewed vehicles, the last photo you looked at, your light or dark mode choice and your cookie notice choice. Staff who sign in to our admin area also get a sign-in record from Google Firebase. These never leave your device, and you can clear them at any time in your browser settings.',
         },
         {
           heading: 'Third-Party Cookies',

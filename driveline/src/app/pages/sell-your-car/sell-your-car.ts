@@ -12,6 +12,7 @@ import { DealerContextService } from '../../services/dealer-context.service';
 export class SellYourCarComponent {
   /** Phone and WhatsApp details of the dealer this website belongs to. */
   protected readonly dealerSite = inject(DealerContextService);
+  protected readonly quickQuoteWhatsApp = this.dealerSite.whatsAppUrl("Hello, I'd like a quick valuation for my car.");
   private dealerContext = inject(DealerContextService);
   dealerName = this.dealerContext.dealerName;
 }

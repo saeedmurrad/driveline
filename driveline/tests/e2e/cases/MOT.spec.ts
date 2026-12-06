@@ -92,10 +92,12 @@ test('MOT-07 Lookup service unavailable', { tag: tagsFor('MOT-07') }, async ({ p
   // blocks it), so this is the service being down.
   test.skip(TARGET !== 'local', 'Local build only');
   await site.go('/mot-check');
-  await check(page, REG);
-  const t = await resultText(page);
+  // With no service the page says so up front (and links to GOV.UK); if the box shows, a check must fail kindly
+  if (await page.locator('main input#reg, main input[name=reg]').count()) await check(page, REG);
+  await expect(main(page)).toContainText(/could not|not available|try again|unavailable/i, { timeout: 20_000 });
+  const t = (await main(page).innerText()).replace(/\s+/g, ' ');
   note(t.match(/(could not|not available|try again|unavailable).{0,160}/i)?.[0] ?? t.slice(0, 300));
-  expect(t).toMatch(/could not|not available|try again|unavailable/i);
+  await expect(main(page).getByRole('link', { name: /GOV\.UK/ }).first(), 'Points to the official service').toBeVisible();
   await site.go('/sell-your-car');
   const px = page.locator('app-part-exchange-form');
   await px.locator('[name=peRegistration]').fill(REG);
