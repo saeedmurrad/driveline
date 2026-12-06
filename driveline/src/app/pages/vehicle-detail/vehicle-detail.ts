@@ -1,3 +1,4 @@
+import { DialogFocusDirective } from '../../directives/dialog-focus.directive';
 import { BootFitComponent } from '../../components/shared/boot-fit/boot-fit';
 import { ThumbPipe } from '../../pipes/thumb.pipe';
 import { webpAt } from '../../utils/stock-image';
@@ -55,7 +56,7 @@ import { AlertButtonComponent } from '../../components/shared/alert-button/alert
 
 @Component({
   selector: 'app-vehicle-detail',
-  imports: [BootFitComponent, AlertButtonComponent, ThumbPipe,
+  imports: [BootFitComponent, AlertButtonComponent, ThumbPipe, DialogFocusDirective,
     RouterLink,
     FormsModule,
     CommonModule,
