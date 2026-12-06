@@ -41,7 +41,10 @@
       </div>
       <div class="col-span-2 min-[400px]:col-span-1">
         <label class="form-label text-xs" for="vr-date">{{ kind === 'reserve' ? 'Planning to visit' : 'Preferred day' }}</label>
-        <input id="vr-date" [(ngModel)]="form.date" name="date" type="date" [min]="minDate" class="form-input py-2.5 text-sm" />
+        <input id="vr-date" [(ngModel)]="form.date" name="date" type="date" [min]="minDate" class="form-input py-2.5 text-sm"
+          [attr.aria-invalid]="form.date && form.date < minDate ? 'true' : null" aria-describedby="vr-date-msg" />
+        <!-- iPhone's date picker ignores min, so say it as soon as a past day is picked, not only on Send -->
+        <p id="vr-date-msg" class="text-xs text-rose-700" [class.mt-1]="form.date && form.date < minDate" aria-live="polite">{{ form.date && form.date < minDate ? 'Please pick today or a later day.' : '' }}</p>
       </div>
       <div class="col-span-2 min-[400px]:col-span-1">
         <label class="form-label text-xs" for="vr-time">Time</label>

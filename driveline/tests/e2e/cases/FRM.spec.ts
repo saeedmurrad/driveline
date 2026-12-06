@@ -139,10 +139,14 @@ test('FRM-04 Book a test drive', { tag: tagsFor('FRM-04') }, async ({ page, site
   expect(min, 'Past dates cannot be chosen in the picker').toBe(londonDay());
   await fillVisit(dlg, ref);
   await date.fill(londonDay(-3));
+  // iPhone's picker ignores min, so the message shows as soon as a past day is picked
+  await expect(dlg.locator('#vr-date-msg'), 'Said straight away, before Send').toHaveText('Please pick today or a later day.');
+  await expect(date).toHaveAttribute('aria-invalid', 'true');
   await dlg.getByRole('button', { name: 'Request test drive' }).click();
   await expect(dlg.getByRole('alert'), 'A typed past date is refused').toContainText(/today or a later day/);
   await nothingSaved(ref);
   await date.fill(londonDay(2));
+  await expect(dlg.locator('#vr-date-msg'), 'Message goes once the day is fine').toHaveText('');
   await dlg.getByRole('button', { name: 'Request test drive' }).click();
   await expect(page.getByText('Test drive requested. We will confirm the time shortly.')).toBeVisible({ timeout: 15_000 });
   const lead = await oneLead(ref);
