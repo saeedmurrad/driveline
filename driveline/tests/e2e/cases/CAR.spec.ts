@@ -187,9 +187,10 @@ test('CAR-08 Same monthly price everywhere', { tag: tagsFor('CAR-08') }, async (
     await c.scrollIntoViewIfNeeded();
     await c.hover();
     const panel = page.getByRole('complementary', { name: 'Finance estimate' });
+    await panel.getByRole('group', { name: 'Finance term' }).getByRole('button', { name: /60/ }).click();
+    // Read the car and its figure together, after the click: the pointer may cross another card on the way
     const href = await panel.getByRole('link', { name: 'View this car' }).getAttribute('href');
     id = /vehicle\/([^/?#]+)/.exec(href ?? '')?.[1] ?? id;
-    await panel.getByRole('group', { name: 'Finance term' }).getByRole('button', { name: /60/ }).click();
     const m = /£([\d,]+)\s*\/\s*mo/i.exec((await panel.innerText()).replace(/\s+/g, ' '));
     homeMonthly = m ? money(m[1]) : null;
   }

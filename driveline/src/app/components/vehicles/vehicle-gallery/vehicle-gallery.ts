@@ -38,6 +38,7 @@ export class VehicleGalleryComponent {
     this.category.set('all');
     this.index.set(0);
     this.stripIndex.set(0);
+    this.stripReach.set(0);
     this.closeViewer(false);
     this.resumeAt.set(this.readResume(v.id));
   }
@@ -102,6 +103,8 @@ export class VehicleGalleryComponent {
   readonly gridMode = signal(false);
   readonly index = signal(0);
   readonly stripIndex = signal(0);
+  /** Furthest photo reached in the phone strip: photos load two ahead of it, not all at once. */
+  readonly stripReach = signal(0);
   readonly resumeAt = signal(0);
 
   // Zoom and pan inside the viewer
@@ -140,6 +143,7 @@ export class VehicleGalleryComponent {
     this.resetZoom();
     this.index.set(0);
     this.stripIndex.set(0);
+    this.stripReach.set(0);
     this.strip()?.nativeElement.scrollTo({ left: 0 });
   }
 
@@ -267,6 +271,7 @@ export class VehicleGalleryComponent {
     if (!el) return;
     const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
     if (i !== this.stripIndex()) this.stripIndex.set(i);
+    if (i > this.stripReach()) this.stripReach.set(i);
   }
 
   // ---------- helpers ----------

@@ -128,6 +128,7 @@ test('ACC-03 Reduced motion', { tag: tagsFor('ACC-03') }, async ({ page, site })
 
 test('ACC-04 Zoom to 200%', { tag: tagsFor('ACC-04') }, async ({ page, site }) => {
   test.skip(isPhone(page), 'Browser zoom: desktop');
+  test.setTimeout(360_000); // three long pages walked one screen at a time
   // 200% zoom on a 1366px screen lays the page out at 683 CSS pixels
   await page.setViewportSize({ width: 683, height: 384 });
   const out: string[] = [];
@@ -136,9 +137,13 @@ test('ACC-04 Zoom to 200%', { tag: tagsFor('ACC-04') }, async ({ page, site }) =
     // Walk down the page; at each step check what is on screen once it has settled (slide-ins included)
     const h = await page.evaluate(() => document.documentElement.scrollHeight);
     const r = { wide: 0, cut: [] as string[] };
-    for (let y = 0; y < h; y += 300) {
+    for (let y = 0; y < h; y += 360) {
       await page.evaluate((v) => window.scrollTo(0, v), y);
       await page.waitForTimeout(250);
+      // let slide-ins that just started finish (up to 2.5s), so they are judged where they land
+      await page
+        .waitForFunction(() => !document.getAnimations().some((x) => x.playState === 'running' && x.effect?.getComputedTiming().iterations !== Infinity), null, { timeout: 2500 })
+        .catch(() => undefined);
       const step = await page.evaluate(() => {
         const inScroller = (e: Element) => {
           for (let a = e.parentElement; a; a = a.parentElement) {

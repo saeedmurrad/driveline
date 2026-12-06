@@ -57,10 +57,13 @@
     <div #strip class="gallery-strip" (scroll)="onStripScroll()" tabindex="0" aria-label="Vehicle photos, swipe to browse">
       @for (src of images(); track $index) {
         <button type="button" class="strip-item" (click)="openViewer($index)" [attr.aria-label]="'Open photo ' + ($index + 1) + ' of ' + count()">
-          <picture class="contents">
-            <source type="image/webp" [attr.srcset]="srcset(src)" sizes="(min-width: 768px) 1px, 100vw" />
-            <img [src]="src" [alt]="title() + ' — photo ' + ($index + 1)" [attr.loading]="$index === 0 ? null : 'lazy'" [attr.fetchpriority]="$index === 0 ? 'high' : null" decoding="async" width="800" height="600" />
-          </picture>
+          <!-- Photos load as the visitor swipes (two ahead), not all at once on page load -->
+          @if ($index <= stripReach() + 2) {
+            <picture class="contents">
+              <source type="image/webp" [attr.srcset]="srcset(src)" sizes="(min-width: 768px) 1px, 100vw" />
+              <img [src]="src" [alt]="title() + ' — photo ' + ($index + 1)" [attr.loading]="$index === 0 ? null : 'lazy'" [attr.fetchpriority]="$index === 0 ? 'high' : null" decoding="async" width="800" height="600" />
+            </picture>
+          }
         </button>
       }
     </div>
