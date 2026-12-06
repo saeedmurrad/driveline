@@ -184,8 +184,10 @@ test('GEN-13 Back and forward buttons', { tag: tagsFor('GEN-13') }, async ({ pag
   await page.goBack();
   await expect(page, 'Back returns to the list with the filter').toHaveURL(/\/cars\?.*make=Audi/);
   await expect(page.locator('app-vehicle-card').first()).toBeVisible();
-  const makes = await page.locator('app-vehicle-card').allInnerTexts();
-  expect(makes.every((t) => /audi/i.test(t)), 'Only Audis after going back').toBe(true);
+  // the list may still be applying the filter for a moment after it appears
+  await expect
+    .poll(async () => (await page.locator('app-vehicle-card').allInnerTexts()).every((t) => /audi/i.test(t)), { message: 'Only Audis after going back', timeout: 5_000 })
+    .toBe(true);
   await page.goBack();
   await expect(page, 'Back again returns home').toHaveURL(/\/$/);
   await page.goForward();
