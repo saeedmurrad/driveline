@@ -6,9 +6,11 @@ import {
   effect,
   ElementRef,
   inject,
+  PLATFORM_ID,
   signal,
   viewChild,
 } from '@angular/core';
+import { DOCUMENT, isPlatformServer } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { VehicleService } from '../../../services/vehicle.service';
@@ -372,6 +374,29 @@ export class PrestigeHomeComponent {
   }
 
   constructor() {
+    // The first hero photo is the largest thing on the page: tell the browser about it in <head>, so its
+    // download starts with the page instead of after the browser has read down to the hero (prerender only;
+    // the prerendered home page keeps the link).
+    if (isPlatformServer(inject(PLATFORM_ID))) {
+      const first = this.slides()[0];
+      const doc = inject(DOCUMENT);
+      if (first?.src && !doc.head.querySelector('link[data-hero-preload]')) {
+        const link = doc.createElement('link');
+        link.setAttribute('rel', 'preload');
+        link.setAttribute('as', 'image');
+        link.setAttribute('href', first.src);
+        if (first.srcset) {
+          link.setAttribute('imagesrcset', first.srcset);
+          link.setAttribute('imagesizes', '100vw');
+        }
+        link.setAttribute('fetchpriority', 'high');
+        link.setAttribute('data-hero-preload', '');
+        // near the top of <head>: after it come ~100 KB of first-paint styles, which the browser reads first
+        const after = doc.head.querySelector('meta[name="viewport"]');
+        if (after) after.after(link);
+        else doc.head.prepend(link);
+      }
+    }
     // Hero slider: it only moves while the hero is on screen (otherwise visitors scrolling back up
     // would arrive half-way through the photos).
     let showObserver: IntersectionObserver | null = null;
