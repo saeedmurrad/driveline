@@ -14,6 +14,9 @@ name: Deploy website
 # build writes the car list from SNA Hub first (scripts/stock-from-hub.mjs), and the hourly run
 # below rebuilds the site when SNA Hub's stock differs from the deployed site's. While it is
 # false, builds use the list in the repository and the hourly run stops after its quick check.
+# Customer alerts (price drops on followed cars, new arrivals matching saved searches) go out from the
+# last step of each such deploy, through the alerts worker; they need the repository secret
+# PUSH_ADMIN_KEY (the worker's admin key) and only warn while it is missing.
 
 on:
   push:
@@ -172,6 +175,11 @@ jobs:
         working-directory: driveline
         run: node scripts/stock-from-hub.mjs --if-on || echo "::warning::SNA Hub's cars could not be read; this build uses the car list in the repository."
 
+      - name: Customer alerts, part 1 (what changes compared with the live site)
+        if: steps.hubstock.outputs.wrote == 'true'
+        working-directory: driveline
+        run: node scripts/send-stock-alerts.mjs --prepare https://driveline-car-sales.web.app/stock-version.json --out "$RUNNER_TEMP/stock-alerts.json" || echo "::warning::Customer alerts could not be prepared; none go out for this deploy."
+
       - name: Share images for SNA Hub's cars (new cars and changed prices)
         if: steps.hubstock.outputs.wrote == 'true'
         working-directory: driveline
@@ -202,6 +210,7 @@ jobs:
           fi
 
       - name: Deploy to Firebase Hosting
+        id: firebase
         if: steps.fresh.outputs.ok == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
@@ -225,3 +234,12 @@ jobs:
         id: pages
         if: steps.fresh.outputs.ok == 'true'
         uses: actions/deploy-pages@v4
+
+      # Sent once the new cars are live on Firebase Hosting, even if the GitHub Pages copy failed: open
+      # pages read SNA Hub's prices and cars directly, so a notification's link shows the change either way.
+      - name: Customer alerts, part 2 (send price drops and new arrivals)
+        if: ${{ !cancelled() && steps.firebase.outcome == 'success' }}
+        working-directory: driveline
+        env:
+          PUSH_ADMIN_KEY: ${{ secrets.PUSH_ADMIN_KEY }}
+        run: node scripts/send-stock-alerts.mjs --send "$RUNNER_TEMP/stock-alerts.json"

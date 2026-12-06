@@ -10,7 +10,8 @@
  * The switch is `STOCK_FROM_HUB` in src/app/data/stock-source.ts. While it is false the website
  * keeps its built-in list, and `--if-on` does nothing (the deploy runs it on every build).
  *
- *   node scripts/stock-from-hub.mjs              write the file from SNA Hub (and public/stock-version.json)
+ *   node scripts/stock-from-hub.mjs              write the file from SNA Hub (and public/stock-version.json,
+ *                                                which also lists the details customer alerts compare)
  *   node scripts/stock-from-hub.mjs --check      say what would change, write nothing
  *   node scripts/stock-from-hub.mjs --if-on      write only while the switch is on (the deploy uses this)
  *   node scripts/stock-from-hub.mjs --changed-since <url of stock-version.json>
@@ -238,6 +239,18 @@ export const DOOR_OPTIONS = [...new Set(VEHICLES.map((v) => v.doors))].sort((a, 
 `;
 }
 
+/**
+ * The few details customer alerts compare (scripts/send-stock-alerts.mjs), kept in the deployed
+ * stock-version.json so the next deploy knows what the live site showed before it.
+ */
+export function alertStock(cars) {
+  return cars.map((c) => ({
+    id: String(c.id), year: c.year, make: c.make, model: c.model, price: c.price,
+    ...(c.status && c.status !== 'live' ? { status: c.status } : {}),
+    bodyType: c.bodyType, fuelType: c.fuelType, transmission: c.transmission, category: c.category === 'van' ? 'van' : 'car',
+  }));
+}
+
 /** What changes between two lists, in words. */
 export function changes(before, after) {
   const was = new Map(before.map((c) => [c.id, c]));
@@ -289,7 +302,7 @@ async function main() {
   const out = option('--out') ?? DATA;
   const versionOut = option('--version-out') ?? VERSION;
   writeFileSync(out, fileText(cars), 'utf8');
-  writeFileSync(versionOut, `${JSON.stringify({ hash, cars: cars.length, source: 'SNA Hub', at: new Date().toISOString() })}\n`, 'utf8');
+  writeFileSync(versionOut, `${JSON.stringify({ hash, cars: cars.length, source: 'SNA Hub', at: new Date().toISOString(), stock: alertStock(cars) })}\n`, 'utf8');
   output('wrote', 'true');
   say(`Wrote ${out} and ${versionOut} (${hash}).`);
 }

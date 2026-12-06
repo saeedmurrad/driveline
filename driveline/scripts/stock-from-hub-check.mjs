@@ -153,11 +153,14 @@ check('no cars at all: refused, nothing written', r.code === 1 && /no cars/.test
 await empty.close();
 const ghOut = join(TMP, 'github-output.txt');
 writeFileSync(ghOut, '');
-r = await cli(['--if-on', '--out', out, '--version-out', ver], { GITHUB_OUTPUT: ghOut });
-check('switch off: --if-on writes nothing', r.code === 0 && /is off/.test(r.out) && !existsSync(out), r.out.slice(-300));
-check('switch off: the scheduled check says "no change"', /changed=false/.test((await cli(['--changed-since', 'http://127.0.0.1:9/x'], { GITHUB_OUTPUT: ghOut })).out));
+// Test copies of the switch file, off and on (the real switch is left as it is, whichever way it is set).
+const offSwitch = join(TMP, 'stock-source.off.ts');
+writeFileSync(offSwitch, realSwitch.replace(/STOCK_FROM_HUB = (true|false)/, 'STOCK_FROM_HUB = false'));
 const onSwitch = join(TMP, 'stock-source.on.ts');
-writeFileSync(onSwitch, realSwitch.replace('STOCK_FROM_HUB = false', 'STOCK_FROM_HUB = true'));
+writeFileSync(onSwitch, realSwitch.replace(/STOCK_FROM_HUB = (true|false)/, 'STOCK_FROM_HUB = true'));
+r = await cli(['--if-on', '--out', out, '--version-out', ver], { GITHUB_OUTPUT: ghOut, STOCK_SWITCH_FILE: offSwitch });
+check('switch off: --if-on writes nothing', r.code === 0 && /is off/.test(r.out) && !existsSync(out), r.out.slice(-300));
+check('switch off: the scheduled check says "no change"', /changed=false/.test((await cli(['--changed-since', 'http://127.0.0.1:9/x'], { GITHUB_OUTPUT: ghOut, STOCK_SWITCH_FILE: offSwitch })).out));
 const hash = sourceHash(recs);
 const same = await serve({ hash });
 writeFileSync(ghOut, '');
