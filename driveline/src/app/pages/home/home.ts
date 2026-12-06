@@ -111,14 +111,14 @@ export class HomeComponent {
 
   /**
    * Hero backgrounds: the DriveLine showroom photos in `public/hero/*`, with the DriveLine logo on
-   * the number plates instead of a registration (showroom-0N; hero-04 has no plate).
+   * the number plates instead of a registration (showroom-0N; hero-04 has no plate). showroom-05 is
+   * left out until its photo is in the repo (it is not served, so its slide showed no picture).
    */
   readonly heroSlides: readonly { src: string; alt: string }[] = [
     { src: 'hero/showroom-01-1600.webp', alt: '' },
     { src: 'hero/showroom-02-1600.webp', alt: '' },
     { src: 'hero/showroom-03-1600.webp', alt: '' },
     { src: 'hero/hero-04-1600.webp', alt: '' },
-    { src: 'hero/showroom-05-1600.webp', alt: '' },
     { src: 'hero/showroom-06-1600.webp', alt: '' },
     { src: 'hero/showroom-07-1600.webp', alt: '' },
     { src: 'hero/showroom-08-1600.webp', alt: '' },

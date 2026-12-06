@@ -154,6 +154,7 @@ test('ACC-04 Zoom to 200%', { tag: tagsFor('ACC-04') }, async ({ page, site }) =
         };
         // still sliding in (the reveal effect): judge it once it has landed
         const moving = (e: Element) => {
+          if (e.closest('.reveal-init:not(.reveal-visible)')) return true; // waiting to slide in (starts once more of it is on screen)
           for (let a: Element | null = e; a; a = a.parentElement) if (a.getAnimations().some((x) => x.playState === 'running' && x.effect?.getComputedTiming().iterations !== Infinity)) return true;
           return false;
         };
