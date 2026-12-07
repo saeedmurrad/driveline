@@ -17,29 +17,27 @@ preview_urls = false
 [vars]
 VAPID_PUBLIC_KEY = "BNS8gCZe7anSfg7EfnErXGuP4faEEE4Ga5g6ydDyszYYndMzVo_G-EGPfxqBPZWnR2FA5sRgwlntkTI8_PXGzCQ"
 PUSH_SUBJECT = "https://drivelinecarsales.co.uk"
-FIREBASE_PROJECT_ID = "driveline-car-sales"
-# The Firestore database with DriveLine's staff list in that project. "(default)" today; SNA Hub keeps
-# each dealer in a database of its own ("driveline" in project snatech-hub after the switch-over).
-FIRESTORE_DATABASE = "(default)"
+# SNA Hub's project, since the switch-over of 7 December 2026 (before: driveline-car-sales).
+FIREBASE_PROJECT_ID = "snatech-hub"
+# DriveLine's own database in that project (staff list, cars). SNA Hub keeps each dealer in a database of its own.
+FIRESTORE_DATABASE = "driveline"
 # Publishing from SNA Hub (publish.js). Secret: GITHUB_DEPLOY_TOKEN (fine-grained, Actions read and write on this repository only).
 PUBLISH_DEALER = "driveline"
 GITHUB_REPO = "saeedmurrad/driveline"
 DEPLOY_WORKFLOW = "deploy-website.yml"
 SITE_VERSION_URL = "https://driveline-car-sales.web.app/stock-version.json"
-# The evening publish (publish.js). Off since 7 December 2026 (Saeed: the website is published by
-# hand from SNA Hub for now). To switch it back on: "on" here, and the cron below.
-EVENING_PUBLISH = "off"
-# Its hour in London. Once the website reads SNA Hub live (after the move to a database per dealer)
-# the run only refreshes the built pages search engines read: "3" with crons ["0 2,3 * * *"].
-EVENING_HOUR = "19"
+# The scheduled run (publish.js). Since the switch-over (7 December 2026) the website reads SNA Hub
+# live, so this run only refreshes the built pages search engines and link previews read: at 3 am in
+# London, and only when SNA Hub's cars differ from the deployed site's.
+EVENING_PUBLISH = "on"
+EVENING_HOUR = "3"
 
 # Who follows which car / search, and which staff devices get enquiry alerts.
 [[kv_namespaces]]
 binding = "PUSH_KV"
 id = "32f48cb001fb4c7fa1b1259958585152"
 
-# The evening publish, switched off: no schedule (an empty list removes the old one on deploy).
-# To switch it back on: crons = ["0 18,19 * * *"] (18:00 and 19:00 UTC; publish.js goes ahead
-# only at 7 pm in London), with EVENING_PUBLISH = "on" above.
+# The night refresh: 02:00 and 03:00 UTC; publish.js goes ahead only at 3 am in London (EVENING_HOUR),
+# so it runs once in winter and in summer time. To switch it off: crons = [] and EVENING_PUBLISH = "off".
 [triggers]
-crons = []
+crons = ["0 2,3 * * *"]
