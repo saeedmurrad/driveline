@@ -10,17 +10,23 @@
  *                          token>). The worker reads their own staff record with that token, so Firebase
  *                          itself checks the sign-in, and only an Owner or a Manager of the website's
  *                          dealer (or SNA Tech) may publish.
- *   scheduled              At 7 pm UK time (the cron fires at 18:00 and 19:00 UTC; the one that is
- *                          7 pm in London goes ahead), starts the deploy with if_changed, so it
- *                          deploys only when SNA Hub's stock differs from the website's.
+ *   scheduled              The evening publish, only when switched on (EVENING_PUBLISH = "on" and the
+ *                          cron in wrangler.toml; both off since 7 December 2026, Saeed's call: the
+ *                          website is published by hand from SNA Hub). At 7 pm UK time (the cron
+ *                          fires at 18:00 and 19:00 UTC; the one that is 7 pm in London goes ahead)
+ *                          it starts the deploy with if_changed, so it deploys only when SNA Hub's
+ *                          stock differs from the website's.
  *
  * Secret: GITHUB_DEPLOY_TOKEN, a fine-grained GitHub token for the website's repository with only
  *         "Actions: Read and write" (it can start and read workflow runs, nothing else).
- * Vars:   FIREBASE_PROJECT_ID, PUBLISH_DEALER, GITHUB_REPO, DEPLOY_WORKFLOW, SITE_VERSION_URL.
+ * Vars:   FIREBASE_PROJECT_ID, PUBLISH_DEALER, GITHUB_REPO, DEPLOY_WORKFLOW, SITE_VERSION_URL,
+ *         EVENING_PUBLISH ("on" switches the evening publish on; anything else is off).
  * Tests point FIRESTORE_BASE and GITHUB_API at stand-ins.
  */
 
 export const EVENING_HOUR = 19;
+/** Whether the evening publish is switched on (wrangler.toml [vars] EVENING_PUBLISH = "on"). */
+export const eveningOn = (env) => String(env.EVENING_PUBLISH ?? '').trim().toLowerCase() === 'on';
 const RUNS_SHOWN = 5;
 const CACHE_SECONDS = 5;
 const UA = 'driveline-website-publisher';
@@ -98,7 +104,8 @@ export async function publishStatus(env, ctx) {
     deployed,
     runs,
     busy: Array.isArray(runs) && runs.some((r) => r.state !== 'done'),
-    evening: `${EVENING_HOUR}:00`,
+    // When the evening publish runs, UK time; null while it is switched off (SNA Hub then promises no automatic publish).
+    evening: eveningOn(env) ? `${EVENING_HOUR}:00` : null,
   };
   if (cache) {
     const put = cache.put(key, new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json', 'Cache-Control': `max-age=${CACHE_SECONDS}` } }));
@@ -165,8 +172,9 @@ export async function publish(request, env) {
 export const ukHour = (now) =>
   Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hourCycle: 'h23' }).format(now));
 
-/** The evening run: at 7 pm UK time, publish if SNA Hub's stock changed. */
+/** The evening run: at 7 pm UK time, publish if SNA Hub's stock changed. Nothing while it is switched off. */
 export async function eveningPublish(env, now = new Date()) {
+  if (!eveningOn(env)) return 'switched off';
   if (!publishConfigured(env)) return 'not set up';
   if (ukHour(now) !== EVENING_HOUR) return `not 7 pm in London (${ukHour(now)}:00)`;
   await dispatch(env, { reason: 'evening', if_changed: 'true' });

@@ -13,7 +13,8 @@
  *   POST /push/*           price-drop, new-stock and staff enquiry notifications (see push.js)
  *   GET  /publish/status   what the website shows now and its latest deploys (see publish.js)
  *   POST /publish          SNA Hub's "Publish to website" (Owner or Manager sign-in; see publish.js)
- *   scheduled              7 pm UK time: publish if SNA Hub's stock changed (see publish.js)
+ *   scheduled              7 pm UK time, only when switched on (off since 7 Dec 2026): publish if SNA Hub's
+ *                          stock changed (see publish.js)
  *
  * Secrets (wrangler secret put NAME):
  *   DVLA_API_KEY                      DVLA VES key
@@ -236,7 +237,7 @@ export default {
     return err(404, 'Not found', 'Use POST / or GET /mot/{registration}.', origin);
   },
 
-  // Cron (wrangler.toml [triggers]): the evening publish.
+  // Cron (wrangler.toml [triggers]): the evening publish, when switched on (EVENING_PUBLISH = "on").
   async scheduled(event, env, ctx) {
     const run = eveningPublish(env, new Date(event.scheduledTime ?? Date.now())).then((r) => console.log(`evening publish: ${r}`));
     ctx?.waitUntil ? ctx.waitUntil(run) : await run;

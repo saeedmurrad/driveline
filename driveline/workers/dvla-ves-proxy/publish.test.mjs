@@ -50,7 +50,7 @@ test('status: what the website shows and the latest runs', async () => {
   assert.equal(body.runs.length, 2);
   assert.equal(body.runs[1].reason, 'code');
   assert.equal(body.busy, true);
-  assert.equal(body.evening, '19:00');
+  assert.equal(body.evening, null, 'the evening publish is off unless EVENING_PUBLISH is "on"');
   const gh = calls.find((c) => c.url.startsWith(RUNS));
   assert.equal(gh.init.headers.Authorization, 'Bearer gh-token');
   assert.match(gh.init.headers['User-Agent'], /\S/);
@@ -161,18 +161,29 @@ test('the hour in London, winter and summer', () => {
   assert.equal(ukHour(new Date('2027-07-07T19:00:00Z')), 20);
 });
 
-test('evening: only at 7 pm in London, and only "if changed"', async () => {
+test('evening: switched off unless EVENING_PUBLISH is "on" (off since 7 Dec 2026)', async () => {
   const calls = mockFetch((url) => (url === DISPATCH ? new Response(null, { status: 204 }) : assert.fail(url)));
-  assert.equal(await eveningPublish(env, new Date('2026-12-07T18:00:00Z')), 'not 7 pm in London (18:00)');
+  for (const value of [undefined, '', 'off', 'yes']) {
+    assert.equal(await eveningPublish({ ...env, EVENING_PUBLISH: value }, new Date('2026-12-07T19:00:00Z')), 'switched off');
+  }
   assert.equal(calls.length, 0);
-  assert.equal(await eveningPublish(env, new Date('2026-12-07T19:00:00Z')), 'started');
-  assert.deepEqual(JSON.parse(calls[0].init.body), { ref: 'main', inputs: { reason: 'evening', if_changed: 'true' } });
-  assert.equal(await eveningPublish(env, new Date('2027-07-07T19:00:00Z')), 'not 7 pm in London (20:00)');
-  assert.equal(await eveningPublish({ ...env, GITHUB_DEPLOY_TOKEN: '' }, new Date('2026-12-07T19:00:00Z')), 'not set up');
-  assert.equal(calls.length, 1);
 });
 
-test('the worker: SNA Hub may send its sign-in, other sites may not ask, the cron runs the evening publish', async () => {
+test('evening, when switched on: only at 7 pm in London, and only "if changed"', async () => {
+  const on = { ...env, EVENING_PUBLISH: 'on' };
+  const calls = mockFetch((url) => (url === DISPATCH ? new Response(null, { status: 204 }) : assert.fail(url)));
+  assert.equal(await eveningPublish(on, new Date('2026-12-07T18:00:00Z')), 'not 7 pm in London (18:00)');
+  assert.equal(calls.length, 0);
+  assert.equal(await eveningPublish(on, new Date('2026-12-07T19:00:00Z')), 'started');
+  assert.deepEqual(JSON.parse(calls[0].init.body), { ref: 'main', inputs: { reason: 'evening', if_changed: 'true' } });
+  assert.equal(await eveningPublish(on, new Date('2027-07-07T19:00:00Z')), 'not 7 pm in London (20:00)');
+  assert.equal(await eveningPublish({ ...on, GITHUB_DEPLOY_TOKEN: '' }, new Date('2026-12-07T19:00:00Z')), 'not set up');
+  assert.equal(calls.length, 1);
+  mockFetch((url) => (url.startsWith(env.SITE_VERSION_URL) ? new Response(JSON.stringify(version), { status: 200 }) : runsBody([run()])));
+  assert.equal((await publishStatus(on))[1].evening, '19:00');
+});
+
+test('the worker: SNA Hub may send its sign-in, other sites may not ask, the cron runs the evening publish when it is on', async () => {
   const pre = await worker.fetch(new Request('https://worker.test/publish', { method: 'OPTIONS', headers: { Origin: HUB } }), env);
   assert.equal(pre.status, 204);
   assert.match(pre.headers.get('Access-Control-Allow-Headers'), /Authorization/);
@@ -188,6 +199,9 @@ test('the worker: SNA Hub may send its sign-in, other sites may not ask, the cro
   const calls = mockFetch((url) => (url === DISPATCH ? new Response(null, { status: 204 }) : assert.fail(url)));
   const waits = [];
   await worker.scheduled({ scheduledTime: Date.parse('2026-12-07T19:00:00Z') }, env, { waitUntil: (p) => waits.push(p) });
+  await Promise.all(waits);
+  assert.equal(calls.length, 0, 'switched off: the cron starts nothing');
+  await worker.scheduled({ scheduledTime: Date.parse('2026-12-07T19:00:00Z') }, { ...env, EVENING_PUBLISH: 'on' }, { waitUntil: (p) => waits.push(p) });
   await Promise.all(waits);
   assert.equal(calls.length, 1);
 });

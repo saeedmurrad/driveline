@@ -23,12 +23,17 @@ PUBLISH_DEALER = "driveline"
 GITHUB_REPO = "saeedmurrad/driveline"
 DEPLOY_WORKFLOW = "deploy-website.yml"
 SITE_VERSION_URL = "https://driveline-car-sales.web.app/stock-version.json"
+# The evening publish (publish.js). Off since 7 December 2026 (Saeed: the website is published by
+# hand from SNA Hub for now). To switch it back on: "on" here, and the cron below.
+EVENING_PUBLISH = "off"
 
 # Who follows which car / search, and which staff devices get enquiry alerts.
 [[kv_namespaces]]
 binding = "PUSH_KV"
 id = "32f48cb001fb4c7fa1b1259958585152"
 
-# The evening publish: 18:00 and 19:00 UTC; publish.js goes ahead only at 7 pm in London.
+# The evening publish, switched off: no schedule (an empty list removes the old one on deploy).
+# To switch it back on: crons = ["0 18,19 * * *"] (18:00 and 19:00 UTC; publish.js goes ahead
+# only at 7 pm in London), with EVENING_PUBLISH = "on" above.
 [triggers]
-crons = ["0 18,19 * * *"]
+crons = []
