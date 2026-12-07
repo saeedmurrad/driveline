@@ -53,7 +53,8 @@ test('FRM-01 Car enquiry form sends', { tag: tagsFor('FRM-01') }, async ({ page,
     // Hold the emulator's answer for a moment so the ‘Sending…’ state stays on screen long enough to check.
     await page.route(/:8080\/google\.firestore\.v1\.Firestore\/Write\//, async (route) => {
       await new Promise((r) => setTimeout(r, 1_200));
-      await route.continue();
+      // fallback(), not continue(): the fixture's redirect to this run's emulator must still apply.
+      await route.fallback();
     });
     const form = page.locator('form').filter({ has: page.locator('[name="message"]') }).last();
     await form.locator('[name="firstName"]').fill('Test');

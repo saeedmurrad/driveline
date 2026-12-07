@@ -149,7 +149,22 @@ export async function prepareContext(context: BrowserContext, blocked: string[])
     return route.abort('blockedbyclient');
   };
   if (TARGET === 'live') for (const pattern of LIVE_WRITES) await context.route(pattern, block);
-  else await context.route(REAL_SERVICES, block);
+  else {
+    await context.route(REAL_SERVICES, block);
+    // The site build talks to the emulators on their standard ports (8080 / 9099). When this run's
+    // emulators are elsewhere (`--config firebase.alt-ports.json`, because another project's emulators
+    // hold the standard ports), send those requests to this run's ports, as scripts/e2e-site-check.mjs
+    // does. Without this the page would write into the other project's emulators.
+    const fs = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
+    const auth = process.env.FIREBASE_AUTH_EMULATOR_HOST || '127.0.0.1:9099';
+    for (const [std, host] of [['8080', fs], ['9099', auth]] as const) {
+      const port = host.split(':')[1];
+      if (port && port !== std) {
+        await context.route(new RegExp(`^http://(127\\.0\\.0\\.1|localhost):${std}/`), (r) =>
+          r.continue({ url: r.request().url().replace(new RegExp(`^http://(127\\.0\\.0\\.1|localhost):${std}/`), `http://127.0.0.1:${port}/`) }));
+      }
+    }
+  }
   await context.addInitScript(() => {
     try {
       // A test that needs a first visit (GEN-07) sets the dl_first_visit cookie first; every other test starts

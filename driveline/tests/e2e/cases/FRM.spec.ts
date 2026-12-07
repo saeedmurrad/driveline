@@ -295,7 +295,8 @@ test('FRM-13 Send pressed twice', { tag: tagsFor('FRM-13') }, async ({ page, sit
   const ref = newRef();
   await page.route(/:8080\/google\.firestore\.v1\.Firestore\/Write\//, async (route) => {
     await new Promise((r) => setTimeout(r, 1_000));
-    await route.continue();
+    // fallback(), not continue(): the fixture's redirect to this run's emulator must still apply.
+    await route.fallback();
   });
   await site.go('/vehicle/10475');
   const form = carForm(page);

@@ -306,13 +306,17 @@ await step('vehicle page: price, finance, running costs', async () => {
   check('vehicle: reduced price shown with old price', /Was £[\d,]+/.test(t) && /you save/.test(t));
   await page.getByRole('button', { name: 'Finance', exact: true }).click();
   await page.waitForTimeout(300);
-  const fin1 = (/£([\d,]+)\s*\/\s*mo/i.exec(await text()) ?? [])[1];
+  // Every "£…/mo" on the page: the calculator's own figure is not always the first one (the price
+  // block also shows a "from £…/mo"), so compare them all.
+  const monthlies = async () => [...(await text()).matchAll(/£([\d,]+)\s*\/\s*mo/gi)].map((m) => m[1]).join(',');
   const range = page.locator('input[type=range]').first();
+  await range.waitFor({ timeout: 5000 }).catch(() => {}); // the Finance tab loads just after the page
+  const fin1 = await monthlies();
   if (await range.count()) {
     await range.evaluate((el) => { el.value = String(Number(el.max) * 0.3); el.dispatchEvent(new Event('input', { bubbles: true })); });
     await page.waitForTimeout(300);
   }
-  const fin2 = (/£([\d,]+)\s*\/\s*mo/i.exec(await text()) ?? [])[1];
+  const fin2 = await monthlies();
   check('vehicle: finance calculator reacts to deposit', !!fin1 && fin1 !== fin2, `${fin1} → ${fin2}`);
   await page.getByRole('button', { name: 'Running costs' }).click();
   await page.waitForTimeout(300);
@@ -340,7 +344,9 @@ for (const [label, kind] of [['Book a test drive', 'test-drive'], ['Reserve it',
     const dlg = page.locator('app-visit-request');
     await fillContact(dlg);
     const date = dlg.locator('input[type=date]');
-    if (await date.count()) await date.fill('2026-11-20');
+    // A week ahead of today (a fixed date goes into the past, and the form rightly refuses past days)
+    const ahead = new Date(Date.now() + 7 * 86_400_000);
+    if (await date.count()) await date.fill(`${ahead.getFullYear()}-${String(ahead.getMonth() + 1).padStart(2, '0')}-${String(ahead.getDate()).padStart(2, '0')}`);
     const time = dlg.locator('select').first();
     if (await time.count()) await time.selectOption({ index: 1 });
     await dlg.getByRole('button', { name: /^(Request|Reserve|Send|Book)/ }).first().click();
@@ -467,7 +473,7 @@ await step('sell your car: no developer errors, 3 steps, saves a lead', async ()
       if (!(await el.isVisible())) continue;
       const [tag, type, name, value] = await el.evaluate((e) => [e.tagName, e.type, e.name, e.value]);
       if (tag === 'SELECT') { if (!value) await el.selectOption({ index: 1 }); continue; }
-      if (type === 'checkbox' || type === 'radio') continue;
+      if (type === 'checkbox' || type === 'radio' || type === 'file') continue; // photos are optional
       if (!value) await el.fill(values[name] ?? (type === 'number' ? '1' : type === 'date' ? '2027-01-01' : 'Test'));
     }
     const next = f.getByRole('button', { name: /^Next/ });
