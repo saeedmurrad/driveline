@@ -15,8 +15,11 @@ export const STOCK_FROM_HUB = true;
 /**
  * Whether an open page also asks SNA Hub for changes made since the build.
  *
- * false (since 7 Dec 2026, Saeed's choice): the site shows exactly what was last published, and a
- * visit reads nothing from SNA Hub's database (each such look read every car, about 65 records).
- * true:  an open page shows SNA Hub's prices and statuses within seconds, before they are published.
+ * true (since the switch-over of 7 Dec 2026, Saeed's decision: no publishing for data changes):
+ *        an open page reads DriveLine's database in SNA Hub and shows its prices, statuses and
+ *        cars within a minute of a change (each look reads every car, about 65 records, at most
+ *        once a minute per visitor). The build still writes the cars into the pages for search
+ *        engines and link previews; a nightly rebuild keeps those fresh.
+ * false: the site shows exactly what the last build wrote (7 Dec 2026, until the switch-over).
  */
-export const OPEN_PAGES_READ_HUB = false;
+export const OPEN_PAGES_READ_HUB = true;

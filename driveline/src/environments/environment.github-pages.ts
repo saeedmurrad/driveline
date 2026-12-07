@@ -14,18 +14,20 @@ export const environment = {
   pushApiUrl: 'https://driveline-dvla-ves-proxy.snatechltd.workers.dev',
   vapidPublicKey: 'BNS8gCZe7anSfg7EfnErXGuP4faEEE4Ga5g6ydDyszYYndMzVo_G-EGPfxqBPZWnR2FA5sRgwlntkTI8_PXGzCQ',
   /**
-   * DriveLine's Firebase project (enquiries + /hub leads). Web config is public by
-   * design; access is controlled by firestore.rules.
+   * SNA Hub's project (since the switch-over of 7 Dec 2026): DriveLine's records are in its own
+   * database "driveline" there (cars, enquiries, visit counts). Web config is public by design;
+   * access is controlled by SNA Hub's rules (snatech-dms/firestore.rules). The site itself is still
+   * hosted in DriveLine's project driveline-car-sales; that project's database is kept as it was.
    */
   firebase: {
-    apiKey: 'AIzaSyBG6NwNdjP9DhkY4wFXMbAo1HzxS2KHs94',
-    authDomain: 'driveline-car-sales.firebaseapp.com',
-    projectId: 'driveline-car-sales',
-    storageBucket: 'driveline-car-sales.firebasestorage.app',
-    messagingSenderId: '419788300851',
-    appId: '1:419788300851:web:25e67c03a232f59b413946',
-    // Where SNA Hub keeps DriveLine's records: cars, enquiries, visit counts. The build's car list
-    // (scripts/stock-from-hub.mjs) and the open pages (hub-stock.ts) read the same place.
-    databaseId: '(default)',
+    apiKey: 'AIzaSyBju3XcfYX73-Z_fe2x7zu-nLVvEFMsZj0',
+    authDomain: 'snatech-hub-72cac.firebaseapp.com',
+    projectId: 'snatech-hub',
+    storageBucket: 'snatech-hub.firebasestorage.app',
+    messagingSenderId: '914494854969',
+    appId: '1:914494854969:web:271aee40db7a431513fae8',
+    // Where SNA Hub keeps DriveLine's records. The build's car list (scripts/stock-from-hub.mjs)
+    // and the open pages (hub-stock.ts) read the same place.
+    databaseId: 'driveline',
   } as FirebaseWebConfig | null,
 };
