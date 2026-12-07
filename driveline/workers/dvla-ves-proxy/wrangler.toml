@@ -29,6 +29,9 @@ SITE_VERSION_URL = "https://driveline-car-sales.web.app/stock-version.json"
 # The evening publish (publish.js). Off since 7 December 2026 (Saeed: the website is published by
 # hand from SNA Hub for now). To switch it back on: "on" here, and the cron below.
 EVENING_PUBLISH = "off"
+# Its hour in London. Once the website reads SNA Hub live (after the move to a database per dealer)
+# the run only refreshes the built pages search engines read: "3" with crons ["0 2,3 * * *"].
+EVENING_HOUR = "19"
 
 # Who follows which car / search, and which staff devices get enquiry alerts.
 [[kv_namespaces]]

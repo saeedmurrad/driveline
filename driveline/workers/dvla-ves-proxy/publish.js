@@ -25,6 +25,16 @@
  */
 
 export const EVENING_HOUR = 19;
+/**
+ * The hour (London) of the scheduled run: EVENING_HOUR in wrangler.toml [vars], else 7 pm. Once the
+ * website reads SNA Hub live (a database per dealer), the run only refreshes the built pages that
+ * search engines read, at night (e.g. "3"), and only when SNA Hub's stock changed.
+ */
+export const runHour = (env) => {
+  const h = Number(String(env.EVENING_HOUR ?? '').trim() || EVENING_HOUR);
+  return Number.isInteger(h) && h >= 0 && h <= 23 ? h : EVENING_HOUR;
+};
+const hourWords = (h) => (h === 0 ? 'midnight' : h === 12 ? 'noon' : h < 12 ? `${h} am` : `${h - 12} pm`);
 /** Whether the evening publish is switched on (wrangler.toml [vars] EVENING_PUBLISH = "on"). */
 export const eveningOn = (env) => String(env.EVENING_PUBLISH ?? '').trim().toLowerCase() === 'on';
 const RUNS_SHOWN = 5;
@@ -106,7 +116,7 @@ export async function publishStatus(env, ctx) {
     runs,
     busy: Array.isArray(runs) && runs.some((r) => r.state !== 'done'),
     // When the evening publish runs, UK time; null while it is switched off (SNA Hub then promises no automatic publish).
-    evening: eveningOn(env) ? `${EVENING_HOUR}:00` : null,
+    evening: eveningOn(env) ? `${String(runHour(env)).padStart(2, '0')}:00` : null,
   };
   if (cache) {
     const put = cache.put(key, new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json', 'Cache-Control': `max-age=${CACHE_SECONDS}` } }));
@@ -173,11 +183,12 @@ export async function publish(request, env) {
 export const ukHour = (now) =>
   Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hourCycle: 'h23' }).format(now));
 
-/** The evening run: at 7 pm UK time, publish if SNA Hub's stock changed. Nothing while it is switched off. */
+/** The scheduled run: at its hour UK time (7 pm unless EVENING_HOUR says), rebuild if SNA Hub's stock changed. Nothing while it is switched off. */
 export async function eveningPublish(env, now = new Date()) {
   if (!eveningOn(env)) return 'switched off';
   if (!publishConfigured(env)) return 'not set up';
-  if (ukHour(now) !== EVENING_HOUR) return `not 7 pm in London (${ukHour(now)}:00)`;
+  const hour = runHour(env);
+  if (ukHour(now) !== hour) return `not ${hourWords(hour)} in London (${ukHour(now)}:00)`;
   await dispatch(env, { reason: 'evening', if_changed: 'true' });
   return 'started';
 }

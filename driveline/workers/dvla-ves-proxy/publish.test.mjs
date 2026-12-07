@@ -183,6 +183,19 @@ test('evening, when switched on: only at 7 pm in London, and only "if changed"',
   assert.equal((await publishStatus(on))[1].evening, '19:00');
 });
 
+test('the scheduled run at another hour (EVENING_HOUR): a night-time refresh of the built pages', async () => {
+  const night = { ...env, EVENING_PUBLISH: 'on', EVENING_HOUR: '3' };
+  const calls = mockFetch((url) => (url === DISPATCH ? new Response(null, { status: 204 }) : assert.fail(url)));
+  assert.equal(await eveningPublish(night, new Date('2026-12-07T19:00:00Z')), 'not 3 am in London (19:00)');
+  assert.equal(await eveningPublish(night, new Date('2026-12-08T03:00:00Z')), 'started');
+  assert.equal(await eveningPublish(night, new Date('2027-07-08T02:00:00Z')), 'started', 'summer time: 02:00 UTC is 3 am in London');
+  assert.equal(calls.length, 2);
+  assert.deepEqual(JSON.parse(calls[0].init.body), { ref: 'main', inputs: { reason: 'evening', if_changed: 'true' } });
+  for (const odd of ['24', '-1', 'x', '']) assert.equal(await eveningPublish({ ...night, EVENING_HOUR: odd }, new Date('2026-12-07T18:00:00Z')), 'not 7 pm in London (18:00)');
+  mockFetch((url) => (url.startsWith(env.SITE_VERSION_URL) ? new Response(JSON.stringify(version), { status: 200 }) : runsBody([run()])));
+  assert.equal((await publishStatus(night))[1].evening, '03:00');
+});
+
 test('the worker: SNA Hub may send its sign-in, other sites may not ask, the cron runs the evening publish when it is on', async () => {
   const pre = await worker.fetch(new Request('https://worker.test/publish', { method: 'OPTIONS', headers: { Origin: HUB } }), env);
   assert.equal(pre.status, 204);
