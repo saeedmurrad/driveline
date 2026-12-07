@@ -13,7 +13,7 @@ import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { changes, currentCars, fileText, hubCars, mergedTemplate, orderLike, photoFor, sourceHash, websiteCar, websiteList } from './stock-from-hub.mjs';
+import { changes, currentCars, fileText, hubCars, hubPlace, mergedTemplate, orderLike, photoFor, sourceHash, websiteCar, websiteList } from './stock-from-hub.mjs';
 import { emulatorHost, hubShape, newHubCar, putCars } from './lib/hub-stock-seed.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -190,6 +190,20 @@ check('switch on, site\'s list unknown: rebuild', r.code === 0 && readFileSync(g
 writeFileSync(ghOut, '');
 r = await cli(['--if-on', '--out', out, '--version-out', ver], { GITHUB_OUTPUT: ghOut, STOCK_SWITCH_FILE: onSwitch });
 check('switch on: --if-on writes the list and tells the deploy', r.code === 0 && existsSync(out) && /wrote=true/.test(readFileSync(ghOut, 'utf8')), r.out.slice(-300));
+
+// SNA Hub keeps each dealer in a database of its own: the build reads the place the website's settings name.
+const place = hubPlace(`firebase: { projectId: 'snatech-hub', databaseId: 'driveline' }`);
+check('the settings name the project and the dealer\'s database', place.project === 'snatech-hub' && place.database === 'driveline', JSON.stringify(place));
+check('settings without a database mean the project\'s main one', hubPlace(`projectId: 'driveline-car-sales',`).database === '(default)');
+const live = hubPlace();
+check('the website\'s own settings are read', /^[a-z0-9-]+$/.test(live.project) && !!live.database, JSON.stringify(live));
+const own = newHubCar('dealerdb1', new Date().toISOString().slice(0, 10));
+await putCars([own], 'driveline');
+const fromOwn = await hubCars({ emulator: host, project: 'driveline-car-sales', database: 'driveline' });
+check('the cars are read from the dealer\'s own database, not the main one', fromOwn.length === 1 && fromOwn[0].id === 'dealerdb1', `${fromOwn.length} cars`);
+globalThis.sessionStorage?.clear?.();
+const openPage = await hubStock(current, host, { project: 'driveline-car-sales', database: 'driveline' });
+check('an open page reads the dealer\'s own database too', !!openPage && openPage.some((c) => c.id === 'dealerdb1'), openPage ? `${openPage.length} cars` : 'null');
 
 const visitor = await fetch(`http://${host}/v1/projects/driveline-car-sales/databases/(default)/documents/dealers/driveline:runQuery`, {
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'vehicles' }] } }),

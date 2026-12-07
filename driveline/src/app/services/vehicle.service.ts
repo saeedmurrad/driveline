@@ -202,7 +202,12 @@ export class VehicleService {
     this.hubCheckPending.set(true);
     const check = () =>
       import('./hub-stock')
-        .then((m) => m.hubStock(this.allVehicles(), test))
+        .then((m) =>
+          m.hubStock(this.allVehicles(), test, {
+            project: environment.firebase?.projectId ?? 'driveline-car-sales',
+            database: environment.firebase?.databaseId || '(default)',
+          }),
+        )
         .then((list) => {
           if (!list) return;
           this.allVehicles.set(list);

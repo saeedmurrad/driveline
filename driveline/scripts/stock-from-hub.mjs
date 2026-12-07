@@ -37,7 +37,19 @@ const DATA = join(ROOT, 'src/app/data/vehicles.data.ts');
 const SWITCH = join(ROOT, 'src/app/data/stock-source.ts');
 const MODEL = join(ROOT, 'src/app/models/vehicle.model.ts');
 const VERSION = join(ROOT, 'public/stock-version.json');
-const PROJECT = 'driveline-car-sales';
+/**
+ * Where SNA Hub keeps DriveLine's records: the project and database in the website's own build
+ * settings (src/environments/environment.github-pages.ts, `firebase.projectId` and `databaseId`),
+ * so the build and the open pages always read the same place.
+ */
+const SETTINGS = join(ROOT, 'src/environments/environment.github-pages.ts');
+export function hubPlace(text = readFileSync(SETTINGS, 'utf8')) {
+  const project = /projectId:\s*'([a-z0-9-]+)'/.exec(text)?.[1];
+  const database = /databaseId:\s*'([^']+)'/.exec(text)?.[1] || '(default)';
+  if (!project) throw new Error(`No firebase.projectId in ${SETTINGS}`);
+  return { project, database };
+}
+const { project: PROJECT, database: DATABASE } = hubPlace();
 const DEALER = 'driveline';
 /** Sold cars stay on show for a week, as on dealer sites that read SNA Hub directly. */
 const SOLD_DAYS = 7;
@@ -82,9 +94,9 @@ export function plain(v) {
   return undefined;
 }
 
-export async function hubCars({ emulator = process.env.FIRESTORE_EMULATOR_HOST, fetchImpl = fetch } = {}) {
+export async function hubCars({ emulator = process.env.FIRESTORE_EMULATOR_HOST, fetchImpl = fetch, project = PROJECT, database = DATABASE } = {}) {
   const base = emulator ? `http://${emulator}/v1` : 'https://firestore.googleapis.com/v1';
-  const url = `${base}/projects/${PROJECT}/databases/(default)/documents/dealers/${DEALER}:runQuery`;
+  const url = `${base}/projects/${project}/databases/${database}/documents/dealers/${DEALER}:runQuery`;
   const body = {
     structuredQuery: {
       from: [{ collectionId: 'vehicles' }],

@@ -55,7 +55,9 @@ function app(): Promise<FirebaseApp> {
 
 export function firestore(): Promise<Firestore> {
   dbPromise ??= Promise.all([app(), import('firebase/firestore')]).then(([a, fs]) => {
-    const db = fs.getFirestore(a);
+    // The dealer's own database in SNA Hub's project, when the settings name one.
+    const id = environment.firebase?.databaseId;
+    const db = id && id !== '(default)' ? fs.getFirestore(a, id) : fs.getFirestore(a);
     const ports = emulatorPorts();
     if (ports) fs.connectFirestoreEmulator(db, '127.0.0.1', ports.firestore);
     return db;

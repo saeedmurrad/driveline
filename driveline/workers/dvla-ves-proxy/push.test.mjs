@@ -223,6 +223,25 @@ test('only staff can turn on enquiry alerts, and a new enquiry reaches every sta
   }
 });
 
+test('the staff check asks the dealer\'s own database when the settings name one', async () => {
+  const { env } = await vapidEnv({ FIREBASE_PROJECT_ID: 'snatech-hub', FIRESTORE_DATABASE: 'driveline' });
+  const phone = await fakeBrowser('https://fcm.googleapis.com/fcm/send/phone');
+  const asked = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.includes('firestore.googleapis.com')) { asked.push(u); return new Response('{}', { status: 200 }); }
+    return new Response(null, { status: 201 });
+  };
+  try {
+    const r = await worker.fetch(post('/push/staff', { subscription: phone.subscription, idToken: idTokenFor('staffuid1'), on: true }), env, {});
+    assert.equal(r.status, 200);
+    assert.deepEqual(asked, ['https://firestore.googleapis.com/v1/projects/snatech-hub/databases/driveline/documents/staff/staffuid1']);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
 test('broadcast needs the admin key, pages through devices, drops dead ones and never repeats a sync', async () => {
   const { env, store } = await vapidEnv();
   const net = mockNetwork({ pushStatus: (u) => (u.endsWith('/dead') ? 410 : 201) });

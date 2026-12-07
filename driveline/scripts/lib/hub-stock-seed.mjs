@@ -42,14 +42,17 @@ export function hubShape(car) {
   };
 }
 
-const docName = (id) => `projects/${PROJECT}/databases/(default)/documents/dealers/driveline/vehicles/${id}`;
+const docName = (id, database) => `projects/${PROJECT}/databases/${database}/documents/dealers/driveline/vehicles/${id}`;
 
-/** Writes whole car records (replacing any earlier test copy with the same id) in the emulator. */
-export async function putCars(cars) {
+/**
+ * Writes whole car records (replacing any earlier test copy with the same id) in the emulator.
+ * `database`: the project's main one, or a dealer's own (SNA Hub keeps each dealer in one).
+ */
+export async function putCars(cars, database = '(default)') {
   const host = emulatorHost();
   for (let i = 0; i < cars.length; i += 400) {
-    const writes = cars.slice(i, i + 400).map(({ id, ...rest }) => ({ update: { name: docName(id), fields: toValue(rest).mapValue.fields } }));
-    const r = await fetch(`http://${host}/v1/projects/${PROJECT}/databases/(default)/documents:commit`, {
+    const writes = cars.slice(i, i + 400).map(({ id, ...rest }) => ({ update: { name: docName(id, database), fields: toValue(rest).mapValue.fields } }));
+    const r = await fetch(`http://${host}/v1/projects/${PROJECT}/databases/${database}/documents:commit`, {
       method: 'POST',
       // "owner" is the emulator's own admin pass: test setup skips the rules, the checks then read as a visitor.
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' },

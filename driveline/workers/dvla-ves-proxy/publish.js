@@ -19,7 +19,7 @@
  *
  * Secret: GITHUB_DEPLOY_TOKEN, a fine-grained GitHub token for the website's repository with only
  *         "Actions: Read and write" (it can start and read workflow runs, nothing else).
- * Vars:   FIREBASE_PROJECT_ID, PUBLISH_DEALER, GITHUB_REPO, DEPLOY_WORKFLOW, SITE_VERSION_URL,
+ * Vars:   FIREBASE_PROJECT_ID, FIRESTORE_DATABASE, PUBLISH_DEALER, GITHUB_REPO, DEPLOY_WORKFLOW, SITE_VERSION_URL,
  *         EVENING_PUBLISH ("on" switches the evening publish on; anything else is off).
  * Tests point FIRESTORE_BASE and GITHUB_API at stand-ins.
  */
@@ -36,6 +36,7 @@ const workflow = (env) => env.DEPLOY_WORKFLOW || 'deploy-website.yml';
 const api = (env) => (env.GITHUB_API || 'https://api.github.com').replace(/\/+$/, '');
 const firestoreBase = (env) => (env.FIRESTORE_BASE || 'https://firestore.googleapis.com/v1').replace(/\/+$/, '');
 const project = (env) => env.FIREBASE_PROJECT_ID || 'driveline-car-sales';
+const database = (env) => env.FIRESTORE_DATABASE || '(default)';
 const dealer = (env) => env.PUBLISH_DEALER || 'driveline';
 const versionUrl = (env) => env.SITE_VERSION_URL || 'https://driveline-car-sales.web.app/stock-version.json';
 
@@ -132,7 +133,7 @@ async function staffOf(token, env) {
   if (!uid || typeof uid !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(uid)) return { refuse: [401, 'Sign in to SNA Hub again, then publish.'] };
   if (claims.aud !== project(env)) return { refuse: [401, 'This sign-in is not for this website.'] };
   if (typeof claims.exp === 'number' && claims.exp * 1000 < Date.now()) return { refuse: [401, 'Your sign-in has run out. Sign in to SNA Hub again, then publish.'] };
-  const r = await fetch(`${firestoreBase(env)}/projects/${project(env)}/databases/(default)/documents/staff/${uid}`, {
+  const r = await fetch(`${firestoreBase(env)}/projects/${project(env)}/databases/${database(env)}/documents/staff/${uid}`, {
     headers: { Authorization: `Bearer ${token}`, 'User-Agent': UA },
   });
   if (r.status === 401) return { refuse: [401, 'Sign in to SNA Hub again, then publish.'] };

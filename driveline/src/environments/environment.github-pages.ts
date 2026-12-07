@@ -24,5 +24,8 @@ export const environment = {
     storageBucket: 'driveline-car-sales.firebasestorage.app',
     messagingSenderId: '419788300851',
     appId: '1:419788300851:web:25e67c03a232f59b413946',
+    // Where SNA Hub keeps DriveLine's records: cars, enquiries, visit counts. The build's car list
+    // (scripts/stock-from-hub.mjs) and the open pages (hub-stock.ts) read the same place.
+    databaseId: '(default)',
   } as FirebaseWebConfig | null,
 };

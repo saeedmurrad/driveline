@@ -90,7 +90,7 @@ mkdirSync(OUT_DIR, { recursive: true });
 let made = 0;
 const keep = new Set();
 /** Photos a car added in SNA Hub keeps in the project's storage (or on the site itself): fetched. */
-const REMOTE_PHOTO = /^https:\/\/(?:firebasestorage\.googleapis\.com\/v0\/b\/driveline-car-sales[.\w-]*\/|(?:www\.)?drivelinecarsales\.co\.uk\/|driveline-car-sales\.web\.app\/)/;
+const REMOTE_PHOTO = /^https:\/\/(?:firebasestorage\.googleapis\.com\/v0\/b\/(?:driveline-car-sales|snatech-hub)[.\w-]*\/|(?:www\.)?drivelinecarsales\.co\.uk\/|driveline-car-sales\.web\.app\/)/;
 
 for (const v of vehicles) {
   const main = v.images?.[0];

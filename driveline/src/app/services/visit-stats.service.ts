@@ -134,7 +134,8 @@ export class VisitStatsService {
 
   private record(key: { page: string; carId?: string }, entry: boolean): void {
     const fb = environment.firebase!;
-    const doc = `projects/${fb.projectId}/databases/(default)/documents/stats/${londonDay()}`;
+    const database = fb.databaseId || '(default)';
+    const doc = `projects/${fb.projectId}/databases/${database}/documents/stats/${londonDay()}`;
     const inc = (fieldPath: string) => ({ fieldPath, increment: { integerValue: '1' } });
     const transforms = [inc('views'), inc(`pages.\`${key.page}\``)];
     if (key.carId) transforms.push(inc(`cars.\`${key.carId}\``));
@@ -144,7 +145,7 @@ export class VisitStatsService {
       transforms.push(inc(`devices.\`${deviceType()}\``));
     }
     void fetch(
-      `https://firestore.googleapis.com/v1/projects/${fb.projectId}/databases/(default)/documents:commit?key=${fb.apiKey}`,
+      `https://firestore.googleapis.com/v1/projects/${fb.projectId}/databases/${database}/documents:commit?key=${fb.apiKey}`,
       {
         method: 'POST',
         keepalive: true,

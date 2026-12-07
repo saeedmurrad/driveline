@@ -19,7 +19,7 @@
  * Secrets (wrangler secret put NAME):
  *   VAPID_PRIVATE_JWK   the private signing key as JWK JSON (made by scripts/make-vapid-keys.mjs)
  *   PUSH_ADMIN_KEY      shared secret for /push/broadcast
- * Vars (wrangler.toml): VAPID_PUBLIC_KEY, PUSH_SUBJECT, FIREBASE_PROJECT_ID
+ * Vars (wrangler.toml): VAPID_PUBLIC_KEY, PUSH_SUBJECT, FIREBASE_PROJECT_ID, FIRESTORE_DATABASE
  *
  * Notification text never contains anything a visitor typed.
  */
@@ -214,7 +214,8 @@ async function staffUid(idToken, env) {
     const uid = JSON.parse(new TextDecoder().decode(unb64u(String(idToken).split('.')[1]))).user_id;
     if (!uid || !/^[A-Za-z0-9_-]{6,128}$/.test(uid)) return null;
     const base = env.FIRESTORE_BASE || 'https://firestore.googleapis.com';
-    const r = await fetch(`${base}/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/staff/${uid}`, { headers: { Authorization: `Bearer ${idToken}` } });
+    const database = env.FIRESTORE_DATABASE || '(default)';
+    const r = await fetch(`${base}/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/${database}/documents/staff/${uid}`, { headers: { Authorization: `Bearer ${idToken}` } });
     return r.ok ? uid : null;
   } catch {
     return null;

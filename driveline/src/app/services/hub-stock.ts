@@ -10,12 +10,17 @@ import type { Vehicle } from '../models/vehicle.model';
  * only what any visitor may read, with no key and no login, and never writes.
  */
 
-const PROJECT = 'driveline-car-sales';
+/**
+ * Where SNA Hub keeps DriveLine's records. The caller passes the website's own Firebase settings
+ * (environment.github-pages.ts: `projectId`, `databaseId`), the same place the build reads.
+ */
+export interface HubPlace { project: string; database: string }
+const OLD_PLACE: HubPlace = { project: 'driveline-car-sales', database: '(default)' };
 const DEALER = 'driveline';
 const SOLD_DAYS = 7;
-/** One answer serves every page opened in the next few minutes (each read costs the dealer a little). */
+/** One answer serves every page opened in the next minute (each read costs the dealer a little). */
 const CACHE_KEY = 'driveline:hubStock';
-const CACHE_MS = 5 * 60_000;
+const CACHE_MS = 60_000;
 const OWN_PHOTO =
   /^https?:\/\/(?:www\.)?(?:drivelinecarsales\.co\.uk|driveline-car-sales\.web\.app)\/(stock\/[^?#]+?)(?:-(?:480|800|1600)\.webp|\.(?:jpe?g|png))$/i;
 
@@ -52,13 +57,13 @@ function plain(v: unknown): unknown {
 }
 
 /** SNA Hub's public cars for DriveLine, as plain records. */
-async function readHub(emulator: string | null): Promise<Rec[]> {
+async function readHub(emulator: string | null, place: HubPlace): Promise<Rec[]> {
   const base = emulator ? `http://${emulator}/v1` : 'https://firestore.googleapis.com/v1';
   const values = ['live', 'reserved', 'sold'].map((s) => ({ stringValue: s }));
   // A slow answer must not leave a page saying "Checking": after 8 seconds the built list stands.
   const stop = new AbortController();
   setTimeout(() => stop.abort(), 8000);
-  const r = await fetch(`${base}/projects/${PROJECT}/databases/(default)/documents/dealers/${DEALER}:runQuery`, {
+  const r = await fetch(`${base}/projects/${place.project}/databases/${place.database}/documents/dealers/${DEALER}:runQuery`, {
     signal: stop.signal,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -76,16 +81,17 @@ async function readHub(emulator: string | null): Promise<Rec[]> {
     .map((x) => ({ ...(plain({ mapValue: { fields: x.document!.fields ?? {} } }) as Rec), id: x.document!.name.split('/').pop() }));
 }
 
-function cachedOrRead(emulator: string | null): Promise<Rec[]> {
+function cachedOrRead(emulator: string | null, place: HubPlace): Promise<Rec[]> {
+  const from = `${emulator ?? ''}|${place.project}/${place.database}`;
   try {
     const hit = JSON.parse(sessionStorage.getItem(CACHE_KEY) ?? 'null') as { at: number; from: string; recs: Rec[] } | null;
-    if (hit && hit.from === (emulator ?? '') && Date.now() - hit.at < CACHE_MS) return Promise.resolve(hit.recs);
+    if (hit && hit.from === from && Date.now() - hit.at < CACHE_MS) return Promise.resolve(hit.recs);
   } catch {
     /* no storage: read */
   }
-  return readHub(emulator).then((recs) => {
+  return readHub(emulator, place).then((recs) => {
     try {
-      sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), from: emulator ?? '', recs }));
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), from, recs }));
     } catch {
       /* full or blocked: fine */
     }
@@ -134,8 +140,8 @@ function sameCar(a: Vehicle, b: Vehicle): boolean {
  * SNA Hub's current list, or null when it shows the same cars as `built` (nothing to change).
  * Cars that did not change keep their built object, so nothing on the page redraws for them.
  */
-export async function hubStock(built: readonly Vehicle[], emulator: string | null = null): Promise<Vehicle[] | null> {
-  const recs = await cachedOrRead(emulator);
+export async function hubStock(built: readonly Vehicle[], emulator: string | null = null, place: HubPlace = OLD_PLACE): Promise<Vehicle[] | null> {
+  const recs = await cachedOrRead(emulator, place);
   const paths = new Set<string>();
   for (const v of built) {
     paths.add(v.thumbnailImage);
