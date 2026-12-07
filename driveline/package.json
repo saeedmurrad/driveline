@@ -36,7 +36,7 @@
     "test:popups": "node scripts/interaction-audit.mjs",
     "test:pwa": "node scripts/pwa-check.mjs",
     "alerts:send": "node scripts/send-stock-alerts.mjs",
-    "test:worker": "node --test workers/dvla-ves-proxy/worker.test.mjs workers/dvla-ves-proxy/push.test.mjs"
+    "test:worker": "node --test workers/dvla-ves-proxy/worker.test.mjs workers/dvla-ves-proxy/push.test.mjs workers/dvla-ves-proxy/publish.test.mjs"
   },
   "private": true,
   "packageManager": "npm@11.11.0",

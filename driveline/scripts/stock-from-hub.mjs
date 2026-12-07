@@ -11,13 +11,16 @@
  * keeps its built-in list, and `--if-on` does nothing (the deploy runs it on every build).
  *
  *   node scripts/stock-from-hub.mjs              write the file from SNA Hub (and public/stock-version.json,
- *                                                which also lists the details customer alerts compare)
+ *                                                which also lists the details customer alerts compare,
+ *                                                each car's SNA Hub save time `u` and the cars left out,
+ *                                                so SNA Hub can show "changes not on your website yet")
  *   node scripts/stock-from-hub.mjs --check      say what would change, write nothing
  *   node scripts/stock-from-hub.mjs --if-on      write only while the switch is on (the deploy uses this)
  *   node scripts/stock-from-hub.mjs --changed-since <url of stock-version.json>
- *                                                the scheduled check: is SNA Hub's stock different from
- *                                                the deployed site's? Prints changed=true|false (also to
- *                                                $GITHUB_OUTPUT). Always false while the switch is off.
+ *                                                the 7 pm "only if anything changed" publish: is SNA Hub's
+ *                                                stock different from the deployed site's? Prints
+ *                                                changed=true|false (also to $GITHUB_OUTPUT). Always
+ *                                                false while the switch is off.
  * FIRESTORE_EMULATOR_HOST=127.0.0.1:8380 points it at a local test database instead, and
  * --out <file> --version-out <file> write somewhere other than the real files (tests).
  *
@@ -175,11 +178,15 @@ export function mergedTemplate(objs) {
  */
 export function websiteList(records, { current = [], fields = modelFields(), has, today } = {}) {
   const left = [];
+  const skipped = [];
   const cars = [];
   for (const rec of records) {
     const r = websiteCar(rec, { fields, has, today });
     if (r.car) cars.push(r.car);
-    else if (r.reason) left.push(`${rec.id} (${[rec.make, rec.model].filter(Boolean).join(' ') || 'no name'}): ${r.reason}`);
+    else if (r.reason) {
+      left.push(`${rec.id} (${[rec.make, rec.model].filter(Boolean).join(' ') || 'no name'}): ${r.reason}`);
+      skipped.push({ id: String(rec.id), why: r.reason });
+    }
   }
   const pos = new Map(current.map((c, i) => [c.id, i]));
   cars.sort((a, b) => b.dateAdded.localeCompare(a.dateAdded) || (pos.get(a.id) ?? -1) - (pos.get(b.id) ?? -1) || b.id.localeCompare(a.id));
@@ -193,7 +200,7 @@ export function websiteList(records, { current = [], fields = modelFields(), has
     const before = byId.get(c.id);
     for (const k of Object.keys(c)) if (c[k] === false && optional.has(k) && !(before ? k in before : common(k))) delete c[k];
   }
-  return { cars: cars.map((c) => orderLike(c, byId.get(c.id) ?? template)), left };
+  return { cars: cars.map((c) => orderLike(c, byId.get(c.id) ?? template)), left, skipped };
 }
 
 export const stockHash = (cars) => createHash('sha256').update(JSON.stringify(cars)).digest('hex').slice(0, 16);
@@ -206,7 +213,7 @@ const canonical = (v) =>
 /**
  * A fingerprint of what SNA Hub shows today (the cars, as SNA Hub holds them), written into the
  * deployed stock-version.json. It does not depend on this checkout's photo files or on the current
- * car file, so the scheduled check needs only a few small files to compare it with the site's.
+ * car file, so the 7 pm check needs only a few small files to compare it with the site's.
  */
 export function sourceHash(records, { fields = modelFields(), today } = {}) {
   const cars = records
@@ -242,12 +249,15 @@ export const DOOR_OPTIONS = [...new Set(VEHICLES.map((v) => v.doors))].sort((a, 
 /**
  * The few details customer alerts compare (scripts/send-stock-alerts.mjs), kept in the deployed
  * stock-version.json so the next deploy knows what the live site showed before it.
+ * `u` is when SNA Hub last saved that car (its record's updatedAt), as the build read it: SNA Hub's
+ * Publish screen compares it with its own record to list the cars changed since this build.
  */
-export function alertStock(cars) {
+export function alertStock(cars, savedAt = new Map()) {
   return cars.map((c) => ({
     id: String(c.id), year: c.year, make: c.make, model: c.model, price: c.price,
     ...(c.status && c.status !== 'live' ? { status: c.status } : {}),
     bodyType: c.bodyType, fuelType: c.fuelType, transmission: c.transmission, category: c.category === 'van' ? 'van' : 'car',
+    ...(typeof savedAt.get(String(c.id)) === 'string' ? { u: savedAt.get(String(c.id)) } : {}),
   }));
 }
 
@@ -280,7 +290,7 @@ async function main() {
   }
   const records = await hubCars();
   const current = currentCars();
-  const { cars, left } = websiteList(records, { current });
+  const { cars, left, skipped } = websiteList(records, { current });
   for (const l of left) say(`left out: ${l}`);
   if (!cars.length) throw new Error('SNA Hub answered with no cars on show. The website keeps its list (an empty website is never meant).');
   const hash = sourceHash(records);
@@ -302,7 +312,11 @@ async function main() {
   const out = option('--out') ?? DATA;
   const versionOut = option('--version-out') ?? VERSION;
   writeFileSync(out, fileText(cars), 'utf8');
-  writeFileSync(versionOut, `${JSON.stringify({ hash, cars: cars.length, source: 'SNA Hub', at: new Date().toISOString(), stock: alertStock(cars) })}\n`, 'utf8');
+  // `left`: cars SNA Hub has on show that the website could not take (SNA Hub's Publish screen names them).
+  // In milliseconds, as SNA Hub reads its own records (Firestore gives up to nine decimals of a second).
+  const toMs = (t) => { const d = typeof t === 'string' ? new Date(t) : null; return d && !Number.isNaN(d.getTime()) ? d.toISOString() : undefined; };
+  const savedAt = new Map(records.map((r) => [String(r.id), toMs(r.updatedAt)]));
+  writeFileSync(versionOut, `${JSON.stringify({ hash, cars: cars.length, source: 'SNA Hub', at: new Date().toISOString(), stock: alertStock(cars, savedAt), left: skipped })}\n`, 'utf8');
   output('wrote', 'true');
   say(`Wrote ${out} and ${versionOut} (${hash}).`);
 }

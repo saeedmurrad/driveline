@@ -58,16 +58,20 @@ try {
     console.log(`\n${label}`);
     const browser = await engine.launch(options);
     try {
-      // 1. Switch off (as on the live site today): the built page, and SNA Hub is never asked
+      // 1. Without this computer's test switch (as on the live site: open pages show the published
+      //    list only, OPEN_PAGES_READ_HUB = false): the built page, and SNA Hub is never asked,
+      //    neither the test database nor the real one
       {
         const ctx = await browser.newContext({ serviceWorkers: 'block' });
         const asked = [];
-        ctx.on('request', (r) => { if (r.url().includes(host)) asked.push(r.url()); });
+        ctx.on('request', (r) => { if (r.url().includes(host) || r.url().includes('firestore.googleapis.com')) asked.push(r.url()); });
         const page = await ctx.newPage();
         await page.goto(`${SITE}/vehicle/${a.id}/`, { waitUntil: 'load' });
         await page.waitForTimeout(2500);
-        check('switch off: built price shown', (await price(page).innerText()).includes(gbp(a.price)), await price(page).innerText());
-        check('switch off: SNA Hub is not asked', asked.length === 0, asked[0]);
+        check('visitor\'s page: the published price shown', (await price(page).innerText()).includes(gbp(a.price)), await price(page).innerText());
+        await page.goto(`${SITE}/cars/`, { waitUntil: 'load' });
+        await page.waitForTimeout(1500);
+        check('visitor\'s pages (car page, cars list): SNA Hub is never asked', asked.length === 0, asked[0]);
         await ctx.close();
       }
       // 2. Check on (this computer's test switch)

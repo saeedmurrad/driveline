@@ -97,6 +97,10 @@ r = await cli(['--out', out, '--version-out', ver]);
 check('writing to a test file gives the same list', r.code === 0 && existsSync(out) && body(readFileSync(out, 'utf8')) === body(realFile), r.out.slice(-300));
 const v = existsSync(ver) ? JSON.parse(readFileSync(ver, 'utf8')) : {};
 check('stock-version.json names the list', v.cars === current.length && v.hash === sourceHash(recs) && v.source === 'SNA Hub');
+// SNA Hub's "changes not on your website yet" compares each car's save time with these.
+check('stock-version.json gives each car its SNA Hub save time (ms, ISO)', Array.isArray(v.stock) && v.stock.length === current.length
+  && v.stock.every((s) => s.u === '2026-12-05T21:23:00.000Z'), JSON.stringify(v.stock?.[0]));
+check('stock-version.json: nothing left out', Array.isArray(v.left) && v.left.length === 0, JSON.stringify(v.left));
 check('the fingerprint does not depend on photo files or the car file', sourceHash(recs) === sourceHash([...recs].reverse()));
 check('the real car file was not touched', readFileSync(join(ROOT, 'src/app/data/vehicles.data.ts'), 'utf8') === realFile);
 
@@ -136,6 +140,14 @@ const words = changes(current, built.cars);
 check('the change list says what changed', words.some((l) => l.startsWith(`new: ${N.id}`)) && words.some((l) => l.startsWith(`gone: ${d.id}`)) && words.some((l) => l.includes(`price ${a.price} → ${a.price - 500}`)), words.join(' | '));
 r = await cli(['--check']);
 check('--check lists the changes and the left-out car', r.code === 0 && /left out: 20002/.test(r.out) && /6 change\(s\)/.test(r.out), r.out.slice(-400));
+rmSync(ver, { force: true });
+r = await cli(['--out', join(TMP, 'vehicles.changed.ts'), '--version-out', ver]);
+const v2 = existsSync(ver) ? JSON.parse(readFileSync(ver, 'utf8')) : {};
+const savedN = recs.find((x) => String(x.id) === N.id)?.updatedAt;
+check('stock-version.json: the new car carries its own save time', !!savedN && v2.stock?.find((s) => String(s.id) === N.id)?.u === new Date(savedN).toISOString(),
+  `${savedN} vs ${v2.stock?.find((s) => String(s.id) === N.id)?.u}`);
+check('stock-version.json names the left-out car and why (SNA Hub shows it as "cannot go on the website")',
+  JSON.stringify(v2.left) === JSON.stringify([{ id: '20002', why: 'no price' }]), JSON.stringify(v2.left));
 
 const flat = (x) => JSON.stringify(Object.entries(x).filter(([, y]) => y !== false && y != null).sort(([p], [q]) => p.localeCompare(q)));
 globalThis.sessionStorage?.clear?.();
@@ -160,7 +172,7 @@ const onSwitch = join(TMP, 'stock-source.on.ts');
 writeFileSync(onSwitch, realSwitch.replace(/STOCK_FROM_HUB = (true|false)/, 'STOCK_FROM_HUB = true'));
 r = await cli(['--if-on', '--out', out, '--version-out', ver], { GITHUB_OUTPUT: ghOut, STOCK_SWITCH_FILE: offSwitch });
 check('switch off: --if-on writes nothing', r.code === 0 && /is off/.test(r.out) && !existsSync(out), r.out.slice(-300));
-check('switch off: the scheduled check says "no change"', /changed=false/.test((await cli(['--changed-since', 'http://127.0.0.1:9/x'], { GITHUB_OUTPUT: ghOut, STOCK_SWITCH_FILE: offSwitch })).out));
+check('switch off: the evening "only if changed" check says "no change"', /changed=false/.test((await cli(['--changed-since', 'http://127.0.0.1:9/x'], { GITHUB_OUTPUT: ghOut, STOCK_SWITCH_FILE: offSwitch })).out));
 const hash = sourceHash(recs);
 const same = await serve({ hash });
 writeFileSync(ghOut, '');

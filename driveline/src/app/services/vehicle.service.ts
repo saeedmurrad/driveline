@@ -6,7 +6,7 @@ import { PlatformApiService } from './platform-api.service';
 import { DealerContextService } from './dealer-context.service';
 import { environment } from '../../environments/environment';
 import { VEHICLES } from '../data/vehicles.data';
-import { STOCK_FROM_HUB } from '../data/stock-source';
+import { OPEN_PAGES_READ_HUB, STOCK_FROM_HUB } from '../data/stock-source';
 import { firestore } from './firebase-client';
 import { monthlyPaymentForVehicle } from '../utils/finance-display';
 
@@ -185,9 +185,10 @@ export class VehicleService {
   }
 
   /**
-   * Static site with STOCK_FROM_HUB on: the page was built with SNA Hub's cars; once it has loaded,
-   * one look at SNA Hub picks up price, status and stock changes made since. If SNA Hub can't be
-   * reached the built list stays. Browser tests on this computer turn it on with
+   * Static site with STOCK_FROM_HUB and OPEN_PAGES_READ_HUB on: the page was built with SNA Hub's
+   * cars; once it has loaded, one look at SNA Hub picks up price, status and stock changes made
+   * since. If SNA Hub can't be reached the built list stays. Off since 7 Dec 2026: the site shows
+   * what the dealer last published. Browser tests on this computer turn it on with
    * `localStorage.hubStockEmulator` (see hub-stock.ts).
    */
   private checkHubAfterLoad(): void {
@@ -197,7 +198,7 @@ export class VehicleService {
     } catch {
       /* no storage */
     }
-    if (!STOCK_FROM_HUB && !test) return;
+    if (!(STOCK_FROM_HUB && OPEN_PAGES_READ_HUB) && !test) return;
     this.hubCheckPending.set(true);
     const check = () =>
       import('./hub-stock')

@@ -11,9 +11,13 @@ name: Deploy website
 # pages/id-token permissions, then the repository can be made private.
 #
 # Cars from SNA Hub: while STOCK_FROM_HUB is true in driveline/src/app/data/stock-source.ts, each
-# build writes the car list from SNA Hub first (scripts/stock-from-hub.mjs), and the hourly run
-# below rebuilds the site when SNA Hub's stock differs from the deployed site's. While it is
-# false, builds use the list in the repository and the hourly run stops after its quick check.
+# build writes the car list from SNA Hub first (scripts/stock-from-hub.mjs). The dealer publishes
+# from SNA Hub: "Publish to website" asks the vehicle check worker (workers/dvla-ves-proxy, publish.js),
+# which starts this workflow with reason "publish". At 7 pm UK time the worker starts it with reason
+# "evening" and if_changed true, so it deploys only when SNA Hub's stock differs from the deployed
+# site's. (GitHub's own hourly schedule was removed on 7 Dec 2026: it ran once in eight hours.)
+# While STOCK_FROM_HUB is false, builds use the list in the repository and the evening run stops
+# after its quick check.
 # Customer alerts (price drops on followed cars, new arrivals matching saved searches) go out from the
 # last step of each such deploy, through the alerts worker; they need the repository secret
 # PUSH_ADMIN_KEY (the worker's admin key) and only warn while it is missing.
@@ -22,24 +26,35 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    # Hourly, 06:07 to 21:07 UTC (7 am to 10 pm UK summer time, 6 am to 9 pm in winter)
-    - cron: '7 6-21 * * *'
+    inputs:
+      reason:
+        description: 'Who started it: manual (this page), publish (SNA Hub) or evening (the worker at 7 pm)'
+        type: choice
+        options: [manual, publish, evening]
+        default: manual
+      if_changed:
+        description: 'Deploy only when SNA Hub''s stock differs from the deployed site''s'
+        type: boolean
+        default: false
+
+# The names SNA Hub's Publish screen reads back from the worker (no person's name: this repository is public).
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.reason == 'publish' && 'Publish from SNA Hub' || github.event_name == 'workflow_dispatch' && inputs.reason == 'evening' && 'Evening publish from SNA Hub (if anything changed)' || github.event_name == 'workflow_dispatch' && 'Deploy website (started by hand)' || github.event.head_commit.message }}
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# The hourly stock run has its own group, so it never cancels (or is cancelled by) a code deploy.
+# Publishing from SNA Hub has its own group, so it never cancels (or is cancelled by) a code deploy.
+# A publish is never cut off half-way: a second one waits, and reads SNA Hub when it starts.
 concurrency:
-  group: deploy-website-${{ github.event_name == 'schedule' && 'stock' || 'code' }}
-  cancel-in-progress: true
+  group: deploy-website-${{ github.event_name == 'workflow_dispatch' && inputs.reason != 'manual' && 'stock' || 'code' }}
+  cancel-in-progress: ${{ !(github.event_name == 'workflow_dispatch' && inputs.reason != 'manual') }}
 
 jobs:
   stock-check:
-    # Hourly runs only: has SNA Hub's stock changed since the last deploy? ("no" while the switch is off)
-    if: github.event_name == 'schedule'
+    # Evening runs only (if_changed): has SNA Hub's stock changed since the last deploy? ("no" while the switch is off)
+    if: github.event_name == 'workflow_dispatch' && inputs.if_changed
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.check.outputs.changed }}
@@ -64,8 +79,8 @@ jobs:
 
   deploy:
     needs: stock-check
-    # Code changes always deploy; the hourly run deploys only when SNA Hub's stock changed.
-    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.stock-check.outputs.changed == 'true') }}
+    # Code changes and "Publish" always deploy; the evening run deploys only when SNA Hub's stock changed.
+    if: ${{ !cancelled() && (!(github.event_name == 'workflow_dispatch' && inputs.if_changed) || needs.stock-check.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -235,8 +250,8 @@ jobs:
         if: steps.fresh.outputs.ok == 'true'
         uses: actions/deploy-pages@v4
 
-      # Sent once the new cars are live on Firebase Hosting, even if the GitHub Pages copy failed: open
-      # pages read SNA Hub's prices and cars directly, so a notification's link shows the change either way.
+      # Sent once the new cars are live on Firebase Hosting, even if the GitHub Pages copy failed
+      # (drivelinecarsales.co.uk then still shows the cars as they were until the next deploy).
       - name: Customer alerts, part 2 (send price drops and new arrivals)
         if: ${{ !cancelled() && steps.firebase.outcome == 'success' }}
         working-directory: driveline

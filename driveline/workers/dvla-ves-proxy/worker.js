@@ -11,6 +11,9 @@
  *                            test (date, result, mileage, advisories, failures)
  *   GET  /health           which services are configured (no lookups made)
  *   POST /push/*           price-drop, new-stock and staff enquiry notifications (see push.js)
+ *   GET  /publish/status   what the website shows now and its latest deploys (see publish.js)
+ *   POST /publish          SNA Hub's "Publish to website" (Owner or Manager sign-in; see publish.js)
+ *   scheduled              7 pm UK time: publish if SNA Hub's stock changed (see publish.js)
  *
  * Secrets (wrangler secret put NAME):
  *   DVLA_API_KEY                      DVLA VES key
@@ -18,6 +21,8 @@
  *   MOT_TOKEN_URL                     token URL from the DVSA email
  *                                     (https://login.microsoftonline.com/<tenant>/oauth2/v2.0/token)
  *   MOT_API_KEY                       DVSA X-API-Key
+ *   GITHUB_DEPLOY_TOKEN               fine-grained GitHub token, "Actions: Read and write" on the
+ *                                     website's repository only (publishing, see publish.js)
  * Optional: MOT_SCOPE (default https://tapi.dvsa.gov.uk/.default),
  *           ALLOWED_ORIGINS (comma list; default the DriveLine site, SNA Hub + localhost).
  *
@@ -29,6 +34,7 @@
  */
 
 import { handlePush, pushConfigured } from './push.js';
+import { eveningPublish, publish, publishConfigured, publishStatus } from './publish.js';
 
 export const DVLA_URL = 'https://driver-vehicle-licensing.api.gov.uk/vehicle-enquiry/v1/vehicles';
 export const MOT_BASE = 'https://history.mot.api.gov.uk/v1/trade/vehicles/registration/';
@@ -57,7 +63,7 @@ function corsHeaders(origin) {
   if (origin) {
     headers['Access-Control-Allow-Origin'] = origin;
     headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
-    headers['Access-Control-Allow-Headers'] = 'Content-Type, Accept';
+    headers['Access-Control-Allow-Headers'] = 'Content-Type, Accept, Authorization';
     headers['Access-Control-Max-Age'] = '86400';
   }
   return headers;
@@ -206,7 +212,7 @@ export default {
     const path = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
     if (request.method === 'GET' && path === '/health') {
       return json(
-        { dvla: !!env.DVLA_API_KEY, mot: !!(env.MOT_CLIENT_ID && env.MOT_CLIENT_SECRET && env.MOT_TOKEN_URL && env.MOT_API_KEY), push: pushConfigured(env) },
+        { dvla: !!env.DVLA_API_KEY, mot: !!(env.MOT_CLIENT_ID && env.MOT_CLIENT_SECRET && env.MOT_TOKEN_URL && env.MOT_API_KEY), push: pushConfigured(env), publish: publishConfigured(env) },
         200,
         origin,
       );
@@ -217,7 +223,22 @@ export default {
       const [status, body] = await handlePush(path, request, env);
       return json(body, status, origin);
     }
+    // Publishing the website from SNA Hub (see publish.js)
+    if (request.method === 'GET' && path === '/publish/status') {
+      const [status, body] = await publishStatus(env, ctx);
+      return json(body, status, origin);
+    }
+    if (request.method === 'POST' && path === '/publish') {
+      const [status, body] = await publish(request, env);
+      return json(body, status, origin);
+    }
     if (request.method === 'POST' && (path === '/' || path === '/vehicle')) return dvla(request, env, origin);
     return err(404, 'Not found', 'Use POST / or GET /mot/{registration}.', origin);
+  },
+
+  // Cron (wrangler.toml [triggers]): the evening publish.
+  async scheduled(event, env, ctx) {
+    const run = eveningPublish(env, new Date(event.scheduledTime ?? Date.now())).then((r) => console.log(`evening publish: ${r}`));
+    ctx?.waitUntil ? ctx.waitUntil(run) : await run;
   },
 };

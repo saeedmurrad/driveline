@@ -88,8 +88,9 @@ check('export runs', r.code === 0, r.out.slice(-300));
 const built = JSON.parse(readFileSync(ver, 'utf8'));
 check('stock-version.json lists a car summary for every car', Array.isArray(built.stock) && built.stock.length === built.cars, `${built.stock?.length} vs ${built.cars}`);
 const dSum = built.stock.find((c) => c.id === dropped.id);
-check('the summary has the new price and only the details alerts use',
-  dSum?.price === dropped.price - 500 && Object.keys(dSum).every((k) => ['id', 'year', 'make', 'model', 'price', 'status', 'bodyType', 'fuelType', 'transmission', 'category'].includes(k)),
+// `u` is the car's SNA Hub save time, for SNA Hub's "changes not on your website yet"; alerts ignore it.
+check('the summary has the new price and only the details alerts and SNA Hub use',
+  dSum?.price === dropped.price - 500 && Object.keys(dSum).every((k) => ['id', 'year', 'make', 'model', 'price', 'status', 'bodyType', 'fuelType', 'transmission', 'category', 'u'].includes(k)),
   JSON.stringify(dSum));
 check('the summary marks the reserved car', built.stock.find((c) => c.id === reservedNow.id)?.status === 'reserved');
 check('the summary stays small (under 20 kB)', JSON.stringify(built).length < 20_000, `${JSON.stringify(built).length} bytes`);

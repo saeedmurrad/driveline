@@ -7,7 +7,9 @@ without ever putting a key in the browser:
 |---|---|---|
 | `POST /` body `{"registrationNumber":"AB12CDE"}` | DVLA Vehicle Enquiry Service | make, colour, fuel, engine, year, tax + MOT status |
 | `GET /mot/AB12CDE` | DVSA MOT History API | make, **model**, colour, fuel, engine, recall status, every MOT test with mileage, advisories and failures |
-| `GET /health` | – | which of the two are set up |
+| `GET /health` | – | which features are set up (`dvla`, `mot`, `push`, `publish`) |
+| `GET /publish/status` | the deployed `stock-version.json` + GitHub Actions | what the website shows and the latest website updates (for SNA Hub's "changes not on your website yet") |
+| `POST /publish` (SNA Hub sign-in) | GitHub Actions | starts a website update; Owner, Manager or SNA Tech only |
 
 Only drivelinecarsales.co.uk (and localhost) may call it from a browser. MOT answers are
 cached for 12 hours. The website switches each feature on by itself:
@@ -48,9 +50,35 @@ Push to `main` (or re-run the Pages workflow). The deploy asks the worker's `/he
 and only switches the features on when it answers; until then the Look up button and
 MOT tab stay hidden, so customers never see a broken button.
 
+## 4. Publish to website (SNA Hub, built 7 Dec 2026)
+
+`publish.js`. SNA Hub's **Publish to website** button calls `POST /publish` with the person's
+own Firebase sign-in. The worker reads that person's `staff/{uid}` record through Firestore with
+their own token (so Firestore checks the sign-in) and allows role `super`, or `owner`/`manager`
+of the dealer in `PUBLISH_DEALER`. It then starts `deploy-website.yml` on `main`
+(`workflow_dispatch`, reason `publish`); no name goes into the GitHub run. A second press while
+one is already queued waits for it instead of starting another.
+
+The cron in `wrangler.toml` (`0 18,19 * * *`, UTC) goes ahead only when it is 19:00 in the UK
+(so it follows summer time) and starts the workflow with `if_changed`: it rebuilds only when SNA
+Hub's stock differs from the deployed site.
+
+It needs one secret, set by Saeed (never in chat or a file):
+
+```bash
+cd driveline/workers/dvla-ves-proxy
+wrangler secret put GITHUB_DEPLOY_TOKEN   # fine-grained token: repo saeedmurrad/driveline only, Actions read and write
+wrangler deploy
+```
+
+Without it `/publish/status` says `configured: false`, SNA Hub says "Publishing is not switched on
+yet", and `POST /publish` answers 503. The plain settings (`PUBLISH_DEALER`, `GITHUB_REPO`,
+`DEPLOY_WORKFLOW`, `SITE_VERSION_URL`) are in `[vars]`.
+
 ## Tests
 
-- `node --test workers/dvla-ves-proxy/worker.test.mjs`: worker logic with mocked APIs.
+- `node --test workers/dvla-ves-proxy/worker.test.mjs workers/dvla-ves-proxy/publish.test.mjs`
+  (or `npm run test:worker`): worker logic with mocked APIs.
 - `node scripts/mock-vehicle-apis.mjs` runs this worker locally with stand-in DVLA/DVSA
   servers; `scripts/e2e-vehicle-check.mjs` then tests the website features in Chrome.
 

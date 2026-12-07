@@ -18,8 +18,17 @@ preview_urls = false
 VAPID_PUBLIC_KEY = "BNS8gCZe7anSfg7EfnErXGuP4faEEE4Ga5g6ydDyszYYndMzVo_G-EGPfxqBPZWnR2FA5sRgwlntkTI8_PXGzCQ"
 PUSH_SUBJECT = "https://drivelinecarsales.co.uk"
 FIREBASE_PROJECT_ID = "driveline-car-sales"
+# Publishing from SNA Hub (publish.js). Secret: GITHUB_DEPLOY_TOKEN (fine-grained, Actions read and write on this repository only).
+PUBLISH_DEALER = "driveline"
+GITHUB_REPO = "saeedmurrad/driveline"
+DEPLOY_WORKFLOW = "deploy-website.yml"
+SITE_VERSION_URL = "https://driveline-car-sales.web.app/stock-version.json"
 
 # Who follows which car / search, and which staff devices get enquiry alerts.
 [[kv_namespaces]]
 binding = "PUSH_KV"
 id = "32f48cb001fb4c7fa1b1259958585152"
+
+# The evening publish: 18:00 and 19:00 UTC; publish.js goes ahead only at 7 pm in London.
+[triggers]
+crons = ["0 18,19 * * *"]
