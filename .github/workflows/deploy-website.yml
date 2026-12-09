@@ -60,13 +60,16 @@ jobs:
     outputs:
       changed: ${{ steps.check.outputs.changed }}
     steps:
-      - name: Checkout (the export and the switch only)
+      # src/environments: stock-from-hub.mjs reads SNA Hub's project and database from
+      # environment.github-pages.ts (since 7 Dec 2026); without it every evening check failed.
+      - name: Checkout (the export, the switch and the Hub settings only)
         uses: actions/checkout@v4
         with:
           sparse-checkout: |
             driveline/scripts
             driveline/src/app/data
             driveline/src/app/models
+            driveline/src/environments
 
       - name: Setup Node
         uses: actions/setup-node@v4
