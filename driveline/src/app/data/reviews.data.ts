@@ -88,11 +88,12 @@ export const BUSINESS_INFO: BusinessInfo = {
   phone: '01733 563559',
   mobile: '07423 374244',
   email: SALES_EMAIL,
-  // DriveLine's own profile links go here when it has them; an empty link hides its icon.
+  // DriveLine's own profiles (made 9 Dec 2026); an empty link hides its icon.
   social: {
-    facebook: '',
+    facebook: 'https://www.facebook.com/drivelinecarsales',
     x: '',
-    instagram: '',
+    instagram: 'https://www.instagram.com/drivelinecarsales/',
+    tiktok: 'https://www.tiktok.com/@drivelinecarsales',
   },
   openingHours: [
     { day: 'Monday', open: '09:00', close: '18:00' },

@@ -60,7 +60,12 @@ export function dealerRecordFromSite(site: DealerSite): DealerRecord {
       phone: site.phone,
       mobile: site.whatsapp || site.phone,
       email: site.email,
-      social: { facebook: site.social.facebook, instagram: site.social.instagram, x: site.social.x },
+      social: {
+        facebook: site.social.facebook,
+        instagram: site.social.instagram,
+        x: site.social.x,
+        tiktok: site.social.tiktok,
+      },
       openingHours: site.openingHours.filter((h) => h.open && h.close),
       bankHolidayNote: site.bankHolidayNote,
     },

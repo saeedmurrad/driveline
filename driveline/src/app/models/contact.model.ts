@@ -73,6 +73,7 @@ export interface BusinessInfo {
     facebook: string;
     instagram: string;
     x: string;
+    tiktok: string;
   };
   openingHours: OpeningHour[];
   bankHolidayNote: string;
