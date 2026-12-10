@@ -152,7 +152,7 @@ export class HubAdminService {
       thumbnailImage: images[0] ?? '',
       photosPending: images.length === 0,
       updatedAt: serverTimestamp(),
-      updatedBy: this.staff()?.email ?? '',
+      updatedBy: this.staff()?.uid ?? '',
     };
     delete data['id'];
     for (const k of Object.keys(data)) if (data[k] === undefined) delete data[k];
@@ -166,7 +166,7 @@ export class HubAdminService {
       status,
       soldAt: status === 'sold' ? new Date().toISOString().slice(0, 10) : deleteField(),
       updatedAt: serverTimestamp(),
-      updatedBy: this.staff()?.email ?? '',
+      updatedBy: this.staff()?.uid ?? '',
     });
   }
 
@@ -218,7 +218,7 @@ export class HubAdminService {
     const { id, updatedAt: _ignored, ...data } = site;
     await setDoc(
       doc(db, 'dealers', id),
-      { ...data, updatedAt: serverTimestamp(), updatedBy: this.staff()?.email ?? '' },
+      { ...data, updatedAt: serverTimestamp(), updatedBy: this.staff()?.uid ?? '' },
       { merge: true },
     );
   }

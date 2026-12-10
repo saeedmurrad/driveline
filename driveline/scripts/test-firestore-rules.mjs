@@ -163,13 +163,15 @@ await asOwnerSet(`staff/${superUid}`, { role: 'super' });
 const site = (email, extra = {}) => ({
   name: 'Rules Test Dealer', plan: 'showroom', domains: [], theme: 'default', brandColour: '#112233', logoUrl: '',
   phone: '', whatsapp: '', email: '', address: {}, social: {}, openingHours: [], homeHeadline: '', homeIntro: '',
-  financeText: '', warrantyText: '', reviews: [], updatedAt: serverTimestamp(), updatedBy: email, ...extra,
+  financeText: '', warrantyText: '', reviews: [], updatedAt: serverTimestamp(), updatedBy: LOGIN_ID[email] ?? email, ...extra,
 });
 const car = (email, extra = {}) => ({
   make: 'Testmake', model: 'Rules', derivative: '', year: 2020, price: 5000, mileage: 1000, status: 'live', category: 'car',
-  description: '', features: [], images: [], updatedAt: serverTimestamp(), updatedBy: email, ...extra,
+  description: '', features: [], images: [], updatedAt: serverTimestamp(), updatedBy: LOGIN_ID[email] ?? email, ...extra,
 });
 const A = 'rules-a@example.test', B = 'rules-b@example.test', S = 'rules-super@example.test';
+// The dealer record and the adverts are public: they name who changed them by login id, never by email address.
+const LOGIN_ID = { [A]: dealerA, [B]: dealerB, [S]: superUid };
 
 await as(A);
 await expect('dealer creates a dealer', false, () => setDoc(doc(db, 'dealers', 'rules-new'), site(A)));
@@ -184,8 +186,10 @@ await expect('dealer A edits its own website details', true, () => setDoc(doc(db
 await expect('dealer A upgrades its own plan', false, () => setDoc(doc(db, 'dealers', 'rules-a'), site(A, { plan: 'group' })));
 await expect('dealer A changes its own web addresses', false, () => setDoc(doc(db, 'dealers', 'rules-a'), site(A, { domains: ['drivelinecarsales.co.uk'] })));
 await expect('dealer A signs a change as someone else', false, () => setDoc(doc(db, 'dealers', 'rules-a'), site('boss@example.test')));
+await expect('dealer A puts its email address on its public website details', false, () => setDoc(doc(db, 'dealers', 'rules-a'), site(A, { updatedBy: A })));
 await expect('dealer A edits dealer B\'s website', false, () => setDoc(doc(db, 'dealers', 'rules-b'), site(A)));
 await expect('dealer A adds a vehicle', true, () => setDoc(doc(db, 'dealers', 'rules-a', 'vehicles', 'live-1'), car(A)));
+await expect('dealer A puts its email address on a public advert', false, () => setDoc(doc(db, 'dealers', 'rules-a', 'vehicles', 'live-mail'), car(A, { updatedBy: A })));
 await expect('dealer A adds a draft', true, () => setDoc(doc(db, 'dealers', 'rules-a', 'vehicles', 'draft-1'), car(A, { status: 'draft' })));
 await expect('dealer A adds a vehicle with a made-up status', false, () => setDoc(doc(db, 'dealers', 'rules-a', 'vehicles', 'bad'), car(A, { status: 'hot' })));
 await expect('dealer A adds a vehicle with no make', false, () => setDoc(doc(db, 'dealers', 'rules-a', 'vehicles', 'bad'), car(A, { make: '' })));

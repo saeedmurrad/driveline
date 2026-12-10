@@ -81,6 +81,8 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // The dealer record and the adverts are public, so they name who last changed them by login id,
+    // never by email address (an email there would be readable by anyone).
     function validDealer(d) {
       return d.name is string && d.name.size() > 0 && d.name.size() <= 120
         && d.plan in ['showroom', 'forecourt', 'group']
@@ -100,7 +102,7 @@ service cloud.firestore {
         && d.warrantyText is string && d.warrantyText.size() <= 5000
         && d.reviews is list && d.reviews.size() <= 60
         && d.updatedAt == request.time
-        && d.updatedBy == request.auth.token.email;
+        && d.updatedBy == request.auth.uid;
     }
 
     function validVehicle(d) {
@@ -116,7 +118,7 @@ service cloud.firestore {
         && d.features is list && d.features.size() <= 80
         && d.images is list && d.images.size() <= 40
         && d.updatedAt == request.time
-        && d.updatedBy == request.auth.token.email;
+        && d.updatedBy == request.auth.uid;
     }
 
     match /dealers/{dealerId} {
